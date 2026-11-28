@@ -148,6 +148,11 @@ for (const [char, v] of Object.entries(chars)) {
     let cfg = { ...defaults, ...v };
     if (cfg.startPose) cfg.startAnim = "";
 
+    cfg.headForward = ["x", "y", "z"].find(axis =>
+        axis !== cfg.headRotAxis &&
+        axis !== cfg.headRotAxisUpDown
+    );
+
     const split = char.split('_');
 
     if (isNaN(split.pop())) {

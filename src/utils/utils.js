@@ -127,7 +127,7 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
 
 const getColor = (c, fallback = [0.0, 0.0, 0.0]) => c ? [c.R, c.G, c.B] : fallback;
 
-async function configureOutlineMats(mats, parts, texPrefix, scale) {
+async function configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charName) {
     const prefix = texPrefix.replace("T_", "MI_");
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
@@ -164,7 +164,11 @@ async function configureOutlineMats(mats, parts, texPrefix, scale) {
         if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
     }
 
-    if (widths.length < 1) return;
+    if (widths.length < 1) {
+        outlineMesh.material = mats;
+        cachedMats[`${charName}Outlines`] = mats;
+        return;
+    }
 
     const avgWidth = widths.reduce((a, b) => a + b, 0) / widths.length;
 
@@ -181,6 +185,9 @@ async function configureOutlineMats(mats, parts, texPrefix, scale) {
         if (!scalars.MinWidth) scalars.MinWidth = 0.03 * scale;
         mat.uniforms.outlineWidth = { value: scalars.MinWidth }; // (scalars.MinWidth + Math.min(...widths)) / 2
     }
+
+    outlineMesh.material = mats;
+    cachedMats[`${charName}Outlines`] = mats;
 }
 
 function postprocessing(instance) {
@@ -247,6 +254,13 @@ function createProxyGeometry(mesh, rot, step = 32) {
     return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, visible: false }));
 }
 
+function updateTimeUniforms(charName, t, mats) {
+    if (!charName.startsWith("Denia") || t === 0) return;
+
+    for (const mat of mats)
+        if (mat.uniforms?.time?.value) mat.uniforms.time.value = t;
+}
+
 function isFacingCamera(camera, mesh, flip) {
     const directionToCamera = new THREE.Vector3()
         .subVectors(camera.position, mesh.position)
@@ -269,7 +283,7 @@ async function switchMat(instance) {
         instance.dirLight.intensity = 1.0;
         instance.ambientLight.intensity = 1.0;
 
-        instance.clone.visible = false;
+        instance.outlineMesh.visible = false;
         instance.headBone.quaternion.identity();
         instance.inf[instance.dict["E_Close"]] = 0;
 
@@ -279,13 +293,13 @@ async function switchMat(instance) {
         instance.dirLight.intensity = cfg.DIR_LIGHT_INTENSITY;
         instance.ambientLight.intensity = 1.0;
 
-        instance.clone.visible = true;
+        instance.outlineMesh.visible = true;
     }
 
     instance.materialApplier.applyMats();
 }
 
-function updatePalette(useThreeMat, palette, meshMats, cMeshMats) {
+function updatePalette(useThreeMat, palette, meshMats, outlineMats, eyeOverlayMats) {
     if (useThreeMat) return;
 
     palette = {
@@ -299,40 +313,50 @@ function updatePalette(useThreeMat, palette, meshMats, cMeshMats) {
 
     for (const i in meshMats) {
         Object.assign(meshMats[i].uniforms, palette);
-        if (cMeshMats[i]?.uniforms) Object.assign(cMeshMats[i].uniforms, palette);
+        if (outlineMats[i]?.uniforms) Object.assign(outlineMats[i].uniforms, palette);
+        if (eyeOverlayMats[i]?.uniforms) Object.assign(eyeOverlayMats[i].uniforms, palette);
     }
 }
 
 async function switchSkin(instance, folder, texPrefix, newParts) {
     instance.skin = [folder, texPrefix];
 
-    let mats = instance.cachedMats[`${folder}${instance.useThreeMat}`];
+    const cacheKeys = {
+        "mesh": instance.useThreeMat,
+        "outlineMesh": "Outlines",
+        "eyeOverlayMesh": "EyeOverlay"
+    };
 
-    if (mats) {
-        instance.mesh.material = mats;
-        instance.cMesh.material = instance.cachedMats[`${folder}Outlines`];
+    for (const mesh in cacheKeys)
+        cacheKeys[mesh] = [`${folder}${cacheKeys[mesh]}`, `${instance.charName}${cacheKeys[mesh]}`];
+
+    if (instance.cachedMats[cacheKeys.mesh[0]]) {
+        for (const mesh in cacheKeys)
+            instance[mesh].material = instance.cachedMats[cacheKeys[mesh][0]];
+
         return;
     }
 
-    mats = instance.cachedMats[`${instance.charName}${instance.useThreeMat}`].map(mat => mat.clone());
-    const outlineMats = instance.cachedMats[`${instance.charName}Outlines`].map(mat => mat.clone());
+    const mats = {};
+
+    for (const mesh in cacheKeys)
+        mats[mesh] = instance.cachedMats[cacheKeys[mesh][1]].map(mat => mat.clone());
 
     for (const i in instance.activeChar.parts) {
         const part = instance.activeChar.parts[i];
         if (!newParts.includes(part)) continue;
 
-        mats[i].uniforms.base = { value: await loadTex(`${instance.TEXTURES_PATH}${folder}/${texPrefix}${part}_D.png`) };
-        if (!NO_OUTLINES.includes(part)) outlineMats[i].uniforms.base = mats[i].uniforms.base;
+        mats.mesh[i].uniforms.base = { value: await loadTex(`${instance.TEXTURES_PATH}${folder}/${texPrefix}${part}_D.png`) };
+        if (!NO_OUTLINES.includes(part)) mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
     }
 
-    instance.mesh.material = mats;
-    instance.cMesh.material = outlineMats;
-
-    instance.cachedMats[`${folder}${instance.useThreeMat}`] = mats;
-    instance.cachedMats[`${folder}Outlines`] = outlineMats;
+    for (const mesh in cacheKeys) {
+        instance[mesh].material = mats[mesh];
+        instance.cachedMats[cacheKeys[mesh][0]] = mats[mesh];
+    }
 }
 
-function onWindowResize(camera, renderer, composer, videoBgWrapper) {
+function onWindowResize(camera, renderer, eyeRenderTarget, composer, videoBgWrapper) {
     const [w, h] = [window.innerWidth, window.innerHeight];
 
     camera.aspect = w / h;
@@ -340,7 +364,7 @@ function onWindowResize(camera, renderer, composer, videoBgWrapper) {
 
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(w, h, false);
-
+    eyeRenderTarget.setSize(renderer.domElement.width, renderer.domElement.height);
     composer.setSize(w, h);
 
     videoBgWrapper.style.width = w > h ? "100%" : "auto";
@@ -353,7 +377,7 @@ export {
     jsonCache, getJson, loadTex, getColor, configureOutlineMats,
     postprocessing,
     createProxyGeometry,
-    isFacingCamera, lerp,
+    updateTimeUniforms, isFacingCamera, lerp,
     switchMat, updatePalette, switchSkin,
     onWindowResize
 };

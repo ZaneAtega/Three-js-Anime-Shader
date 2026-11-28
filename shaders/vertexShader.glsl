@@ -27,6 +27,10 @@ varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 
+#ifdef IS_BANGS
+varying vec4 vClipPos;
+#endif
+
 #ifdef IS_OUTLINE
 uniform float outlineWidth;
 #endif
@@ -63,4 +67,8 @@ void main() {
 	vBitangent = normalize(cross(vNormal, vTangent) * tangent.w);
 
 	gl_Position = projectionMatrix * vViewPos;
+
+#ifdef IS_BANGS
+	vClipPos = gl_Position;
+#endif
 }

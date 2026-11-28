@@ -79,9 +79,15 @@ uniform bool hasOutlineMask;
 
 #ifdef IS_FACE
 
-uniform sampler2D eyebrowsHet;
 uniform sampler2D faceSdf;
 uniform float faceShadowWidth;
+
+    #ifdef IS_EYE_OVERLAY
+
+uniform sampler2D faceHet;
+uniform sampler2D eyebrowsHet;
+
+    #endif
 
 #elif defined(IS_EYE)
 
@@ -93,6 +99,12 @@ uniform sampler2D eyeHighlight2;
 uniform vec3 eyeHighlightColor;
 uniform bool useEyeHighlights;
 
+    #ifdef IS_EYE_OVERLAY
+
+uniform sampler2D eyeHet;
+
+    #endif
+
 #else
 
 uniform sampler2D ramp;
@@ -101,6 +113,13 @@ uniform bool hasRamp;
 #endif
 
 #ifdef IS_HAIR
+
+    #ifdef IS_BANGS
+
+uniform sampler2D eyesOverlay;
+uniform float eyeVisibility;
+
+    #endif
 
 uniform sampler2D hairHm;
 
@@ -188,6 +207,10 @@ varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 
+#ifdef IS_BANGS
+varying vec4 vClipPos;
+#endif
+
 vec3 adjustSat(vec3 c, float sat) { return mix(vec3(dot(c, LUM)), c, sat); }
 float smootherstep(float e0, float e1, float x);
 float GTTonemap(float x);
@@ -201,16 +224,11 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
 
 void main() {
-#ifdef IS_FACE
-    gl_FragDepth = gl_FragCoord.z - float(texture2D(eyebrowsHet, vUv).r > 0.5) * 0.2;
-#else
-    gl_FragDepth = gl_FragCoord.z;
-#endif
-
 #ifdef IS_EYE
     vec2 eyeUv = vUv - vec2(dot(vViewDir, vTangent), dot(vViewDir, vBitangent)) * eyeDepth;
     eyeUv = mix(eyeUv, vUv, texture2D(eyeEm, vUv).g);
     vec4 baseTex = texture2D(base, eyeUv);
+    vec3 eyeHighlights = texture2D(eyeHighlight, eyeUv).r * eyeHighlightColor + texture2D(eyeHighlight2, eyeUv).r * eyeHighlightColor;
 #else
     vec4 baseTex = texture2D(base, isFur ? vUv2 : vUv);
 #endif
@@ -224,6 +242,29 @@ void main() {
     gl_FragColor = vec4(outlineColor * (useOutlineColorAsTint ? baseColor : vec3(1.0)), 1.0);
     return;
 #endif
+#endif
+
+#ifdef IS_EYE_OVERLAY
+    float eyeVisibility = 0.0;
+
+#ifdef IS_FACE
+    float eyebrows = texture2D(eyebrowsHet, vUv).r;
+    eyeVisibility += eyebrows * 0.48;
+    eyeVisibility += (texture2D(faceHet, vUv).r - eyebrows) * 0.37;
+#elif defined(IS_EYE)
+    float iris = texture2D(eyeHet, eyeUv).r;
+    eyeVisibility += iris * 0.32;
+    eyeVisibility += (1.0 - iris) * 0.14;
+
+    if (useEyeHighlights) baseColor += eyeHighlights;
+#endif
+
+    gl_FragColor = vec4(baseColor * eyeVisibility, eyeVisibility);
+    return;
+#elif defined(IS_BANGS)
+    vec2 clipUv = 0.5 + 0.5 * vClipPos.xy / vClipPos.w;
+    vec4 eyes = texture2D(eyesOverlay, clipUv);
+    baseColor = baseColor * (1.0 - eyeVisibility * eyes.a) + eyeVisibility * eyes.rgb;
 #endif
 
     vec3 normal = vNormal;
@@ -484,8 +525,7 @@ void main() {
         color *= mix(vec3(1.0), emissionColor * 1.1, step(0.8, baseTex.a) * 0.97);
 
 #ifdef IS_EYE
-    if (useEyeHighlights)
-        color += texture2D(eyeHighlight, eyeUv).r * eyeHighlightColor + texture2D(eyeHighlight2, eyeUv).r * eyeHighlightColor;
+    if (useEyeHighlights) color += eyeHighlights;
 #endif
 
     // Color Grading
