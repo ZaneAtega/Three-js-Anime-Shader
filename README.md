@@ -7,12 +7,12 @@ Note: Assets are downloaded on the first visit. Once cached, pages load in just 
 <p align="center"><img width="882" height="498" alt="Denia's Legs (Three.js Anime Shader)" src="https://github.com/user-attachments/assets/b17b7b0a-abbd-4a22-87bd-8d53109a879a" /></p>
 
 ## Compatibility URLs
-| URL | Rim Lighting | Outlines | Comments |
-|:---:|:---:|:---:|:---:|
-| [Default](https://zaneatega.github.io/Three-js-Anime-Shader) | Screen-Space | ✅ | Intended appearance |
-| [?outlines=false](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false) | Screen-Space | ❌ | For a few mobile devices |
-| [?rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?rim_compat=true) | Fresnel | ✅ | For fewer mobile devices |
-| [?outlines=false&rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false&rim_compat=true) | Fresnel | ❌ | Likely unnecessary; in my testing across different mobile devices, only one or the other had issues, but never both. |
+| Params | Rim Lighting | See-Through Bangs | Outlines | Comments |
+|:---|:---:|:---:|:---:|:---:|
+| [Default](https://zaneatega.github.io/Three-js-Anime-Shader) | Screen-Space | Screen-Space | ✅ | Intended appearance |
+| [?outlines=false](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false) | Screen-Space | Screen-Space | ❌ | For a few mobile devices |
+| [?compat=rims,bangs](https://zaneatega.github.io/Three-js-Anime-Shader?compat=rims,bangs) | Fresnel | gl_FragDepth | ✅ | For fewer mobile devices |
+| [?outlines=false](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false&compat=rims,bangs)<br>[&compat=rims,bangs](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false&compat=rims,bangs) | Fresnel | gl_FragDepth | ❌ | Likely unnecessary; in my testing across different mobile devices, either outlines or screen-space buffers had issues, but never both. |
 
 ## Usage
 Refer to `src/` and `shaders/` for implementation details

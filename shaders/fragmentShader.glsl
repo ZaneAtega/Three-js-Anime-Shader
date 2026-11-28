@@ -82,11 +82,10 @@ uniform bool hasOutlineMask;
 uniform sampler2D faceSdf;
 uniform float faceShadowWidth;
 
-    #ifdef IS_EYE_OVERLAY
-
-uniform sampler2D faceHet;
 uniform sampler2D eyebrowsHet;
 
+    #ifdef IS_EYE_OVERLAY
+uniform sampler2D faceHet;
     #endif
 
 #elif defined(IS_EYE)
@@ -100,9 +99,7 @@ uniform vec3 eyeHighlightColor;
 uniform bool useEyeHighlights;
 
     #ifdef IS_EYE_OVERLAY
-
 uniform sampler2D eyeHet;
-
     #endif
 
 #else
@@ -224,6 +221,12 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
 
 void main() {
+#if defined(IS_FACE) && !defined(SEE_THROUGH_BANGS)
+    gl_FragDepth = gl_FragCoord.z - step(0.5, texture2D(eyebrowsHet, vUv).r) * 0.2;
+#else
+    gl_FragDepth = gl_FragCoord.z;
+#endif
+
 #ifdef IS_EYE
     vec2 eyeUv = vUv - vec2(dot(vViewDir, vTangent), dot(vViewDir, vBitangent)) * eyeDepth;
     eyeUv = mix(eyeUv, vUv, texture2D(eyeEm, vUv).g);

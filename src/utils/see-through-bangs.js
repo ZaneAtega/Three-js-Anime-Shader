@@ -38,12 +38,10 @@ async function createEyeOverlayMesh(instance) {
 
         const texPrefix = `${instance.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
 
-        if (part === "Face") {
+        if (part === "Face")
             mat.uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
-            mat.uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
-        } else {
+        else
             mat.uniforms.eyeHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
-        }
     }
 
     instance.cachedMats[`${instance.charName}EyeOverlay`] = eyeOverlayMesh.material;

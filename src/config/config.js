@@ -42,6 +42,8 @@ export const config = {
     DIR_LIGHT_INTENSITY: 0.4
 };
 
-const params = new URLSearchParams(location.search);
-config.USE_SCREEN_SPACE_RIM = params.get("rim_compat")?.toLowerCase() !== "true";
-config.ENABLE_OUTLINES = params.get("outlines")?.toLowerCase() !== "false";
+const params = new URLSearchParams(location.search.toLowerCase());
+const compat = (params.get("compat") || "").split(",");
+config.ENABLE_OUTLINES = params.get("outlines") !== "false";
+config.USE_SCREEN_SPACE_RIM = !compat.includes("rim");
+config.SEE_THROUGH_BANGS = !compat.includes("bangs");

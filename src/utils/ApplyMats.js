@@ -151,9 +151,13 @@ export const ApplyMats = (instance) => {
         switch (part) {
             case "Face":
                 defines.IS_FACE = true;
+
                 uniforms.faceSdf = { value: await loadTex(`${instance.TEXTURES_PATH}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
+
+                uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
                 uniforms.outlineMask = { value: await loadTex(`${instance.TEXTURES_PATH}Face_OutlineMask.png`, false) };
+
                 break;
             case "Eye":
                 defines.IS_EYE = true;
@@ -171,9 +175,11 @@ export const ApplyMats = (instance) => {
 
                 break;
             case "Bangs":
-                defines.IS_BANGS = true;
-                uniforms.eyesOverlay = { value: instance.eyeRenderTarget.texture };
-                uniforms.eyeVisibility = { value: 0.0 };
+                if (cfg.SEE_THROUGH_BANGS) {
+                    defines.IS_BANGS = true;
+                    uniforms.eyesOverlay = { value: instance.eyeRenderTarget.texture };
+                    uniforms.eyeVisibility = { value: 0.0 };
+                }
             case "Hair":
                 defines.IS_HAIR = true;
                 uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
