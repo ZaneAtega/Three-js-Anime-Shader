@@ -7,6 +7,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 
 import { config as cfg } from "../config/config.js";
+import { syncEyeAmbientLight } from "./see-through-bangs.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur"];
 const jsonCache = {};
@@ -328,6 +329,7 @@ async function switchMat(instance) {
     }
 
     instance.materialApplier.applyMats();
+    if (cfg.SEE_THROUGH_BANGS) syncEyeAmbientLight(instance.ambientLight);
 }
 
 function updatePalette(useThreeMat, palette, meshMats, outlineMats, eyeOverlayMats) {
@@ -373,7 +375,8 @@ async function switchSkin(instance, folder, texPrefix, newParts) {
     for (const mesh in cacheKeys) {
         mats[mesh] = cloneWithRenderTargets(
             instance,
-            instance.cachedMats[cacheKeys[mesh][1]], ["rimDepth", "eyesOverlay"],
+            instance.cachedMats[cacheKeys[mesh][1]] ?? [],
+            ["rimDepth", "eyesOverlay"],
             mesh !== "eyeOverlayMesh"
         );
     }
@@ -383,7 +386,9 @@ async function switchSkin(instance, folder, texPrefix, newParts) {
         if (!newParts.includes(part)) continue;
 
         mats.mesh[i].uniforms.base = { value: await loadTex(`${instance.TEXTURES_PATH}${folder}/${texPrefix}${part}_D.png`) };
-        if (!NO_OUTLINES.includes(part)) mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
+
+        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part))
+            mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
     }
 
     for (const mesh in cacheKeys) {

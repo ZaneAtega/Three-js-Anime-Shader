@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { cloneWithRenderTargets, loadTex } from './utils.js';
+import { cloneWithRenderTargets, loadTex } from "./utils.js";
 
 let eyeScene = new THREE.Scene();
 let eyeDirLight;

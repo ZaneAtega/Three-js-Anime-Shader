@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { jsonCache, getJson, loadTex, getColor } from './utils.js';
+import { jsonCache, getJson, loadTex, getColor } from "./utils.js";
 import { config as cfg } from "../config/config.js";
 
 export const ApplyMats = (instance) => {

@@ -221,10 +221,12 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
 
 void main() {
-#if defined(IS_FACE) && !defined(SEE_THROUGH_BANGS)
+#ifndef SEE_THROUGH_BANGS
+#if defined(IS_FACE)
     gl_FragDepth = gl_FragCoord.z - step(0.5, texture2D(eyebrowsHet, vUv).r) * 0.2;
 #else
     gl_FragDepth = gl_FragCoord.z;
+#endif
 #endif
 
 #ifdef IS_EYE

@@ -153,7 +153,7 @@ for (const [char, v] of Object.entries(chars)) {
         axis !== cfg.headRotAxisUpDown
     );
 
-    const split = char.split('_');
+    const split = char.split("_");
 
     if (isNaN(split.pop())) {
         cfg.voicelinesPath = char;
@@ -162,7 +162,7 @@ for (const [char, v] of Object.entries(chars)) {
         continue;
     }
 
-    const joined = split.join('_');
+    const joined = split.join("_");
     cfg = { ...chars[joined], ...cfg };
     cfg.voicelinesPath = cfg.inheritVoicelines ? joined : char
     cfg.bgmClass = (cfg.inheritBGM ? joined : char).toLowerCase();
