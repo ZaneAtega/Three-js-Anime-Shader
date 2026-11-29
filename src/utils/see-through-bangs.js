@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { loadTex } from './utils.js';
+import { cloneWithRenderTargets, loadTex } from './utils.js';
 
 let eyeScene = new THREE.Scene();
 let eyeDirLight;
@@ -22,7 +22,7 @@ function setupEyeOverlay(instance) {
 
 async function createEyeOverlayMesh(instance) {
     const eyeOverlayMesh = instance.mesh.clone();
-    eyeOverlayMesh.material = instance.mesh.material.map(mat => mat.clone());
+    eyeOverlayMesh.material = cloneWithRenderTargets(instance.mesh.material, ["eyesOverlay"], false);
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
     for (let i = 0; i < eyeOverlayMesh.material.length; i++) {
@@ -51,6 +51,7 @@ async function createEyeOverlayMesh(instance) {
 
 function updateEyeOverlay(instance) {
     eyeDirLight.copy(instance.dirLight);
+    eyeScene.updateMatrixWorld(true);
 
     const renderer = instance.renderer;
     renderer.setRenderTarget(instance.eyeRenderTarget);

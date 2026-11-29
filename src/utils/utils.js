@@ -20,8 +20,8 @@ function setupThree(instance) {
     scene.add(instance.camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.physicallyCorrectLights = true;
     instance.renderer = renderer;
 
@@ -123,6 +123,32 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
             () => resolve(null)
         );
     });
+}
+
+function cloneWithRenderTargets(origMats, renderTargets, keep = true) {
+    const mats = [];
+
+    for (const origMat of origMats) {
+        const targets = [];
+
+        for (const renderTarget of renderTargets) {
+            if (!origMat.uniforms?.[renderTarget]) continue;
+
+            targets.push([renderTarget, origMat.uniforms[renderTarget].value]);
+            origMat.uniforms[renderTarget].value = null;
+        }
+
+        const mat = origMat.clone();
+
+        for (const [renderTarget, value] of targets) {
+            origMat.uniforms[renderTarget].value = value;
+            if (keep) mat.uniforms[renderTarget].value = value;
+        }
+
+        mats.push(mat);
+    }
+
+    return mats;
 }
 
 const getColor = (c, fallback = [0.0, 0.0, 0.0]) => c ? [c.R, c.G, c.B] : fallback;
@@ -340,7 +366,7 @@ async function switchSkin(instance, folder, texPrefix, newParts) {
     const mats = {};
 
     for (const mesh in cacheKeys)
-        mats[mesh] = instance.cachedMats[cacheKeys[mesh][1]].map(mat => mat.clone());
+        mats[mesh] = cloneWithRenderTargets(instance.cachedMats[cacheKeys[mesh][1]], ["rimDepth", "eyesOverlay"], mesh !== "eyeOverlayMesh");
 
     for (const i in instance.activeChar.parts) {
         const part = instance.activeChar.parts[i];
@@ -374,7 +400,7 @@ function onWindowResize(camera, renderer, eyeRenderTarget, composer, videoBgWrap
 export {
     setupThree, setupDepthTarget,
     getGeometrySize, pruneMorphTargets,
-    jsonCache, getJson, loadTex, getColor, configureOutlineMats,
+    jsonCache, getJson, loadTex, cloneWithRenderTargets, getColor, configureOutlineMats,
     postprocessing,
     createProxyGeometry,
     updateTimeUniforms, isFacingCamera, lerp,
