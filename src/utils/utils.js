@@ -127,8 +127,8 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
 
 function cloneWithRenderTargets(instance, origMats, uniforms, keep = true) {
     const RENDER_TARGETS = {
-        rimDepth: instance.depthTarget.depthTexture,
-        eyesOverlay: instance.eyeRenderTarget.texture
+        rimDepth: instance.depthTarget?.depthTexture,
+        eyesOverlay: instance.eyeRenderTarget?.texture
     };
 
     const mats = [];
