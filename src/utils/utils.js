@@ -125,24 +125,29 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
     });
 }
 
-function cloneWithRenderTargets(origMats, renderTargets, keep = true) {
+function cloneWithRenderTargets(instance, origMats, uniforms, keep = true) {
+    const RENDER_TARGETS = {
+        rimDepth: instance.depthTarget.depthTexture,
+        eyesOverlay: instance.eyeRenderTarget.texture
+    };
+
     const mats = [];
 
     for (const origMat of origMats) {
-        const targets = [];
+        const matched = [];
 
-        for (const renderTarget of renderTargets) {
-            if (!origMat.uniforms?.[renderTarget]) continue;
+        for (const u of uniforms) {
+            if (!origMat.uniforms?.[u]?.value) continue;
 
-            targets.push([renderTarget, origMat.uniforms[renderTarget].value]);
-            origMat.uniforms[renderTarget].value = null;
+            matched.push(u);
+            origMat.uniforms[u].value = null;
         }
 
         const mat = origMat.clone();
 
-        for (const [renderTarget, value] of targets) {
-            origMat.uniforms[renderTarget].value = value;
-            if (keep) mat.uniforms[renderTarget].value = value;
+        for (const u of matched) {
+            origMat.uniforms[u].value = RENDER_TARGETS[u];
+            if (keep) mat.uniforms[u].value = RENDER_TARGETS[u];
         }
 
         mats.push(mat);
@@ -365,8 +370,13 @@ async function switchSkin(instance, folder, texPrefix, newParts) {
 
     const mats = {};
 
-    for (const mesh in cacheKeys)
-        mats[mesh] = cloneWithRenderTargets(instance.cachedMats[cacheKeys[mesh][1]], ["rimDepth", "eyesOverlay"], mesh !== "eyeOverlayMesh");
+    for (const mesh in cacheKeys) {
+        mats[mesh] = cloneWithRenderTargets(
+            instance,
+            instance.cachedMats[cacheKeys[mesh][1]], ["rimDepth", "eyesOverlay"],
+            mesh !== "eyeOverlayMesh"
+        );
+    }
 
     for (const i in instance.activeChar.parts) {
         const part = instance.activeChar.parts[i];

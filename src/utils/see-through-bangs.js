@@ -22,7 +22,7 @@ function setupEyeOverlay(instance) {
 
 async function createEyeOverlayMesh(instance) {
     const eyeOverlayMesh = instance.mesh.clone();
-    eyeOverlayMesh.material = cloneWithRenderTargets(instance.mesh.material, ["eyesOverlay"], false);
+    eyeOverlayMesh.material = cloneWithRenderTargets(instance, instance.mesh.material, ["eyesOverlay"], false);
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
     for (let i = 0; i < eyeOverlayMesh.material.length; i++) {
