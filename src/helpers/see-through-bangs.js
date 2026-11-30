@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
-import { cloneWithRenderTargets, loadTex } from "./utils.js";
+import { cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
+import { config as cfg } from "../config/config.js";
 
 let eyeScene = new THREE.Scene();
 let eyeDirLight;
@@ -20,9 +21,12 @@ function setupEyeOverlay(instance) {
     );
 }
 
-async function createEyeOverlayMesh(instance) {
+async function createEyeOverlayClone(instance) {
     const eyeOverlayMesh = instance.mesh.clone();
-    eyeOverlayMesh.material = cloneWithRenderTargets(instance, instance.mesh.material, ["eyesOverlay"], false);
+
+    const origMats = instance.cachedMats[`${instance.charName}${false}`] || await instance.materialApplier.applyMats(false, true);
+    eyeOverlayMesh.material = cloneWithRenderTargets(origMats, ["eyesOverlay"], instance.renderTargetLookup, false);
+
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
     for (let i = 0; i < eyeOverlayMesh.material.length; i++) {
@@ -36,7 +40,7 @@ async function createEyeOverlayMesh(instance) {
         const mat = eyeOverlayMesh.material[i];
         mat.defines.IS_EYE_OVERLAY = true;
 
-        const texPrefix = `${instance.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
+        const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
 
         if (part === "Face")
             mat.uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
@@ -45,32 +49,32 @@ async function createEyeOverlayMesh(instance) {
     }
 
     instance.cachedMats[`${instance.charName}EyeOverlay`] = eyeOverlayMesh.material;
+    eyeOverlayMesh.visible = !instance.useThreeMat;
     eyeScene.add(eyeOverlayMesh);
     instance.eyeOverlayMesh = eyeOverlayMesh;
 }
 
-function updateEyeOverlay(instance) {
-    eyeDirLight.copy(instance.dirLight);
+function updateEyeOverlay(dirLight, renderer, eyeRenderTarget, camera, headBone, activeChar, mats) {
+    eyeDirLight.copy(dirLight);
     eyeScene.updateMatrixWorld(true);
 
-    const renderer = instance.renderer;
-    renderer.setRenderTarget(instance.eyeRenderTarget);
+    renderer.setRenderTarget(eyeRenderTarget);
     renderer.clear();
-    renderer.render(eyeScene, instance.camera);
+    renderer.render(eyeScene, camera);
     renderer.setRenderTarget(null);
 
-    instance.headBone.worldToLocal(instance.camera.getWorldPosition(camDir)).normalize();
+    headBone.worldToLocal(camera.getWorldPosition(camDir)).normalize();
     // console.log(camDir.x, camDir.y, camDir.z);
-    const headForward = THREE.MathUtils.smoothstep(camDir[instance.activeChar.headForward], 0.24, 0.85);
-    const headUp = 1.0 - THREE.MathUtils.smoothstep(camDir[instance.activeChar.headRotAxis], 0.15, 0.55);
+    const headForward = THREE.MathUtils.smoothstep(camDir[activeChar.headForward], 0.24, 0.85);
+    const headUp = 1.0 - THREE.MathUtils.smoothstep(camDir[activeChar.headRotAxis], 0.15, 0.55);
     const eyeVisibility = headForward * headUp;
     if (isNaN(eyeVisibility)) return;
 
-    for (const mat of instance.mesh.material)
+    for (const mat of mats)
         if (mat.uniforms?.eyeVisibility)
             mat.uniforms.eyeVisibility.value = eyeVisibility;
 }
 
 const syncEyeAmbientLight = (ambientLight) => eyeAmbientLight.copy(ambientLight);
 
-export { setupEyeOverlay, createEyeOverlayMesh, updateEyeOverlay, syncEyeAmbientLight };
+export { setupEyeOverlay, createEyeOverlayClone, updateEyeOverlay, syncEyeAmbientLight };

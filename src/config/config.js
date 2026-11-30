@@ -1,6 +1,12 @@
 import { Vector2, Vector3 } from "three";
 
 export const config = {
+    SHADERS_PATH: "./shaders/",
+    MODELS_PATH: "./assets/models/",
+    TEXTURES_PATH: "./assets/models/textures/",
+    ANIMS_PATH: "./assets/models/anims/",
+    VOICES_PATH: "./assets/voicelines/",
+
     DEFAULT_UNIFORMS: {
         exposure: { value: 0.5 }, // Start by tuning this; make sure the face doesn't look dull.
         invGamma: { value: 1.0 / 1.55 }, // Focus on the skin appearance; reduce exposure while increasing this.
@@ -38,8 +44,11 @@ export const config = {
 
         time: { value: 0.0 }
     },
-    DIR_LIGHT_RADIUS: 100,
+
     DIR_LIGHT_INTENSITY: 0.4,
+    DIR_LIGHT_RADIUS: 100,
+    DIR_LIGHT_SPEED: 0.333,
+
     SEE_THROUGH_BANGS: true
 };
 

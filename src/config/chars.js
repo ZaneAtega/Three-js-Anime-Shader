@@ -1,5 +1,3 @@
-import { lerp } from "../utils/utils.js";
-
 const defaults = { // -Z Forward, Y Up
     useEyeHighlights: true,
 
@@ -13,8 +11,6 @@ const defaults = { // -Z Forward, Y Up
     camDistMult: 1,
     controlsOffset: { x: 0, y: 0, z: 0 },
     camOffset: { x: 0, y: 0, z: 0 },
-
-    // rotHitbox: false,
 
     // inheritVoicelines: false,
     // inheritBGM: false
@@ -30,8 +26,8 @@ export const chars = {
         hairAnimSource: "Shy",
 
         camDistMult: 1.2,
-        controlsOffset: { x: lerp(5, -10, 0.05), y: -2, z: 0 },
-        camOffset: { x: lerp(-6, -20, 0.05), y: 0, z: 0 },
+        controlsOffset: { x: 4.25, y: -2, z: 0 }, // lerp(5, -10, 0.05)
+        camOffset: { x: -6.7, y: 0, z: 0 }, // lerp(-6, -20, 0.05)
 
         hitboxOffset: { x: 3.5, y: -1, z: 3.875 },
 
@@ -100,8 +96,7 @@ export const chars = {
         controlsOffset: { x: 8, y: -2, z: 0 },
         camOffset: { x: 8, y: 0, z: 0 },
 
-        rotHitbox: true,
-        hitboxOffset: { x: 7.75, y: 85, z: -103.25 },
+        hitboxOffset: { x: 7.75, y: -2, z: -5 },
 
         msg: "Go ahead, tap me~",
         introVoicelines: ["937", "600-2", "905-1"],
@@ -115,7 +110,7 @@ export const chars = {
         camDistMult: 1.1,
         controlsOffset: { x: 3, y: -2, z: 0 },
         camOffset: { x: 4, y: 0, z: 0 },
-        hitboxOffset: { x: 3, y: 82, z: -94 },
+        hitboxOffset: { x: 3, y: -1.75, z: 2.5 },
 
         msg: "Tap me.",
         introVoicelines: null,
@@ -131,7 +126,7 @@ export const chars = {
         hairAnimSource: null,
         camDistMult: 1.175,
         controlsOffset: { x: 0, y: 0, z: 0 },
-        hitboxOffset: { x: -95, y: 80, z: -93.75 },
+        hitboxOffset: { x: -95, y: -2.25, z: 1 },
 
         inheritVoicelines: true,
         inheritBGM: true

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
-import { jsonCache, getJson, loadTex, getColor } from "./utils.js";
+import { jsonCache, getJson } from "../utils/web-utils.js";
+import { loadTex, getColor } from "../utils/three-utils.js";
 import { config as cfg } from "../config/config.js";
 
 export const ApplyMats = (instance) => {
@@ -9,7 +10,7 @@ export const ApplyMats = (instance) => {
         const json_urls = [];
 
         for (const part of instance.activeChar.parts) {
-            let texPrefix = `${instance.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
+            let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
             urls.push(`${texPrefix}_D.png`);
 
             const matData = texPrefix.replace("T_", "MI_")
@@ -22,14 +23,14 @@ export const ApplyMats = (instance) => {
                     urls.push(`${texPrefix}_HM.png`);
                     texPrefix = texPrefix.replace(part, "");
 
-                    urls.push(`${texPrefix}_Skin.png`);
+                    urls.push(`${texPrefix}_Skin.png`, THREE.SRGBColorSpace, false);
 
                     urls.push(`${texPrefix}Bangs_HN.png`);
                     urls.push(`${texPrefix}Hair_HR.png`);
 
                     break;
                 case "Fur":
-                    urls.push(`${instance.TEXTURES_PATH}T_Fur_M.png`);
+                    urls.push(`${cfg.TEXTURES_PATH}T_Fur_M.png`);
                     break;
                 case "Up":
                 case "Down":
@@ -56,7 +57,7 @@ export const ApplyMats = (instance) => {
         }
 
         if (instance.charName.startsWith("Denia")) {
-            const texPrefix = `${instance.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}`;
+            const texPrefix = `${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}`;
 
             switch (instance.charName) {
                 case "Denia_2":
@@ -152,16 +153,16 @@ export const ApplyMats = (instance) => {
             case "Face":
                 defines.IS_FACE = true;
 
-                uniforms.faceSdf = { value: await loadTex(`${instance.TEXTURES_PATH}T_FemaleMFace_SDF.png`, false) };
+                uniforms.faceSdf = { value: await loadTex(`${cfg.TEXTURES_PATH}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
 
                 uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
-                uniforms.outlineMask = { value: await loadTex(`${instance.TEXTURES_PATH}Face_OutlineMask.png`, false) };
+                uniforms.outlineMask = { value: await loadTex(`${cfg.TEXTURES_PATH}Face_OutlineMask.png`, false) };
 
                 break;
             case "Eye":
                 defines.IS_EYE = true;
-                texPrefix = `${instance.TEXTURES_PATH}Eyes/`;
+                texPrefix = `${cfg.TEXTURES_PATH}Eyes/`;
 
                 uniforms.eyeEm = { value: await loadTex(`${texPrefix}T_HDMF_EM.png`, false) };
                 uniforms.eyeDepth = { value: 1.5 * (scalars.ParallaxHeight ?? 0.1) };
@@ -190,7 +191,7 @@ export const ApplyMats = (instance) => {
                     break;
                 }
 
-                uniforms.ramp = { value: await loadTex(`${texPrefix}_Skin.png`) };
+                uniforms.ramp = { value: await loadTex(`${texPrefix}_Skin.png`, THREE.SRGBColorSpace, false) };
                 uniforms.hasRamp = { value: !!uniforms.ramp.value };
                 if (!uniforms.hasRamp.value) break;
 
@@ -215,7 +216,7 @@ export const ApplyMats = (instance) => {
 
                 for (const [band, path] of Object.entries({
                     bandUv: `${texPrefix}Bangs_HN.png`,
-                    bandNoise: `${instance.TEXTURES_PATH}T_HairNoise_M.png`,
+                    bandNoise: `${cfg.TEXTURES_PATH}T_HairNoise_M.png`,
                     bandRamp: `${texPrefix}Hair_HR.png`
                 })) {
                     uniforms[band] = { value: await loadTex(path, false, band !== "bandRamp") };
@@ -229,7 +230,7 @@ export const ApplyMats = (instance) => {
             case "Fur":
                 // defines.USE_UV2 = true;
                 uniforms.isFur = { value: true };
-                uniforms.base = { value: await loadTex(`${instance.TEXTURES_PATH}T_Fur_M.png`) };
+                uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Fur_M.png`) };
                 break;
             case "Up":
             case "Down":
@@ -252,7 +253,7 @@ export const ApplyMats = (instance) => {
                 uniforms.hasNrm = { value: !!uniforms.nrm?.value };
 
                 if (uniforms.hasNrm.value)
-                    uniforms.metallicMatCap = { value: await loadTex(`${instance.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake_D.png`) }; // 09 // Denia Denia_2 07
+                    uniforms.metallicMatCap = { value: await loadTex(`${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake_D.png`) }; // 09 // Denia Denia_2 07
 
                 if (uniforms.hasFtm.value) {
                     uniforms.hasId = { value: false };
@@ -269,7 +270,7 @@ export const ApplyMats = (instance) => {
     }
 
     async function applyCharDefinesUniforms(part, texPrefix, defines, uniforms) {
-        // const mcPrefix = `${instance.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
+        // const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
         switch (instance.charName) {
             /*
@@ -411,8 +412,8 @@ export const ApplyMats = (instance) => {
         }
 
         if (defines.HAS_MILKWAY) {
-            const milkway = await loadTex(`${instance.TEXTURES_PATH}T_Wenli_${part === "Cloth" ? 230046 : 10025}.png`);
-            const sparkle = await loadTex(`${instance.TEXTURES_PATH}T_Sparkle_SDF.png`, false);
+            const milkway = await loadTex(`${cfg.TEXTURES_PATH}T_Wenli_${part === "Cloth" ? 230046 : 10025}.png`);
+            const sparkle = await loadTex(`${cfg.TEXTURES_PATH}T_Sparkle_SDF.png`, false);
 
             milkway.wrapS = milkway.wrapT = sparkle.wrapS = sparkle.wrapT = THREE.RepeatWrapping;
 
@@ -422,7 +423,7 @@ export const ApplyMats = (instance) => {
             if (!uniforms.isDeniaChest) {
                 uniforms.isDeniaChest = { value: false };
 
-                const path = `${instance.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_MilkwayMask.png`;
+                const path = `${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_MilkwayMask.png`;
                 uniforms.milkwayMask = { value: await loadTex(path, false) };
             }
 
@@ -430,12 +431,12 @@ export const ApplyMats = (instance) => {
         }
 
         if (defines.HAS_FX) {
-            const fx = await loadTex(`${instance.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_FX.png`);
+            const fx = await loadTex(`${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_FX.png`);
             fx.wrapS = fx.wrapT = THREE.RepeatWrapping;
             uniforms.fx = { value: fx };
 
             if (uniforms.invSparkleTiling?.value > 0.0) {
-                const sparkle = await loadTex(`${instance.TEXTURES_PATH}T_Sparkle_SDF.png`, false);
+                const sparkle = await loadTex(`${cfg.TEXTURES_PATH}T_Sparkle_SDF.png`, false);
                 sparkle.wrapS = sparkle.wrapT = THREE.RepeatWrapping;
                 uniforms.sparkle = { value: sparkle };
             }
@@ -477,12 +478,12 @@ export const ApplyMats = (instance) => {
         await warmCache();
 
         for (const part of instance.activeChar.parts) {
-            const texPrefix = `${instance.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
+            const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
 
             if (useThreeMat) {
                 mats.push(new THREE.MeshStandardMaterial({
                     map: await loadTex(`${texPrefix}_D.png`) ||
-                         await loadTex(`${instance.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_D.png`)
+                         await loadTex(`${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_D.png`)
                 }));
                 continue;
             }

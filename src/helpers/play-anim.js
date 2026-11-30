@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import { config as cfg } from "../config/config.js";
+
 const gltfLoader = new GLTFLoader();
 
 const _playClip = (mixer, clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
@@ -67,7 +69,7 @@ export async function playAnim(instance) {
     } = instance.activeChar;
 
     const isInit = !instance.existingModels[instance.charName];
-    const animsPath = `${instance.ANIMS_PATH}${instance.charName}/`;
+    const animsPath = `${cfg.ANIMS_PATH}${instance.charName}/`;
 
     if (startAnim) {
         clip = await _getClip(`${animsPath}${startAnim}.glb`, hairAnimSource === "body" ? "all" : "body", excl, incl);
