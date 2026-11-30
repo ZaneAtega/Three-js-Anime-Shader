@@ -1,8 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
-import { config as cfg } from "../config/config.js";
-
 let maxAnisotropy;
 
 function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dirLightHelperSize = 0) {
@@ -99,7 +97,7 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
                 tex.flipY = flipY;
                 resolve(tex);
             },
-            undefined,
+            null, // onProgress
             () => resolve(null)
         );
     });
@@ -143,8 +141,8 @@ function createProxyGeometry(mesh, step = 1, rotation = {}) {
     for (let i = 0; i < count; i++) center.add(pos.fromBufferAttribute(positions, i));
     center.divideScalar(count);
 
-    const rotationAxis = rotation.axis ? new THREE.Vector3(...rotation.axis) : undefined;
-    const rotationAngle = rotation.angle ? THREE.MathUtils.degToRad(rotation.angle) : undefined;
+    const rotAxis = rotation.axis ? new THREE.Vector3(...rotation.axis) : null;
+    const rotAngle = rotation.angle ? THREE.MathUtils.degToRad(rotation.angle) : null;
 
     const simplified = new Float32Array(Math.ceil(count / step) * 3);
     let ptr = 0;
@@ -152,7 +150,7 @@ function createProxyGeometry(mesh, step = 1, rotation = {}) {
     for (let i = 0; i < count; i += step) {
         pos.fromBufferAttribute(positions, i);
 
-        if (rotationAngle) {
+        if (rotAngle) {
             pos.sub(center);
             pos.applyAxisAngle(rotationAxis, rotationAngle);
             pos.add(center);

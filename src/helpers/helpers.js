@@ -79,14 +79,14 @@ async function configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, 
 async function createOutlineClone(instance) {
     const outlineMesh = instance.mesh.clone();
 
-    const origMats = instance.cachedMats[`${instance.charName}${false}`] || await instance.materialApplier.applyMats(false, true);
-
-    const mats = cfg.USE_SCREEN_SPACE_RIM ?
-        cloneWithRenderTargets(origMats, ["rimDepth"], instance.renderTargetLookup) :
-        origMats.map(mat => mat.clone());
-
     await configureOutlineMats(
-        mats,
+        cloneWithRenderTargets(
+            instance.cachedMats[`${instance.charName}${false}`] || await instance.materialApplier.applyMats(false, true),
+            ["rimDepth"],
+            instance.renderTargetLookup,
+            cfg.USE_SCREEN_SPACE_RIM
+        ),
+
         instance.activeChar.parts,
         `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}`,
         instance.activeChar.scale,
