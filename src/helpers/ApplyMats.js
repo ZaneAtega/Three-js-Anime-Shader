@@ -75,16 +75,18 @@ export const ApplyMats = (instance) => {
             }
         }
 
-        await Promise.all(urls.map(url => new Promise(resolve => {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = img.onerror = resolve;
-            img.src = url;
-        })));
+        await Promise.all([
+            ...urls.map(url => new Promise(resolve => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = img.onerror = resolve;
+                img.src = url;
+            })),
 
-        await Promise.all(json_urls.map(async url => {
-            jsonCache[url] = await fetch(url).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-        }));
+            ...json_urls.map(async url => {
+                jsonCache[url] = await fetch(url).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+            })
+        ]);
     }
 
     function applyPaletteUniforms(palettes, paletteIndex, uniforms) {
@@ -167,12 +169,22 @@ export const ApplyMats = (instance) => {
                 uniforms.eyeEm = { value: await loadTex(`${texPrefix}T_HDMF_EM.png`, false) };
                 uniforms.eyeDepth = { value: 1.5 * (scalars.ParallaxHeight ?? 0.1) };
 
-                uniforms.useEyeHighlights = { value: instance.activeChar.useEyeHighlights };
-                if (!uniforms.useEyeHighlights.value) break;
+                if (!instance.activeChar.useEyeHighlights) break;
+                defines.USE_EYE_HIGHLIGHTS = true;
 
-                uniforms.eyeHighlight = { value: await loadTex(`${texPrefix}T_Highlight_1.png`, false) };
-                uniforms.eyeHighlight2 = { value: await loadTex(`${texPrefix}BottomHighlight_1.png`, false) };
-                uniforms.eyeHighlightColor = { value: [0.502685, 0.512441, 0.517708] };
+                uniforms.eyeHighlightColor = { value: [1.0, 1.0, 1.0] }; // [0.502685, 0.512441, 0.517708]
+
+                if (instance.activeChar.eyeHighlight) {
+                    uniforms.useMmdEyeHighlights = { value: true };
+
+                    uniforms.eyeHighlight = {
+                        value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.activeChar.eyeHighlight}.png`, false)
+                    };
+                } else {
+                    uniforms.useMmdEyeHighlights = { value: false };
+                    uniforms.eyeHighlight = { value: await loadTex(`${texPrefix}T_Highlight_1.png`, false) };
+                    uniforms.eyeHighlight2 = { value: await loadTex(`${texPrefix}BottomHighlight_1.png`, false) };
+                }
 
                 break;
             case "Bangs":

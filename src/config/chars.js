@@ -20,6 +20,7 @@ export const chars = {
     Iuno: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Tacet"],
         texPrefix: "T_R2T1YounuoMd10011",
+        eyeHighlight: "eyehi",
         scale: 1,
 
         startAnim: "Calm",
@@ -50,6 +51,7 @@ export const chars = {
     Galbrena: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye"],
         texPrefix: "T_R2T1CalbrenaMd10011",
+        eyeHighlight: "eyehi",
 
         scale: 0.01,
         flipIsFacingCamera: true,
@@ -83,6 +85,7 @@ export const chars = {
     Denia: { 
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Fur", "Eye"],
         texPrefix: "T_R2T1DaniyaMd10011",
+        eyeHighlight: "hi1",
 
         scale: 0.01,
         flipIsFacingCamera: true,

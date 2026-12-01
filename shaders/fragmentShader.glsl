@@ -85,7 +85,9 @@ uniform float faceShadowWidth;
 uniform sampler2D eyebrowsHet;
 
     #ifdef IS_EYE_OVERLAY
+
 uniform sampler2D faceHet;
+
     #endif
 
 #elif defined(IS_EYE)
@@ -93,13 +95,19 @@ uniform sampler2D faceHet;
 uniform sampler2D eyeEm;
 uniform float eyeDepth;
 
+    #ifdef USE_EYE_HIGHLIGHTS
+
 uniform sampler2D eyeHighlight;
 uniform sampler2D eyeHighlight2;
 uniform vec3 eyeHighlightColor;
-uniform bool useEyeHighlights;
+uniform bool useMmdEyeHighlights;
+
+    #endif
 
     #ifdef IS_EYE_OVERLAY
+
 uniform sampler2D eyeHet;
+
     #endif
 
 #else
@@ -223,7 +231,7 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 void main() {
 #ifndef SEE_THROUGH_BANGS
 #if defined(IS_FACE)
-    gl_FragDepth = gl_FragCoord.z - step(0.5, texture2D(eyebrowsHet, vUv).r) * 0.2;
+    gl_FragDepth = gl_FragCoord.z - texture2D(eyebrowsHet, vUv).r * 0.2;
 #else
     gl_FragDepth = gl_FragCoord.z;
 #endif
@@ -233,7 +241,12 @@ void main() {
     vec2 eyeUv = vUv - vec2(dot(vViewDir, vTangent), dot(vViewDir, vBitangent)) * eyeDepth;
     eyeUv = mix(eyeUv, vUv, texture2D(eyeEm, vUv).g);
     vec4 baseTex = texture2D(base, eyeUv);
-    vec3 eyeHighlights = texture2D(eyeHighlight, eyeUv).r * eyeHighlightColor + texture2D(eyeHighlight2, eyeUv).r * eyeHighlightColor;
+
+#ifdef USE_EYE_HIGHLIGHTS
+    float eyeHighlight = texture2D(eyeHighlight, eyeUv)[useMmdEyeHighlights ? 3 : 0];
+    float eyeHighlight2 = useMmdEyeHighlights ? 0.0 : texture2D(eyeHighlight2, eyeUv).r;
+    vec3 eyeHighlights = (eyeHighlight + eyeHighlight2) * eyeHighlightColor;
+#endif
 #else
     vec4 baseTex = texture2D(base, isFur ? vUv2 : vUv);
 #endif
@@ -261,7 +274,9 @@ void main() {
     eyeVisibility += iris * 0.32;
     eyeVisibility += (1.0 - iris) * 0.14;
 
-    if (useEyeHighlights) baseColor += eyeHighlights;
+#ifdef USE_EYE_HIGHLIGHTS
+    baseColor += eyeHighlights;
+#endif
 #endif
 
     gl_FragColor = vec4(baseColor * eyeVisibility, eyeVisibility);
@@ -529,8 +544,8 @@ void main() {
     if (hasEmission)
         color *= mix(vec3(1.0), emissionColor * 1.1, step(0.8, baseTex.a) * 0.97);
 
-#ifdef IS_EYE
-    if (useEyeHighlights) color += eyeHighlights;
+#if defined(IS_EYE) && defined(USE_EYE_HIGHLIGHTS)
+    color += eyeHighlights;
 #endif
 
     // Color Grading
