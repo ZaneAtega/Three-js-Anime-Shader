@@ -70,6 +70,7 @@ export const ApplyMats = (instance) => {
 
                     if (instance.charName === "Denia") urls.push(`${texPrefix}Cloth_OutlineMask.png`);
                 case "Denia_3":
+                case "Denia_4":
                     urls.push(`${texPrefix}Cloth_MilkwayMask.png`);
                     break;
             }
@@ -253,6 +254,7 @@ export const ApplyMats = (instance) => {
 
                 switch (instance.charName) {
                     case "Denia_3":
+                    case "Denia_4":
                         break;
                     case "Denia":
                     case "Denia_2":
@@ -322,8 +324,6 @@ export const ApplyMats = (instance) => {
                 }
                 break;
             case "Denia":
-                uniforms.time = { value: 1.0 };
-
                 switch (part) {
                     case "Up":
                         uniforms.gCutoff = { value: 0.55 }; // 0.825
@@ -349,8 +349,6 @@ export const ApplyMats = (instance) => {
 
                 break;
             case "Denia_2":
-                uniforms.time = { value: 1.0 };
-
                 switch (part) {
                     case "Fx":
                         defines.HAS_MILKWAY = true;
@@ -389,8 +387,6 @@ export const ApplyMats = (instance) => {
 
                 break;
             case "Denia_3":
-                uniforms.time = { value: 1.0 };
-
                 switch (part) {
                     case "Body":
                         uniforms.gCutoff = { value: 0.55 };
@@ -400,6 +396,20 @@ export const ApplyMats = (instance) => {
                         uniforms.aCutoff = { value: 0.8 };
                         uniforms.sparkleTiling = { value: 4.0 };
                         uniforms.isDeniaChest = { value: true };
+                        break;
+                    case "Cloth":
+                        defines.HAS_MILKWAY = true;
+                        uniforms.sparkleTiling = { value: 6.0 };
+                        break;
+                }
+                break;
+            case "Denia_4":
+                switch (part) {
+                    case "Hair":
+                        defines.HAS_FX = true;
+                        uniforms.starTiling = { value: 5.0 };
+                        uniforms.addStars = { value: false };
+                        uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
                         break;
                     case "Cloth":
                         defines.HAS_MILKWAY = true;
@@ -419,6 +429,7 @@ export const ApplyMats = (instance) => {
         const { Scalars: scalars = {} } = matData;
 
         if (defines.HAS_MILKWAY || defines.HAS_FX) {
+            uniforms.time.value = 1.0;
             uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed === 0.0 ? -0.03 : scalars.SparkleTimeSpeed ?? -0.03 };
             if (!uniforms.starTiling) uniforms.starTiling = { value: (uniforms.sparkleTiling?.value ?? 6.0) / 2 };
         }
@@ -471,6 +482,8 @@ export const ApplyMats = (instance) => {
             mat.transparent = true;
             mat.side = THREE.DoubleSide;
             mat.depthWrite = false;
+        } else if (part === "BengdaiHair02") {
+            mat.visible = false;
         }
 
         return mat;

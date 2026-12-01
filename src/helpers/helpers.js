@@ -172,7 +172,7 @@ function updatePalette(useThreeMat, palette, meshMats, outlineMats, eyeOverlayMa
     }
 }
 
-async function switchSkin(instance, folder, texPrefix, newParts) {
+async function switchTextures(instance, folder, texPrefix, newParts) {
     instance.skin = [folder, texPrefix];
 
     const cacheKeys = {
@@ -222,5 +222,5 @@ export {
     configureOutlineMats, createOutlineClone,
     postprocessing,
     afterModelVisible,
-    switchMat, updatePalette, switchSkin
+    switchMat, updatePalette, switchTextures
 };

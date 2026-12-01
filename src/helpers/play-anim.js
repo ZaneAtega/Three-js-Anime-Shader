@@ -8,7 +8,10 @@ const gltfLoader = new GLTFLoader();
 const _playClip = (mixer, clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
 
 const _filterTrack = (name, mode, excl, incl) => {
-    if (name.startsWith("Root") || name.startsWith("Bip001Head.")) return false;
+    if (
+        name.startsWith("Root") || name.startsWith("Bip001Pelvis") || name.startsWith("Bip001Head") ||
+        name.startsWith("全ての親") || name.startsWith("頭")
+    ) return false;
 
     const isHair = name.includes("Hair");
     const isIncl = incl.some(bone => name.includes(bone));
@@ -38,6 +41,21 @@ async function _getClip(url, mode = "body", excl = [], incl = []) {
     }
 
     return gltf.animations[0];
+}
+
+function _logBoneTransforms(mixer, skeleton) {
+    const valuesByBone = {};
+
+    mixer.update();
+
+    for (const bone of skeleton.bones)
+        valuesByBone[bone.name] = {
+            position: bone.position.toArray(),
+            quaternion: bone.quaternion.toArray(),
+            scale: bone.scale.toArray()
+        };
+
+    console.log(JSON.stringify(valuesByBone));
 }
 
 export async function playAnim(instance) {
@@ -74,13 +92,13 @@ export async function playAnim(instance) {
     if (startAnim) {
         clip = await _getClip(`${animsPath}${startAnim}.glb`, hairAnimSource === "body" ? "all" : "body", excl, incl);
         _playClip(mixer, clip);
+        // console.log(_logBoneTransforms(mixer, instance.mesh.skeleton));
         instance.clipCache[instance.charName] = clip;
     } else if (isInit && startPose) {
         instance.mixer?.uncacheRoot(instance.mesh);
         instance.mixer = null;
 
         const poseData = await (await fetch(`${animsPath}${startPose}.json`)).json();
-
         for (const [boneName, data] of Object.entries(poseData)) {
             const bone = instance.mesh.skeleton.getBoneByName(boneName);
             if (!bone) continue;
@@ -92,7 +110,7 @@ export async function playAnim(instance) {
     }
 
     if (isInit && startRot) {
-        const rootBone = instance.mesh.skeleton.getBoneByName("Bip001Pelvis") || instance.mesh.skeleton.getBoneByName("腰");
+        const rootBone = instance.mesh.skeleton.getBoneByName("Bip001Pelvis") || instance.mesh.skeleton.getBoneByName("全ての親");
         rootBone.rotateZ(THREE.MathUtils.degToRad(startRot.z));
         rootBone.rotateX(THREE.MathUtils.degToRad(startRot.x));
         rootBone.rotateY(THREE.MathUtils.degToRad(startRot.y));

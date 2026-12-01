@@ -1,4 +1,5 @@
 const defaults = { // -Z Forward, Y Up
+    addlInherit: {},
     useEyeHighlights: true,
 
     headRotAxis: "x",
@@ -10,10 +11,7 @@ const defaults = { // -Z Forward, Y Up
     camDistAxis: "z",
     camDistMult: 1,
     controlsOffset: { x: 0, y: 0, z: 0 },
-    camOffset: { x: 0, y: 0, z: 0 },
-
-    // inheritVoicelines: false,
-    // inheritBGM: false
+    camOffset: { x: 0, y: 0, z: 0 }
 };
 
 export const chars = {
@@ -120,6 +118,7 @@ export const chars = {
         voicelines: ["138", "226", "527", "673",   "025", "222", "270", "356", "361", "384", "396", "517", "589", "794", "985", "997"]
     },
     Denia_3: {
+        addlInherit: { Denia: ["bgmClass", "voicelinesPath"] },
         parts: ["Body", "Cloth", "Fx", "Hair", "Eye", "Bangs", "Face", "Down"],
 
         headRotAxis: "y",
@@ -130,9 +129,23 @@ export const chars = {
         camDistMult: 1.175,
         controlsOffset: { x: 0, y: 0, z: 0 },
         hitboxOffset: { x: -95, y: -2.25, z: 1 },
+    },
+    Denia_4: {
+        addlInherit: { Denia_2: ["msg", "introVoicelines", "voicelines", "bgmClass", "voicelinesPath"] },
+        parts: ["Eye", "Face", "Bengdai", "Cloth", "Down", "Up", "BengdaiHair02", "Hair", "Bangs"],
+        useEyeHighlights: false,
 
-        inheritVoicelines: true,
-        inheritBGM: true
+        headRotAxis: "y",
+        headRotAxisUpDown: "x",
+
+        startPose: "Stand",
+        hairAnimSource: null,
+
+        camDistMult: 1.35,
+        camOffset: { x: -0.05, y: -0.15, z: 0 },
+        controlsOffset: { x: 0, y: 0.0025, z: 0 },
+
+        hitboxOffset: { x: 0.205, y: -0.0075, z: 0.175 },
     }
     /*
     Augusta: {
@@ -142,27 +155,29 @@ export const chars = {
     */
 };
 
-for (const [char, v] of Object.entries(chars)) {
-    let cfg = { ...defaults, ...v };
-    if (cfg.startPose) cfg.startAnim = "";
+for (let [char, cfg] of Object.entries(chars)) {
+    cfg = {
+        ...defaults,
+        ...chars[char.split("_")[0]],
+        ...cfg,
+        voicelinesPath: char,
+        bgmClass: char.toLowerCase()
+    };
+
+    if (cfg.startPose !== undefined)
+        cfg.startAnim = "";
 
     cfg.headForward = ["x", "y", "z"].find(axis =>
         axis !== cfg.headRotAxis &&
         axis !== cfg.headRotAxisUpDown
     );
 
-    const split = char.split("_");
-
-    if (isNaN(split.pop())) {
-        cfg.voicelinesPath = char;
-        cfg.bgmClass = char.toLowerCase();
-        chars[char] = cfg;
-        continue;
-    }
-
-    const joined = split.join("_");
-    cfg = { ...chars[joined], ...cfg };
-    cfg.voicelinesPath = cfg.inheritVoicelines ? joined : char
-    cfg.bgmClass = (cfg.inheritBGM ? joined : char).toLowerCase();
     chars[char] = cfg;
- }
+}
+
+for (const char of Object.values(chars)) {
+    for (const [parent, keys] of Object.entries(char.addlInherit)) {
+        for (const key of keys)
+            char[key] = chars[parent][key];
+    }
+}
