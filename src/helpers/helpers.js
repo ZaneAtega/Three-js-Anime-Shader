@@ -44,7 +44,7 @@ async function configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, 
         mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint) };
         if (mat.uniforms.outlineColor.value.every(c => c === 0.0)) mat.defines.USE_COLOR_BURN_OUTLINES = true;
 
-        if (parts[i] === "Bangs") continue;
+        if (parts[i].includes("Bangs")) continue;
 
         mat.uniforms.outlineWidth = { value: scalars.OutlineWidth * scale };
         if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
@@ -62,7 +62,7 @@ async function configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, 
         const mat = mats[i];
         if (NO_OUTLINES.includes(parts[i]) || mat.uniforms.outlineWidth?.value) continue;
 
-        if (parts[i] !== "Bangs") {
+        if (!parts[i].includes("Bangs")) {
             mat.uniforms.outlineWidth.value = avgWidth;
             continue;
         }

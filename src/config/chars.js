@@ -1,3 +1,5 @@
+import { MathUtils } from "three";
+
 const defaults = { // -Z Forward, Y Up
     addlInherit: {},
     useEyeHighlights: true,
@@ -5,6 +7,7 @@ const defaults = { // -Z Forward, Y Up
     headRotAxis: "x",
     // flipIsFacingCamera: false,
     headRotAxisUpDown: "z",
+    headOffsetY: 0,
 
     // startRot: { x: 0, y: 0, z: 0 },
 
@@ -132,17 +135,18 @@ export const chars = {
     },
     Denia_4: {
         addlInherit: { Denia_2: ["msg", "introVoicelines", "voicelines", "bgmClass", "voicelinesPath"] },
-        parts: ["Eye", "Face", "Bengdai", "Cloth", "Down", "Up", "BengdaiHair02", "Hair", "Bangs"],
+        parts: ["Eye", "Face", "Bengdai", "Cloth", "Down", "Up", "BengdaiBangs02", "BengdaiHair02", "Hair", "Bangs"],
         useEyeHighlights: false,
 
         headRotAxis: "y",
         headRotAxisUpDown: "x",
+        headOffsetY: -15,
 
         startPose: "Stand",
         hairAnimSource: null,
 
-        camDistMult: 1.35,
-        camOffset: { x: -0.05, y: -0.15, z: 0 },
+        camDistMult: 1.4,
+        camOffset: { x: -0.05, y: 0, z: 0 }, // y: -0.15
         controlsOffset: { x: 0, y: 0.0025, z: 0 },
 
         hitboxOffset: { x: 0.205, y: -0.0075, z: 0.175 },
@@ -161,8 +165,10 @@ for (let [char, cfg] of Object.entries(chars)) {
         ...chars[char.split("_")[0]],
         ...cfg,
         voicelinesPath: char,
-        bgmClass: char.toLowerCase()
+        bgmClass: char.toLowerCase(),
     };
+
+    cfg.headOffsetY = MathUtils.degToRad(cfg.headOffsetY);
 
     if (cfg.startPose !== undefined)
         cfg.startAnim = "";
