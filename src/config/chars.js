@@ -13,8 +13,8 @@ const defaults = { // -Z Forward, Y Up
 
     camDistAxis: "z",
     camDistMult: 1,
-    controlsOffset: { x: 0, y: 0, z: 0 },
-    camOffset: { x: 0, y: 0, z: 0 }
+    camOffset: { x: 0, y: 0, z: 0 },
+    controlsOffset: { x: 0, y: 0, z: 0 }
 };
 
 export const chars = {
@@ -28,8 +28,8 @@ export const chars = {
         hairAnimSource: "Shy",
 
         camDistMult: 1.2,
-        controlsOffset: { x: 4.25, y: -2, z: 0 }, // lerp(5, -10, 0.05)
-        camOffset: { x: -6.7, y: 0, z: 0 }, // lerp(-6, -20, 0.05)
+        camOffset: { x: -15.5, y: 0, z: 0 },
+        controlsOffset: { x: -2, y: -0.5, z: 0 },
 
         hitboxOffset: { x: 3.5, y: -1, z: 3.875 },
 
@@ -69,8 +69,8 @@ export const chars = {
         hairAnimSource: "body",
 
         camDistMult: 0.975,
-        controlsOffset: { x: 1.75, y: -3, z: 0 },
-        camOffset: { x: 20, y: 0, z: 0 },
+        camOffset: { x: 14, y: 0, z: 0 },
+        controlsOffset: { x: 0.5, y: 0, z: 0 },
 
         hitboxOffset: { x: 4, y: -3, z: 1.5 },
 
@@ -97,9 +97,7 @@ export const chars = {
         // hairAnimIncl: [1, 2, 3, 60, 61, 65, 66], // Hair.glb
 
         camDistMult: 0.975,
-        controlsOffset: { x: 8, y: -2, z: 0 },
-        camOffset: { x: 8, y: 0, z: 0 },
-
+        camOffset: { x: -6, y: 0, z: 0 },
         hitboxOffset: { x: 7.75, y: -2, z: -5 },
 
         msg: "Go ahead, tap me~",
@@ -112,8 +110,8 @@ export const chars = {
 
         startAnim: "Complain",
         camDistMult: 1.1,
-        controlsOffset: { x: 3, y: -2, z: 0 },
-        camOffset: { x: 4, y: 0, z: 0 },
+        camOffset: { x: -2, y: 0, z: 0 },
+        controlsOffset: { x: -0.5, y: -0.5, z: 0 },
         hitboxOffset: { x: 3, y: -1.75, z: 2.5 },
 
         msg: "Tap me.",
@@ -129,11 +127,8 @@ export const chars = {
 
         startPose: "Hand-on-Hip",
         hairAnimSource: null,
-
         camDistMult: 1.225,
         camOffset: { x: 0, y: 0, z: 0 },
-        controlsOffset: { x: 0, y: 0, z: 0 },
-
         hitboxOffset: { x: -95, y: -2.25, z: 1 },
     },
     Denia_4: {

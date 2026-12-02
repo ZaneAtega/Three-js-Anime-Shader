@@ -5,7 +5,10 @@ import { config as cfg } from "../config/config.js";
 
 const gltfLoader = new GLTFLoader();
 
-const _playClip = (mixer, clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
+const _playClip = (mixer, clip) => {
+    mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
+    mixer.update(0);
+};
 
 const _filterTrack = (name, boneNames, hasStartRot, mode, excl, incl) => {
     if (
