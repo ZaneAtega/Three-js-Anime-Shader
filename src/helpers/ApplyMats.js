@@ -429,7 +429,7 @@ export const ApplyMats = (instance) => {
         const { Scalars: scalars = {} } = matData;
 
         if (defines.HAS_MILKWAY || defines.HAS_FX) {
-            uniforms.time.value = 1.0;
+            if (!uniforms.time) uniforms.time = { value: 1.0 };
             uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed === 0.0 ? -0.03 : scalars.SparkleTimeSpeed ?? -0.03 };
             if (!uniforms.starTiling) uniforms.starTiling = { value: (uniforms.sparkleTiling?.value ?? 6.0) / 2 };
         }
