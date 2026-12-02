@@ -418,7 +418,7 @@ void main() {
 
     rimIntensity = smoothstep(ssRimThreshold - 0.01, ssRimThreshold + 0.01, rimIntensity) * rimBrightness;
 #endif
- 
+
 #ifdef IS_HAIR
     if (hasRamp)
 #endif

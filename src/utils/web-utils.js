@@ -24,12 +24,12 @@ const fullscreen = (() => {
 })();
 
 const AudioUtils = {
-    isAudioFading: {},
-    audioFadeRafs: {},
+    _isAudioFading: {},
+    _audioFadeRafs: {},
 
     pause(audio, dur = 0.3) {
-        if (this.isAudioFading[audio.id]) return;
-        this.isAudioFading[audio.id] = true;
+        if (this._isAudioFading[audio.id]) return;
+        this._isAudioFading[audio.id] = true;
 
         dur *= 1000;
 
@@ -42,20 +42,20 @@ const AudioUtils = {
             audio.volume = startVol * (1 - progress);
 
             if (progress < 1) {
-                this.audioFadeRafs[audio.id] = requestAnimationFrame(fade);
+                this._audioFadeRafs[audio.id] = requestAnimationFrame(fade);
             } else {
                 audio.pause();
                 audio.volume = startVol;
-                this.isAudioFading[audio.id] = false;
+                this._isAudioFading[audio.id] = false;
             }
         };
 
-        this.audioFadeRafs[audio.id] = requestAnimationFrame(fade);
+        this._audioFadeRafs[audio.id] = requestAnimationFrame(fade);
     },
 
     play(audio) {
-        cancelAnimationFrame(this.audioFadeRafs[audio.id]);
-        this.isAudioFading[audio.id] = false;
+        cancelAnimationFrame(this._audioFadeRafs[audio.id]);
+        this._isAudioFading[audio.id] = false;
         audio.volume = audio.getAttribute("data-vol");
         audio.play();
     },

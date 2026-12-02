@@ -10,7 +10,7 @@ const _playClip = (mixer, clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepe
 const _filterTrack = (name, mode, excl, incl) => {
     if (
         name.startsWith("Root") || name.startsWith("Bip001Pelvis") || name.startsWith("Bip001Head") ||
-        name.startsWith("全ての親") || name.startsWith("頭")
+        name.startsWith("全ての親") || name.startsWith("腰") || name.startsWith("頭")
     ) return false;
 
     const isHair = name.includes("Hair");
@@ -98,7 +98,7 @@ export async function playAnim(instance) {
         instance.mixer?.uncacheRoot(instance.mesh);
         instance.mixer = null;
 
-        const poseData = await (await fetch(`${animsPath}${startPose}.json`)).json();
+        const poseData = await fetch(`${animsPath}${startPose}.json`) .then(r => r.json());
         for (const [boneName, data] of Object.entries(poseData)) {
             const bone = instance.mesh.skeleton.getBoneByName(boneName);
             if (!bone) continue;
@@ -110,7 +110,7 @@ export async function playAnim(instance) {
     }
 
     if (isInit && startRot) {
-        const rootBone = instance.mesh.skeleton.getBoneByName("Bip001Pelvis") || instance.mesh.skeleton.getBoneByName("全ての親");
+        const rootBone = instance.mesh.skeleton.getBoneByName("Bip001Pelvis") || instance.mesh.skeleton.getBoneByName("腰");
         rootBone.rotateZ(THREE.MathUtils.degToRad(startRot.z));
         rootBone.rotateX(THREE.MathUtils.degToRad(startRot.x));
         rootBone.rotateY(THREE.MathUtils.degToRad(startRot.y));
