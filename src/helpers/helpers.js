@@ -125,6 +125,8 @@ function postprocessing(instance) {
 }
 
 function afterModelVisible(instance) {
+    instance.isSmthLoading = false;
+
     instance.mesh.geometry = mergeVertices(instance.mesh.geometry);
     if (instance.outlineMesh.geometry) instance.outlineMesh.geometry = instance.mesh.geometry;
     if (instance.eyeOverlayMesh.geometry) instance.eyeOverlayMesh.geometry = instance.mesh.geometry;

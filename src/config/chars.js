@@ -9,7 +9,7 @@ const defaults = { // -Z Forward, Y Up
     headRotAxisUpDown: "z",
     headOffsetY: 0,
 
-    // startRot: { x: 0, y: 0, z: 0 },
+    startRot: null,
 
     camDistAxis: "z",
     camDistMult: 1,
@@ -129,8 +129,11 @@ export const chars = {
 
         startPose: "Hand-on-Hip",
         hairAnimSource: null,
-        camDistMult: 1.175,
+
+        camDistMult: 1.225,
+        camOffset: { x: 0, y: 0, z: 0 },
         controlsOffset: { x: 0, y: 0, z: 0 },
+
         hitboxOffset: { x: -95, y: -2.25, z: 1 },
     },
     Denia_4: {
@@ -146,10 +149,10 @@ export const chars = {
         hairAnimSource: null,
 
         camDistMult: 1.4,
-        camOffset: { x: -0.05, y: 0, z: 0 }, // y: -0.15
-        controlsOffset: { x: 0, y: 0.0025, z: 0 },
+        camOffset: { x: -5, y: 0, z: 0 }, // y: -15
+        controlsOffset: { x: 0, y: -0.5, z: 0 },
 
-        hitboxOffset: { x: 0.205, y: -0.0075, z: 0.175 },
+        hitboxOffset: { x: 20.5, y: -0.75, z: 17.5 },
     }
     /*
     Augusta: {

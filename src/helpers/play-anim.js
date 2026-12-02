@@ -7,10 +7,12 @@ const gltfLoader = new GLTFLoader();
 
 const _playClip = (mixer, clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
 
-const _filterTrack = (name, mode, excl, incl) => {
+const _filterTrack = (name, boneNames, hasStartRot, mode, excl, incl) => {
     if (
-        name.startsWith("Root") || name.startsWith("Bip001Pelvis") || name.startsWith("Bip001Head") ||
-        name.startsWith("全ての親") || name.startsWith("腰") || name.startsWith("頭")
+        !boneNames.has(THREE.PropertyBinding.parseTrackName(name).nodeName) ||
+        name.startsWith("Root") || name.startsWith("全ての親") ||
+        hasStartRot && (name.startsWith("Bip001.") || name.startsWith("センター")) ||
+        name.startsWith("Bip001Head") || name.startsWith("頭")
     ) return false;
 
     const isHair = name.includes("Hair");
@@ -25,8 +27,9 @@ const _filterTrack = (name, mode, excl, incl) => {
     return true;
 };
 
-async function _getClip(url, mode = "body", excl = [], incl = []) {
+async function _getClip(url, skeleton, hasStartRot, mode = "body", excl = [], incl = []) {
     const gltf = await gltfLoader.loadAsync(url);
+    const boneNames = new Set(skeleton.bones.map(bone => bone.name));
 
     if (mode === "all") {
         excl = incl = [];
@@ -37,7 +40,7 @@ async function _getClip(url, mode = "body", excl = [], incl = []) {
 
     for (let i = 0; i < 1; i++) { // i < gltf.animations.length
         const anim = gltf.animations[i];
-        anim.tracks = anim.tracks.filter(track => _filterTrack(track.name, mode, excl, incl));
+        anim.tracks = anim.tracks.filter(track => _filterTrack(track.name, boneNames, hasStartRot, mode, excl, incl));
     }
 
     return gltf.animations[0];
@@ -90,9 +93,10 @@ export async function playAnim(instance) {
     const animsPath = `${cfg.ANIMS_PATH}${instance.charName}/`;
 
     if (startAnim) {
-        clip = await _getClip(`${animsPath}${startAnim}.glb`, hairAnimSource === "body" ? "all" : "body", excl, incl);
+        clip = await _getClip(
+            `${animsPath}${startAnim}.glb`, instance.mesh.skeleton, !!startRot, hairAnimSource === "body" ? "all" : "body", excl, incl
+        );
         _playClip(mixer, clip);
-        // console.log(_logBoneTransforms(mixer, instance.mesh.skeleton));
         instance.clipCache[instance.charName] = clip;
     } else if (isInit && startPose) {
         instance.mixer?.uncacheRoot(instance.mesh);
@@ -110,14 +114,14 @@ export async function playAnim(instance) {
     }
 
     if (isInit && startRot) {
-        const rootBone = instance.mesh.skeleton.getBoneByName("Bip001Pelvis") || instance.mesh.skeleton.getBoneByName("腰");
+        const rootBone = instance.mesh.skeleton.getBoneByName("Bip001") || instance.mesh.skeleton.getBoneByName("センター");
         rootBone.rotateZ(THREE.MathUtils.degToRad(startRot.z));
         rootBone.rotateX(THREE.MathUtils.degToRad(startRot.x));
         rootBone.rotateY(THREE.MathUtils.degToRad(startRot.y));
     }
 
     if (hairAnimSource && hairAnimSource !== "body") {
-        hairClip = await _getClip(`${animsPath}${hairAnimSource}.glb`, "hair", excl, incl);
+        hairClip = await _getClip(`${animsPath}${hairAnimSource}.glb`, instance.mesh.skeleton, false, "hair", excl, incl);
         _playClip(mixer, hairClip);
         instance.clipCache[`${instance.charName}Hair`] = hairClip;
     }
