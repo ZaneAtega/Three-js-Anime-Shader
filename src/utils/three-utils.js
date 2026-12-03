@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import * as MikkTSpace from "three/examples/jsm/libs/mikktspace.module.js";
+import { computeMikkTSpaceTangents } from "../three/BufferGeometryUtils.js";
 
 let maxAnisotropy;
 
