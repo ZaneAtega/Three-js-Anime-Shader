@@ -14,7 +14,10 @@ TEXTURES = [
 if CHAR.startswith("Denia"):
     TEXTURES.extend(["T_Sparkle_SDF", "T_Wenli_10025", "T_Wenli_230046", "T_Fur_M"])
 
-html = f"{PRELOAD_AS}fetch href=assets/models/{CHAR}.fbx crossorigin>"
+html = (
+    f"{PRELOAD_AS}fetch href=assets/models/{CHAR}.fbx crossorigin>"
+    f"{PRELOAD_AS}fetch href=assets/models/tangents/{CHAR}.bin crossorigin>"
+)
 
 for tex in TEXTURES:
     html += f"{PRELOAD_AS}image href={TEXTURES_URL}{tex}.png crossorigin>"

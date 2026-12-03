@@ -21,6 +21,13 @@ function setupEyeOverlay(instance) {
     );
 }
 
+const syncEyeDirLight = dirLight => {
+    eyeDirLight.intensity = dirLight.intensity;
+    eyeDirLight.target.position.copy(dirLight.target.position);
+};
+
+const syncEyeAmbientLight = ambientLight => eyeAmbientLight.intensity = ambientLight.intensity;
+
 async function createEyeOverlayClone(instance) {
     const eyeOverlayMesh = instance.mesh.clone();
 
@@ -55,14 +62,6 @@ async function createEyeOverlayClone(instance) {
 }
 
 function updateEyeOverlay(dirLight, renderer, eyeRenderTarget, camera, headBone, activeChar, mats) {
-    eyeDirLight.copy(dirLight);
-    eyeScene.updateMatrixWorld(true);
-
-    renderer.setRenderTarget(eyeRenderTarget);
-    renderer.clear();
-    renderer.render(eyeScene, camera);
-    renderer.setRenderTarget(null);
-
     headBone.worldToLocal(camera.getWorldPosition(camDir)).normalize();
     // console.log(camDir.x, camDir.y, camDir.z);
     const headForward = THREE.MathUtils.smoothstep(camDir[activeChar.headForward], 0.24, 0.85);
@@ -73,8 +72,16 @@ function updateEyeOverlay(dirLight, renderer, eyeRenderTarget, camera, headBone,
     for (const mat of mats)
         if (mat.uniforms?.eyeVisibility)
             mat.uniforms.eyeVisibility.value = eyeVisibility;
+
+    if (eyeVisibility < 0.001) return;
+
+    eyeDirLight.position.copy(dirLight.position);
+    eyeScene.updateMatrixWorld(true);
+
+    renderer.setRenderTarget(eyeRenderTarget);
+    renderer.clear();
+    renderer.render(eyeScene, camera);
+    renderer.setRenderTarget(null);
 }
 
-const syncEyeAmbientLight = (ambientLight) => eyeAmbientLight.copy(ambientLight);
-
-export { setupEyeOverlay, createEyeOverlayClone, updateEyeOverlay, syncEyeAmbientLight };
+export { setupEyeOverlay, createEyeOverlayClone, updateEyeOverlay, syncEyeDirLight, syncEyeAmbientLight };

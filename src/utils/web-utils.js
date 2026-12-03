@@ -36,7 +36,7 @@ const AudioUtils = {
         const startVol = audio.volume;
         const start = performance.now();
 
-        const fade = (time) => {
+        const fade = time => {
             const progress = Math.max(Math.min((time - start) / dur, 1), 0);
 
             audio.volume = startVol * (1 - progress);
@@ -71,7 +71,7 @@ const AudioUtils = {
         track2.play();
 
         return new Promise(resolve => {
-            const fade = (time) => {
+            const fade = time => {
                 const progress = Math.max(Math.min((time - start) / dur, 1), 0);
 
                 track1.volume = oldVol * (1 - progress);

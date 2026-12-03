@@ -9,11 +9,11 @@ import { config as cfg } from "../config/config.js";
 import { getJson } from "../utils/web-utils.js";
 import { getColor, cloneWithRenderTargets, createProxyGeometry, loadTex } from "../utils/three-utils.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
-import { syncEyeAmbientLight } from "../helpers/see-through-bangs.js";
+import { syncEyeDirLight, syncEyeAmbientLight } from "../helpers/see-through-bangs.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur"];
 
-async function configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charName) {
+async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charName) {
     const prefix = texPrefix.replace("T_", "MI_");
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
@@ -79,7 +79,7 @@ async function configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, 
 async function createOutlineClone(instance) {
     const outlineMesh = instance.mesh.clone();
 
-    await configureOutlineMats(
+    await _configureOutlineMats(
         cloneWithRenderTargets(
             instance.cachedMats[`${instance.charName}${false}`] || await instance.materialApplier.applyMats(false, true),
             ["rimDepth"],
@@ -152,7 +152,11 @@ async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headB
     }
 
     applyMats();
-    if (cfg.SEE_THROUGH_BANGS) syncEyeAmbientLight(ambientLight);
+
+    if (cfg.SEE_THROUGH_BANGS) {
+        syncEyeDirLight(dirLight);
+        syncEyeAmbientLight(ambientLight);
+    }
 }
 
 function updatePalette(useThreeMat, palette, meshMats, outlineMats, eyeOverlayMats) {
@@ -221,7 +225,7 @@ async function switchTextures(instance, folder, texPrefix, newParts) {
 }
 
 export {
-    configureOutlineMats, createOutlineClone,
+    createOutlineClone,
     postprocessing,
     afterModelVisible,
     switchMat, updatePalette, switchTextures

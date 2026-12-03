@@ -4,7 +4,7 @@ import { jsonCache, getJson } from "../utils/web-utils.js";
 import { loadTex, getColor } from "../utils/three-utils.js";
 import { config as cfg } from "../config/config.js";
 
-export const ApplyMats = (instance) => {
+export const ApplyMats = instance => {
     async function warmCache() {
         const urls = [];
         const json_urls = [];

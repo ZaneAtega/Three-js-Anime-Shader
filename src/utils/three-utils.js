@@ -49,6 +49,24 @@ function setupDepthTarget(instance) {
     });
 }
 
+async function loadOrComputeTangents(url, mesh) {
+    const precomputed = await fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+
+    if (precomputed) {
+        mesh.geometry.setAttribute("tangent", new THREE.BufferAttribute(new Float32Array(precomputed), 4));
+        return;
+    }
+
+    mesh.geometry = computeMikkTSpaceTangents(mesh.geometry, MikkTSpace, "uv3", false);
+
+    /*
+    Object.assign(document.createElement("a"), {
+        href: URL.createObjectURL(new Blob([mesh.geometry.attributes.tangent.array])),
+        download: `${Date.now()}.bin`
+    }).click();
+    */
+}
+
 function getGeometrySize(geometry, mb = true) {
     let bytes = 0;
 
@@ -183,10 +201,18 @@ function updateTimeUniforms(t, mats, addlCond = false) {
         if (mat.uniforms?.time?.value) mat.uniforms.time.value = t;
 }
 
-const isFacingCamera = (camera, mesh, forwardAxis = [0, 1, 0], flip = false) => (flip ? -1 : 1) * (
-    new THREE.Vector3().subVectors(camera.position, mesh.position).normalize()
-    .dot(new THREE.Vector3(...forwardAxis).applyQuaternion(mesh.getWorldQuaternion(new THREE.Quaternion())))
-) > 0;
+const isFacingCamera = (() => {
+    const DEFAULT_FORWARD = [0, 1, 0];
+
+    const toCam = new THREE.Vector3();
+    const fwd = new THREE.Vector3();
+    const quat = new THREE.Quaternion();
+
+    return (camera, mesh, forwardAxis = DEFAULT_FORWARD, flip = false) => (flip ? -1 : 1) * (
+        toCam.subVectors(camera.position, mesh.position)
+        .dot(fwd.fromArray(forwardAxis).applyQuaternion(mesh.getWorldQuaternion(quat)))
+    ) > 0;
+})();
 
 function onWindowResize(camera, renderer, renderTargets = [], composer = null) {
     const [w, h] = [window.innerWidth, window.innerHeight];
@@ -205,7 +231,7 @@ function onWindowResize(camera, renderer, renderTargets = [], composer = null) {
 
 export {
     setupThree, setupDepthTarget,
-    getGeometrySize, pruneMorphTargets,
+    loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
     loadTex, cloneWithRenderTargets, getColor,
     createProxyGeometry,
     updateTimeUniforms, isFacingCamera,
