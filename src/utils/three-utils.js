@@ -52,7 +52,9 @@ function setupDepthTarget(instance) {
 }
 
 async function loadOrComputeTangents(url, mesh) {
-    const precomputed = await fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    const precomputed = await fetch(url)
+        .then(r => r.ok && !r.headers.get("content-type")?.includes("text/html") ? r.arrayBuffer() : null)
+        .catch(() => null);
 
     if (precomputed) {
         mesh.geometry.setAttribute("tangent", new THREE.BufferAttribute(new Float32Array(precomputed), 4));

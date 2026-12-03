@@ -3,14 +3,14 @@ import { MathUtils } from "three";
 const defaults = { // -Z Forward, Y Up
     addlInherit: {},
     useEyeHighlights: true,
+    scale: 0.01,
 
     headRotAxis: "x",
-    // flipIsFacingCamera: false,
+    flipIsFacingCamera: true,
     headRotAxisUpDown: "z",
     headOffsetY: 0,
 
     startRot: null,
-
     camDistAxis: "z",
     camDistMult: 1,
     camOffset: { x: 0, y: 0, z: 0 },
@@ -22,7 +22,9 @@ export const chars = {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Tacet"],
         texPrefix: "T_R2T1YounuoMd10011",
         eyeHighlight: "eyehi",
+
         scale: 1,
+        flipIsFacingCamera: false,
 
         startAnim: "Calm",
         hairAnimSource: "Shy",
@@ -54,9 +56,6 @@ export const chars = {
         texPrefix: "T_R2T1CalbrenaMd10011",
         eyeHighlight: "eyehi",
 
-        scale: 0.01,
-        flipIsFacingCamera: true,
-
         /*
         startAnim: "Stand",
         camDistMult: 0.95,
@@ -87,9 +86,6 @@ export const chars = {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Fur", "Eye"],
         texPrefix: "T_R2T1DaniyaMd10011",
         eyeHighlight: "hi1",
-
-        scale: 0.01,
-        flipIsFacingCamera: true,
 
         startAnim: "Shy",
         hairAnimSource: "body",
