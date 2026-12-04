@@ -10,10 +10,11 @@ import { getJson } from "../utils/web-utils.js";
 import { getColor, cloneWithRenderTargets, createProxyGeometry, loadTex } from "../utils/three-utils.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "../helpers/see-through-bangs.js";
+import { chars } from "../config/chars.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur"];
 
-async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charName) {
+async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charOrOutfit) {
     const prefix = texPrefix.replace("T_", "MI_");
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
@@ -52,7 +53,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
 
     if (widths.length < 1) {
         outlineMesh.material = mats;
-        cachedMats[`${charName}Outlines`] = mats;
+        cachedMats[`${charOrOutfit}Outlines`] = mats;
         return;
     }
 
@@ -73,7 +74,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
     }
 
     outlineMesh.material = mats;
-    cachedMats[`${charName}Outlines`] = mats;
+    cachedMats[`${charOrOutfit}Outlines`] = mats;
 }
 
 async function createOutlineClone(instance) {
@@ -81,19 +82,19 @@ async function createOutlineClone(instance) {
 
     await _configureOutlineMats(
         cloneWithRenderTargets(
-            instance.cachedMats[`${instance.charName}${false}`] || await instance.materialApplier.applyMats(false, true),
+            instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
             ["rimDepth"],
             instance.renderTargetLookup,
             cfg.USE_SCREEN_SPACE_RIM
         ),
 
         instance.activeChar.parts,
-        `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}`,
+        `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}`,
         instance.activeChar.scale,
 
         outlineMesh,
         instance.cachedMats,
-        instance.charName
+        instance.charOrOutfit
     );
 
     outlineMesh.visible = !instance.useThreeMat;
@@ -136,6 +137,101 @@ function afterModelVisible(instance) {
     instance.scene.add(instance.hitbox);
 }
 
+const playVoiceline = (() => {
+    const prevIndices = {};
+
+    function getRandomVoiceIdx(voicelines, prev) {
+        prev ??= -1;
+        const len = voicelines.length;
+
+        if (len === 1) return 0;
+        if (len < 5) return (prev + 1) % len;
+
+        let i;
+        do { i = Math.floor(Math.random() * len); } while (i === prev);
+        return i;
+    }
+
+    return (voicelines, type, charOrOutfit, charVoicePath) => {
+        const key = `${type}${charOrOutfit}`;
+
+        prevIndices[key] = getRandomVoiceIdx(voicelines[type], prevIndices[key]);
+        const voiceline = voicelines[type][prevIndices[key]];
+
+        if (type === "intro") prevIndices[`main${charOrOutfit}`] = voicelines["main"].indexOf(voiceline);
+
+        const audio = new Audio(`${cfg.VOICES_PATH}${charVoicePath}/${voiceline}.mp3`);
+        audio.play();
+
+        return new Promise(resolve => {
+            audio.addEventListener("ended", resolve, { once: true });
+            audio.addEventListener("error", resolve, { once: true });
+        });
+    };
+})();
+
+async function _switchTextures(instance, skin, cacheKeys) {
+    const { folder, texPrefix, parts: newParts } = skin;
+    instance.skin = { folder, texPrefix };
+
+    for (const mesh in cacheKeys)
+        cacheKeys[mesh] = [`${folder}${cacheKeys[mesh]}`, `${instance.charOrOutfit}${cacheKeys[mesh]}`];
+
+    if (instance.cachedMats[cacheKeys.mesh[0]]) {
+        for (const mesh in cacheKeys)
+            instance[mesh].material = instance.cachedMats[cacheKeys[mesh][0]];
+
+        return;
+    }
+
+    const mats = {};
+
+    for (const mesh in cacheKeys) {
+        mats[mesh] = cloneWithRenderTargets(
+            instance.cachedMats[cacheKeys[mesh][1]] ?? [],
+            ["rimDepth", "eyesOverlay"],
+            instance.renderTargetLookup,
+            mesh !== "eyeOverlayMesh"
+        );
+    }
+
+    for (const [i, part] of instance.activeChar.parts.entries()) {
+        if (!newParts.includes(part)) continue;
+
+        mats.mesh[i].uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}${folder}/${texPrefix}${part}_D.png`) };
+
+        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part))
+            mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
+    }
+
+    for (const mesh in cacheKeys) {
+        instance[mesh].material = mats[mesh];
+        instance.cachedMats[cacheKeys[mesh][0]] = mats[mesh];
+    }
+}
+
+async function handleTextureOnlyOutfits(instance, current, outfit) {
+    if (/_\d+$/.test(current) || /_\d+$/.test(outfit)) return false;
+
+    const cacheKeys = {
+        "mesh": instance.useThreeMat,
+        "outlineMesh": "Outlines",
+        "eyeOverlayMesh": "EyeOverlay"
+    };
+
+    if (/-\d+$/.test(outfit)) {
+        instance.isSmthLoading = true;
+        await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys);
+        instance.isSmthLoading = false;
+    } else {
+        for (const mesh in cacheKeys)
+            instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
+    }
+
+    instance.MouseDownActions.requestVoiceline(true);
+    return true;
+}
+
 async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headBone, inf, dict, applyMats) {
     document.body.classList.toggle("use-three-mat");
 
@@ -159,9 +255,7 @@ async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headB
     }
 }
 
-function updatePalette(useThreeMat, palette, meshMats, outlineMats, eyeOverlayMats) {
-    if (useThreeMat) return;
-
+function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
     palette = {
         lightTint: { value: new THREE.Color(palette.lightTint) },
         rimTint: { value: new THREE.Color(palette.rimTint) },
@@ -178,55 +272,9 @@ function updatePalette(useThreeMat, palette, meshMats, outlineMats, eyeOverlayMa
     }
 }
 
-async function switchTextures(instance, folder, texPrefix, newParts) {
-    instance.skin = [folder, texPrefix];
-
-    const cacheKeys = {
-        "mesh": instance.useThreeMat,
-        "outlineMesh": "Outlines",
-        "eyeOverlayMesh": "EyeOverlay"
-    };
-
-    for (const mesh in cacheKeys)
-        cacheKeys[mesh] = [`${folder}${cacheKeys[mesh]}`, `${instance.charName}${cacheKeys[mesh]}`];
-
-    if (instance.cachedMats[cacheKeys.mesh[0]]) {
-        for (const mesh in cacheKeys)
-            instance[mesh].material = instance.cachedMats[cacheKeys[mesh][0]];
-
-        return;
-    }
-
-    const mats = {};
-
-    for (const mesh in cacheKeys) {
-        mats[mesh] = cloneWithRenderTargets(
-            instance.cachedMats[cacheKeys[mesh][1]] ?? [],
-            ["rimDepth", "eyesOverlay"],
-            instance.renderTargetLookup,
-            mesh !== "eyeOverlayMesh"
-        );
-    }
-
-    for (const i in instance.activeChar.parts) {
-        const part = instance.activeChar.parts[i];
-        if (!newParts.includes(part)) continue;
-
-        mats.mesh[i].uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}${folder}/${texPrefix}${part}_D.png`) };
-
-        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part))
-            mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
-    }
-
-    for (const mesh in cacheKeys) {
-        instance[mesh].material = mats[mesh];
-        instance.cachedMats[cacheKeys[mesh][0]] = mats[mesh];
-    }
-}
-
 export {
-    createOutlineClone,
+    NO_OUTLINES, createOutlineClone,
     postprocessing,
     afterModelVisible,
-    switchMat, updatePalette, switchTextures
+    playVoiceline, handleTextureOnlyOutfits, switchMat, updatePalette
 };

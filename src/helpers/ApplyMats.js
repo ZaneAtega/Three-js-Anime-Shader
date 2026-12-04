@@ -10,7 +10,7 @@ export const ApplyMats = instance => {
         const json_urls = [];
 
         for (const part of instance.activeChar.parts) {
-            let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
+            let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
             urls.push(`${texPrefix}_D.png`);
 
             const matData = texPrefix.replace("T_", "MI_")
@@ -39,7 +39,7 @@ export const ApplyMats = instance => {
                 case "Body":
                     let shouldHaveFtm = false;
 
-                    switch (instance.charName) {
+                    switch (instance.charOrOutfit) {
                         case "Denia_3":
                             break;
                         case "Denia":
@@ -56,10 +56,10 @@ export const ApplyMats = instance => {
             }
         }
 
-        if (instance.charName.startsWith("Denia")) {
-            const texPrefix = `${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}`;
+        if (instance.charOrOutfit.startsWith("Denia")) {
+            const texPrefix = `${cfg.TEXTURES_PATH}${instance.charOrOutfit}/${instance.activeChar.texPrefix}`;
 
-            switch (instance.charName) {
+            switch (instance.charOrOutfit) {
                 case "Denia_2":
                     urls.push(`${texPrefix}Up_MilkwayMask.png`);
                 case "Denia":
@@ -68,7 +68,7 @@ export const ApplyMats = instance => {
                     urls.push(`${texPrefix}Down_FX.png`);
                     urls.push(`${texPrefix}Hair_FX.png`);
 
-                    if (instance.charName === "Denia") urls.push(`${texPrefix}Cloth_OutlineMask.png`);
+                    if (instance.charOrOutfit === "Denia") urls.push(`${texPrefix}Cloth_OutlineMask.png`);
                 case "Denia_3":
                 case "Denia_4":
                     urls.push(`${texPrefix}Cloth_MilkwayMask.png`);
@@ -179,7 +179,7 @@ export const ApplyMats = instance => {
                     uniforms.useMmdEyeHighlights = { value: true };
 
                     uniforms.eyeHighlight = {
-                        value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.activeChar.eyeHighlight}.png`, false)
+                        value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.activeChar.eyeHighlight}.png`, false)
                     };
                 } else {
                     uniforms.useMmdEyeHighlights = { value: false };
@@ -252,7 +252,7 @@ export const ApplyMats = instance => {
             case "Body":
                 defines.IS_BODY = true;
 
-                switch (instance.charName) {
+                switch (instance.charOrOutfit) {
                     case "Denia_3":
                     case "Denia_4":
                         break;
@@ -286,7 +286,7 @@ export const ApplyMats = instance => {
     async function applyCharDefinesUniforms(part, texPrefix, defines, uniforms) {
         // const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
-        switch (instance.charName) {
+        switch (instance.charOrOutfit) {
             /*
             case "Iuno":
                 switch (part) {
@@ -446,7 +446,7 @@ export const ApplyMats = instance => {
             if (!uniforms.isDeniaChest) {
                 uniforms.isDeniaChest = { value: false };
 
-                const path = `${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_MilkwayMask.png`;
+                const path = `${cfg.TEXTURES_PATH}${instance.charOrOutfit}/${instance.activeChar.texPrefix}${part}_MilkwayMask.png`;
                 uniforms.milkwayMask = { value: await loadTex(path, false) };
             }
 
@@ -454,7 +454,7 @@ export const ApplyMats = instance => {
         }
 
         if (defines.HAS_FX) {
-            const fx = await loadTex(`${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_FX.png`);
+            const fx = await loadTex(`${cfg.TEXTURES_PATH}${instance.charOrOutfit}/${instance.activeChar.texPrefix}${part}_FX.png`);
             fx.wrapS = fx.wrapT = THREE.RepeatWrapping;
             uniforms.fx = { value: fx };
 
@@ -492,8 +492,8 @@ export const ApplyMats = instance => {
     async function applyMats(useThreeMat = null, returnMatsOnly = false) {
         if (!instance.cachedMats) instance.cachedMats = {};
 
-        useThreeMat = useThreeMat !== null ? useThreeMat : instance.useThreeMat;
-        const mats = instance.cachedMats[`${instance.skin[0]}${useThreeMat}`] || [];
+        useThreeMat ??= instance.useThreeMat;
+        const mats = instance.cachedMats[`${instance.skin.folder}${useThreeMat}`] || [];
 
         if (mats.length > 1) {
             instance.mesh.material = mats;
@@ -503,12 +503,12 @@ export const ApplyMats = instance => {
         await warmCache();
 
         for (const part of instance.activeChar.parts) {
-            const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
+            const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
 
             if (useThreeMat) {
                 mats.push(new THREE.MeshStandardMaterial({
                     map: await loadTex(`${texPrefix}_D.png`) ||
-                         await loadTex(`${cfg.TEXTURES_PATH}${instance.charName}/${instance.activeChar.texPrefix}${part}_D.png`)
+                         await loadTex(`${cfg.TEXTURES_PATH}${instance.charOrOutfit}/${instance.activeChar.texPrefix}${part}_D.png`)
                 }));
                 continue;
             }
@@ -518,6 +518,9 @@ export const ApplyMats = instance => {
             const uniforms = THREE.UniformsUtils.clone(cfg.DEFAULT_UNIFORMS);
             instance.paletteIndex = applyPaletteUniforms(instance.PALETTES, instance.paletteIndex, uniforms);
             uniforms.base = { value: await loadTex(`${texPrefix}_D.png`) };
+
+            if (instance.activeChar.repeatWrapping.includes(part))
+                uniforms.base.value.wrapS = uniforms.base.value.wrapT = THREE.RepeatWrapping;
 
             const matData = await getJson(`${texPrefix.replace("T_", "MI_")}.json`);
             const { Scalars: scalars = {}, Colors: colors = {}, Switches: switches = {} } = matData;
@@ -538,7 +541,7 @@ export const ApplyMats = instance => {
             mats.push(createMat(defines, uniforms, part));
         }
 
-        instance.cachedMats[`${instance.skin[0]}${useThreeMat}`] = mats;
+        instance.cachedMats[`${instance.skin.folder}${useThreeMat}`] = mats;
 
         if (returnMatsOnly) return mats;
         else instance.mesh.material = mats;

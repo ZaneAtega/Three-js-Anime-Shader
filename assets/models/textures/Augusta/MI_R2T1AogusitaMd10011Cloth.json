@@ -1,0 +1,194 @@
+{
+  "BlendMode": 1,
+  "ShadingModel": 0,
+  "Textures": {
+    "MainTex": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Cloth_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Cloth_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_DefaultColorWhite_D'",
+      "ObjectPath": "Client/Content/Aki/Render/Common/T_DefaultColorWhite_D.0"
+    },
+    "T_R2T1AogusitaMd10011Cloth_D": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Cloth_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Cloth_D.1"
+    },
+    "TypeMask": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Cloth_ID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Cloth_ID.0"
+    },
+    "T_R2T1AogusitaMd10011Cloth_ID": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Cloth_ID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Cloth_ID.0"
+    },
+    "PM_Normals": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Cloth_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Cloth_N.1"
+    },
+    "Normal_Roughness_Metallic": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Cloth_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Cloth_N.1"
+    },
+    "Ramp": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011_Skin'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011_Skin.0"
+    },
+    "T_R2T1AogusitaMd10011_Skin": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011_Skin'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011_Skin.0"
+    },
+    "R_Noise_A_Mask": {
+      "ObjectName": "Texture2D'T_DefaultMaskGreen_M'",
+      "ObjectPath": "Client/Content/Aki/Render/Common/T_DefaultMaskGreen_M.0"
+    },
+    "T_DefaultMaskGreen_M": {
+      "ObjectName": "Texture2D'T_DefaultMaskGreen_M'",
+      "ObjectPath": "Client/Content/Aki/Render/Common/T_DefaultMaskGreen_M.0"
+    },
+    "Second_RGB": {
+      "ObjectName": "Texture2D'T_DefaultColorWhite_D'",
+      "ObjectPath": "Client/Content/Aki/Render/Common/T_DefaultColorWhite_D.0"
+    },
+    "T_DefaultColorWhite_D": {
+      "ObjectName": "Texture2D'T_DefaultColorWhite_D'",
+      "ObjectPath": "Client/Content/Aki/Render/Common/T_DefaultColorWhite_D.0"
+    }
+  },
+  "Colors": {
+    "BaseColorTint": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "SubsurfaceColor": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "EffectMaskChannel_Vector": {
+      "R": 2.152098,
+      "G": 1.113585,
+      "B": 0.133333,
+      "A": 0.314286,
+      "Hex": "50FFFF66"
+    },
+    "SecondTex_UVSwitch": {
+      "R": 0.761603,
+      "G": 0.0,
+      "B": 2.275027,
+      "A": 0.0,
+      "Hex": "E300FF"
+    },
+    "Second_ScreenObjectUV": {
+      "R": 0.37,
+      "G": 0.0,
+      "B": 1.7,
+      "A": 0.7,
+      "Hex": "B3A400FF"
+    },
+    "Second_UV": {
+      "R": 0.5,
+      "G": 0.1,
+      "B": 0.005,
+      "A": -0.005,
+      "Hex": "BC590F"
+    },
+    "Second_ColorTint": {
+      "R": 0.58647,
+      "G": 1.0,
+      "B": 0.718011,
+      "A": 1.0,
+      "Hex": "CAFFDD"
+    },
+    "Second_Refine": {
+      "R": 0.526133,
+      "G": 0.716092,
+      "B": 1.293557,
+      "A": 0.27619,
+      "Hex": "46C0DCFF"
+    }
+  },
+  "Scalars": {
+    "Frequence": 0.2,
+    "NormalAmount": 0.3,
+    "SpeedFoFabricSimulation": 0.3,
+    "WPOAmount": 2.0,
+    "WPOAmountLace": 0.2,
+    "OpacityIntensity": 1.0,
+    "TranslucentDitherVaule": 0.0,
+    "ShadowProcess": 0.5,
+    "ShadowWidth": 0.03,
+    "SolidShadowStrength": 0.0,
+    "NormalStrength": 1.0,
+    "MetalSpecularPower": 10.0,
+    "SpecularPower": 10.0,
+    "Roughness": 0.4,
+    "Metalllic": 0.190476,
+    "PBRRate": 1.0,
+    "PBRRateIntensity": 1.0,
+    "LightIntensity": 0.8,
+    "OpacityMask_Offset": 0.1,
+    "OpacityMask_Width": 0.7,
+    "TranslucentMask_Offset": 0.5,
+    "TranslucentMask_Width": 0.4,
+    "ViewLightMask_Offset": 0.0,
+    "ViewLightMask_Width": 0.8,
+    "Param": 2.0,
+    "RampInt": 0.6,
+    "RampPosition": 0.5,
+    "Effect_Progress": 0.0,
+    "Second_UseScreenUV": 0.0,
+    "Second_BumpHeight": -0.374356,
+    "Second_BumpHeightRadio": 0.0,
+    "ToonRimWidth": 0.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseFabricSimulation": true,
+    "UseTranslucent": true,
+    "UseTypeMask": true,
+    "UseNormalMap": true,
+    "UsePBR": true,
+    "UseDoubleSpecular": true,
+    "使用PBRMask": true,
+    "UseTranslucentCloth": true,
+    "UseRampMask": true,
+    "UseCurve": false,
+    "UseRampColor": true,
+    "UseSecond": false,
+    "Second_UseObjectScreenUV": true,
+    "UseBumpOffset": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_BlendMode": true,
+      "bOverride_TwoSided": true,
+      "TwoSided": true,
+      "bEnableAdaptiveTessellation": true,
+      "BlendMode": "BLEND_Masked",
+      "ShadingModel": "MSM_ToonCommon",
+      "OpacityMaskClipValue": 0.3333,
+      "bOverride_RenderQueue": true,
+      "RenderQueue": 203,
+      "bOverride_IsCharacterHairMat": true,
+      "bIsCharacterHairMat": true,
+      "bOverride_HETMatOnlyUsedPlayer": true,
+      "bHETMatOnlyUsedPlayer": true,
+      "bCastRayTracedShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true
+    }
+  },
+  "HasTopDiffuse": true,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

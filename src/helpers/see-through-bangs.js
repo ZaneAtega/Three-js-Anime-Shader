@@ -31,7 +31,7 @@ const syncEyeAmbientLight = ambientLight => eyeAmbientLight.intensity = ambientL
 async function createEyeOverlayClone(instance) {
     const eyeOverlayMesh = instance.mesh.clone();
 
-    const origMats = instance.cachedMats[`${instance.charName}${false}`] || await instance.materialApplier.applyMats(false, true);
+    const origMats = instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true);
     eyeOverlayMesh.material = cloneWithRenderTargets(origMats, ["eyesOverlay"], instance.renderTargetLookup, false);
 
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -47,7 +47,7 @@ async function createEyeOverlayClone(instance) {
         const mat = eyeOverlayMesh.material[i];
         mat.defines.IS_EYE_OVERLAY = true;
 
-        const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin[0]}/${instance.skin[1]}${part}`;
+        const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
 
         if (part === "Face")
             mat.uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
@@ -55,7 +55,7 @@ async function createEyeOverlayClone(instance) {
             mat.uniforms.eyeHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
     }
 
-    instance.cachedMats[`${instance.charName}EyeOverlay`] = eyeOverlayMesh.material;
+    instance.cachedMats[`${instance.charOrOutfit}EyeOverlay`] = eyeOverlayMesh.material;
     eyeOverlayMesh.visible = !instance.useThreeMat;
     eyeScene.add(eyeOverlayMesh);
     instance.eyeOverlayMesh = eyeOverlayMesh;

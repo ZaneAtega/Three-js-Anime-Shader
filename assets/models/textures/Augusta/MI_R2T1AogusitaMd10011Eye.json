@@ -1,0 +1,173 @@
+{
+  "BlendMode": 0,
+  "ShadingModel": 0,
+  "Textures": {
+    "EM": {
+      "ObjectName": "Texture2D'T_HDMF03_EM'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/Eyes/T_HDMF03_EM.0"
+    },
+    "PM_Emissive": {
+      "ObjectName": "Texture2D'T_HDMF03_EM'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/Eyes/T_HDMF03_EM.0"
+    },
+    "T_HDMF03_EM": {
+      "ObjectName": "Texture2D'T_HDMF03_EM'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/Eyes/T_HDMF03_EM.0"
+    },
+    "MainTex": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Eye_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Eye_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Eye_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Eye_D.1"
+    },
+    "T_R2T1AogusitaMd10011Eye_D": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Eye_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Eye_D.1"
+    },
+    "HeightLightMap": {
+      "ObjectName": "Texture2D'T_EyesSecondHeightLight06_EG'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/Eyes/T_EyesSecondHeightLight06_EG.0"
+    },
+    "T_EyesSecondHeightLight06_EG": {
+      "ObjectName": "Texture2D'T_EyesSecondHeightLight06_EG'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/Eyes/T_EyesSecondHeightLight06_EG.0"
+    },
+    "MaskTex": {
+      "ObjectName": "Texture2D'T_FemaleMFace_SDF'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/T_FemaleMFace_SDF.0"
+    },
+    "T_FemaleMFace_SDF": {
+      "ObjectName": "Texture2D'T_FemaleMFace_SDF'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/T_FemaleMFace_SDF.0"
+    }
+  },
+  "Colors": {
+    "HeightLight_Color": {
+      "R": 0.478431,
+      "G": 0.184314,
+      "B": 0.129412,
+      "A": 0.298039,
+      "Hex": "4CB87765"
+    },
+    "ParallaxOffset": {
+      "R": 0.1,
+      "G": 0.2,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "597C00"
+    },
+    "HeightLightColor": {
+      "R": 0.723958,
+      "G": 0.723958,
+      "B": 0.723958,
+      "A": 1.0,
+      "Hex": "DDDDDD"
+    },
+    "OutLineColor": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 1.0,
+      "Hex": "000000"
+    },
+    "EdgeColor": {
+      "R": 0.197917,
+      "G": 0.197917,
+      "B": 0.197917,
+      "A": 1.0,
+      "Hex": "7B7B7B"
+    },
+    "ShadowColor": {
+      "R": 0.6,
+      "G": 0.6,
+      "B": 0.6,
+      "A": 0.0,
+      "Hex": "CCCCCC"
+    },
+    "SubsurfaceColor": {
+      "R": 0.4,
+      "G": 0.4,
+      "B": 0.4,
+      "A": 0.0,
+      "Hex": "AAAAAA"
+    },
+    "EmissionColor": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "000000"
+    }
+  },
+  "Scalars": {
+    "HeightLight_PositionX": 0.505239,
+    "HeightLight_PositionY": 0.579921,
+    "HeightLight_WidthX": 1.052846,
+    "HeightLight_WidthY": 0.93184,
+    "HeightLightMax": 0.45,
+    "HeightLightMin": 0.0,
+    "HeightLightRotate": 1.5,
+    "HeightLightScale": 0.4,
+    "ParallaxHeight": 0.1,
+    "ParallaxScale": 0.8,
+    "EyeScale": 0.8,
+    "AniScaleCenterX": 0.7,
+    "AniScaleCenterY": 0.7,
+    "SecondLight_PositionX": 0.140904,
+    "SecondLight_PositionY": 0.497619,
+    "SecondLight_WidthX": 0.917844,
+    "SecondLight_WidthY": 0.397476,
+    "RotateAngle": 12.244,
+    "SecondLight_Position_02X": 0.019047,
+    "SecondLight_Position_02Y": 0.02,
+    "SecondLight_Position02X": 0.25,
+    "SecondLight_Position02Y": 0.4,
+    "SecondLight_Width02X": 2.0,
+    "SecondLight_Width02Y": 1.5,
+    "RotateAngle02": -0.1,
+    "ShapeScaleX": 11.762273,
+    "ShapeScaleY": 15.415962,
+    "RotationAnlgle01": -1.071692,
+    "ShapePosition01X": 0.766346,
+    "ShapePosition01Y": 0.71381,
+    "RotationAnlgle02": 0.0,
+    "EdgeWidth": 0.6,
+    "Hardness": 0.47,
+    "LightDisable": 0.0,
+    "LightEmissiveInt": 0.0,
+    "Radius": 0.65,
+    "UseProLight": 1.0,
+    "Width": 0.22,
+    "ShadowWidth": 0.03,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseHeightLightShape": true,
+    "UseAlphaBlendMode": true,
+    "UseEyeSDF": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_TwoSided": true,
+      "bEnableAdaptiveTessellation": true,
+      "ShadingModel": "MSM_ToonFace",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 180,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bDisableCastDynamicShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": true,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

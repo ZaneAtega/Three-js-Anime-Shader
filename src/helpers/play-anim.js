@@ -71,8 +71,8 @@ export async function playAnim(instance) {
 
     const mixer = new THREE.AnimationMixer(instance.mesh);
 
-    let clip = instance.clipCache[instance.charName];
-    let hairClip = instance.clipCache[`${instance.charName}Hair`];
+    let clip = instance.clipCache[instance.charOrOutfit];
+    let hairClip = instance.clipCache[`${instance.charOrOutfit}Hair`];
 
     if (clip) _playClip(mixer, clip);
     if (hairClip) _playClip(mixer, hairClip);
@@ -92,15 +92,15 @@ export async function playAnim(instance) {
         hairAnimIncl: incl
     } = instance.activeChar;
 
-    const isInit = !instance.existingModels[instance.charName];
-    const animsPath = `${cfg.ANIMS_PATH}${instance.charName}/`;
+    const isInit = !instance.existingModels[instance.charOrOutfit];
+    const animsPath = `${cfg.ANIMS_PATH}${instance.charOrOutfit}/`;
 
     if (startAnim) {
         clip = await _getClip(
             `${animsPath}${startAnim}.glb`, instance.mesh.skeleton, !!startRot, hairAnimSource === "body" ? "all" : "body", excl, incl
         );
         _playClip(mixer, clip);
-        instance.clipCache[instance.charName] = clip;
+        instance.clipCache[instance.charOrOutfit] = clip;
     } else if (isInit && startPose) {
         instance.mixer?.uncacheRoot(instance.mesh);
         instance.mixer = null;
@@ -126,7 +126,7 @@ export async function playAnim(instance) {
     if (hairAnimSource && hairAnimSource !== "body") {
         hairClip = await _getClip(`${animsPath}${hairAnimSource}.glb`, instance.mesh.skeleton, false, "hair", excl, incl);
         _playClip(mixer, hairClip);
-        instance.clipCache[`${instance.charName}Hair`] = hairClip;
+        instance.clipCache[`${instance.charOrOutfit}Hair`] = hairClip;
     }
 
     if (clip || hairClip)

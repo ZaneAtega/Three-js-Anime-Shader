@@ -1,0 +1,145 @@
+{
+  "BlendMode": 2,
+  "ShadingModel": 0,
+  "Textures": {
+    "MainTex": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Alpha_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Alpha_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_MC_premake_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/CharacterCubeMaps/T_MC_premake_D.1"
+    },
+    "T_R2T1AogusitaMd10011Alpha_D": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Alpha_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Alpha_D.1"
+    },
+    "PM_Normals": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Alpha_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Alpha_N.1"
+    },
+    "Normal_Roughness_Metallic": {
+      "ObjectName": "Texture2D'T_R2T1AogusitaMd10011Alpha_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Aogusita/R2T1AogusitaMd10011/Model/T_R2T1AogusitaMd10011Alpha_N.1"
+    },
+    "MatCapTex": {
+      "ObjectName": "Texture2D'T_MC_premake_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/CharacterCubeMaps/T_MC_premake_D.1"
+    },
+    "T_MC_premake_D": {
+      "ObjectName": "Texture2D'T_MC_premake_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/CharacterCubeMaps/T_MC_premake_D.1"
+    },
+    "BlurNoise": {
+      "ObjectName": "Texture2D'Good64x64TilingNoiseHighFreq'",
+      "ObjectPath": "Engine/Content/EngineMaterials/Good64x64TilingNoiseHighFreq.0"
+    },
+    "Good64x64TilingNoiseHighFreq": {
+      "ObjectName": "Texture2D'Good64x64TilingNoiseHighFreq'",
+      "ObjectPath": "Engine/Content/EngineMaterials/Good64x64TilingNoiseHighFreq.0"
+    }
+  },
+  "Colors": {
+    "SubsurfaceColor": {
+      "R": 0.27956,
+      "G": 0.199045,
+      "B": 0.375,
+      "A": 0.0,
+      "Hex": "907BA5"
+    },
+    "BlurNoiseTiling": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": 1.0,
+      "Hex": "FFFF00"
+    },
+    "ThickColor": {
+      "R": 0.363498,
+      "G": 0.46,
+      "B": 0.520833,
+      "A": 1.0,
+      "Hex": "A3B5BF"
+    },
+    "EdgeFresnelColor": {
+      "R": 1.1,
+      "G": 1.3,
+      "B": 1.5,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "E_Rim_RimColor": {
+      "R": 0.56052,
+      "G": 0.960151,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "C6FBFF"
+    }
+  },
+  "Scalars": {
+    "OpacityIntensity": 1.0,
+    "NormalStrength": 1.0,
+    "MatCapInt": 1.0,
+    "MetalSpecularPower": 2.0,
+    "SpecularPower": 5.0,
+    "Roughness": 0.076191,
+    "Metalllic": 0.0,
+    "PBRRate": 1.0,
+    "PBRRateIntensity": 1.0,
+    "Param": 0.0,
+    "RampInt": 0.02,
+    "RampPosition": 0.1,
+    "Noise_Max": 1.0,
+    "Noise_Min": 0.5,
+    "FresnelMaskOffset": 0.15,
+    "FresnelMaskWidth": 0.9,
+    "Thickness": 0.25,
+    "EdgeFresnelWidth": 0.5,
+    "ThickRefractStrength": 0.1,
+    "InnerRefractStrength": 0.1,
+    "EdgeRefractStrength": 0.1,
+    "RefractionDistance": 150.0,
+    "BlurIntensity": 2.0,
+    "EdgeBlurIntensity": 4.0,
+    "BlurDistance": 150.0,
+    "DispStrength": 0.5,
+    "EdgeDispStrength": 0.8,
+    "ThickDispStrength": 1.0,
+    "GlassOpacity": 0.1,
+    "E_Rim_Intensity": 2.026739,
+    "E_Rim_RimRange": 2.0,
+    "E_Rim_UseRim": 1.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseNormalMap": true,
+    "UsePBR": true,
+    "UseMatCap": false,
+    "使用PBRMask": true,
+    "UseRampColor": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_TwoSided": true,
+      "bEnableAdaptiveTessellation": true,
+      "BlendMode": "BLEND_Translucent",
+      "ShadingModel": "MSM_ToonCommon",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 199,
+      "bOverride_HasTranslucentPreDepth": true,
+      "bHasTranslucentPreDepth": true,
+      "bUsedWithSkeletalMesh": true,
+      "bSupportsUBInstancing": true,
+      "bUsedWithMorphTargets": true,
+      "bUseFullPrecision": true,
+      "bUseFullPrecisionParams": true
+    }
+  },
+  "HasTopDiffuse": true,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": true,
+  "IsNull": false
+}
