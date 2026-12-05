@@ -47,12 +47,10 @@ async function createEyeOverlayClone(instance) {
         const mat = eyeOverlayMesh.material[i];
         mat.defines.IS_EYE_OVERLAY = true;
 
-        const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
-
-        if (part === "Face")
-            mat.uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
-        else
-            mat.uniforms.eyeHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
+        mat.uniforms[part === "Face" ? "faceHet" : "eyeHet"] = {
+            value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}_HET.png`, false) ||
+                   await loadTex(`${cfg.TEXTURES_PATH}${part === "Face" ? "Face" : "Eyes"}/${part}_HET.png`, false)
+        };
     }
 
     instance.cachedMats[`${instance.charOrOutfit}EyeOverlay`] = eyeOverlayMesh.material;

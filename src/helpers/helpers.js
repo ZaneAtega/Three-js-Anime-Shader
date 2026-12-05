@@ -12,7 +12,7 @@ import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "../helpers/see-through-bangs.js";
 import { chars } from "../config/chars.js";
 
-const NO_OUTLINES = ["Eye", "Tacet", "Fur"];
+const NO_OUTLINES = ["Eye", "Tacet", "Fur", "Alpha"];
 
 async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charOrOutfit) {
     const prefix = texPrefix.replace("T_", "MI_");
@@ -20,9 +20,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
 
     let widths = [];
 
-    for (const i in mats) {
-        const mat = mats[i];
-
+    for (const [i, mat] of mats.entries()) {
         if (NO_OUTLINES.includes(parts[i])) {
             mats[i] = hiddenMat;
             continue;
@@ -47,7 +45,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
 
         if (parts[i].includes("Bangs")) continue;
 
-        mat.uniforms.outlineWidth = { value: scalars.OutlineWidth * scale };
+        mat.uniforms.outlineWidth = { value: (scalars.OutlineWidth ?? 0.09) * scale };
         if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
     }
 
@@ -59,8 +57,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
 
     const avgWidth = widths.reduce((a, b) => a + b, 0) / widths.length;
 
-    for (const i in mats) {
-        const mat = mats[i];
+    for (const [i, mat] of mats.entries()) {
         if (NO_OUTLINES.includes(parts[i]) || mat.uniforms.outlineWidth?.value) continue;
 
         if (!parts[i].includes("Bangs")) {

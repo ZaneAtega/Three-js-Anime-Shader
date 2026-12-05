@@ -6,8 +6,8 @@ TEXTURES_URL = "assets/models/textures/"
 
 TEXTURES = [
     "T_HairNoise_M",
-    "T_FemaleMFace01_SDF", "Face_OutlineMask",
-    "Eyes/T_HDMF_EM", "Eyes/T_Highlight_1", "Eyes/BottomHighlight_1",
+    "Face/Face_EyebrowsHET", "Face/Face_HET", "Face/Face_OutlineMask", "Face/T_FemaleMFace01_SDF",
+    "Eyes/Eye_HET", "Eyes/T_HDMF_EM",
     "CharacterCubeMaps/T_MC_premake_D"
 ]
 
@@ -15,6 +15,7 @@ if CHAR.startswith("Denia"):
     TEXTURES.extend(["T_Sparkle_SDF", "T_Wenli_10025", "T_Wenli_230046", "T_Fur_M"])
 
 html = (
+    f"{PRELOAD_AS}image href=assets/chibi/{CHAR}-Chibi-Wuthering-Waves.webp>"
     f"{PRELOAD_AS}fetch href=assets/models/{CHAR}.fbx crossorigin>"
     f"{PRELOAD_AS}fetch href=assets/models/tangents/{CHAR}.bin crossorigin>"
 )

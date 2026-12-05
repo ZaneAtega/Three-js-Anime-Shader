@@ -215,8 +215,15 @@ export const chars = {
     },
     /*
     Shorekeeper: {
-        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02"],
-        texPrefix: "T_R2T1ShouanrenMd10011"
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02", "Up_02", "Up02_02"],
+        toggleableLayers: [ 
+            { parts: ["Up", "Up02"], toggleClothing: false },
+            { parts: ["Up_02", "Up02_02"], toggleClothing: true },
+            { parts: ["Alpha"], toggleClothing: true }
+        ],
+        texPrefix: "T_R2T1ShouanrenMd10011",
+        eyeHighlight: "highlight",
+        startAnim: "Nature"
     }
     */
 };

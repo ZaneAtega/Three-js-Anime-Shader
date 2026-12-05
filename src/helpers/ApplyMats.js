@@ -155,12 +155,16 @@ export const ApplyMats = instance => {
         switch (part) {
             case "Face":
                 defines.IS_FACE = true;
+                uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
+                texPrefix = `${cfg.TEXTURES_PATH}Face/`;
 
-                uniforms.faceSdf = { value: await loadTex(`${cfg.TEXTURES_PATH}T_FemaleMFace_SDF.png`, false) };
+                if (!uniforms.eyebrowsHet.value)
+                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}_EyebrowsHET.png`);
+
+                uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
 
-                uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
-                uniforms.outlineMask = { value: await loadTex(`${cfg.TEXTURES_PATH}Face_OutlineMask.png`, false) };
+                uniforms.outlineMask = { value: await loadTex(`${texPrefix}Face_OutlineMask.png`, false) };
 
                 break;
             case "Eye":
