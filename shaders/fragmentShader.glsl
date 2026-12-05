@@ -208,7 +208,6 @@ uniform float invSparkleTiling;
 
 varying vec2 vUv;
 varying vec2 vUv2;
-varying vec2 vUv4;
 
 varying vec4 vViewPos;
 varying vec3 vViewDir;
@@ -217,7 +216,9 @@ varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 
-#ifdef IS_BANGS
+#ifdef IS_TACET
+varying vec2 vUv4;
+#elif defined(IS_BANGS)
 varying vec4 vClipPos;
 #endif
 
