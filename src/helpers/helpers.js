@@ -154,11 +154,10 @@ const playVoiceline = (() => {
 
     return (voicelines, type, charOrOutfit, charVoicePath) => {
         const key = `${type}${charOrOutfit}`;
-
         prevIndices[key] = getRandomVoiceIdx(voicelines[type], prevIndices[key]);
         const voiceline = voicelines[type][prevIndices[key]];
 
-        if (type === "intro") prevIndices[`main${charOrOutfit}`] = voicelines["main"].indexOf(voiceline);
+        prevIndices[`main${charOrOutfit}`] = voicelines["main"].indexOf(voiceline);
 
         const audio = new Audio(`${cfg.VOICES_PATH}${charVoicePath}/${voiceline}.mp3`);
         audio.play();

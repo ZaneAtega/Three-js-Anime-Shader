@@ -77,7 +77,11 @@ uniform bool hasOutlineMask;
 
 #endif
 
-#ifdef IS_FACE
+#ifdef IS_TACET
+
+uniform bool useUv4;
+
+#elif defined(IS_FACE)
 
 uniform sampler2D faceSdf;
 uniform float faceShadowWidth;
@@ -204,6 +208,7 @@ uniform float invSparkleTiling;
 
 varying vec2 vUv;
 varying vec2 vUv2;
+varying vec2 vUv4;
 
 varying vec4 vViewPos;
 varying vec3 vViewDir;
@@ -229,6 +234,11 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
 
 void main() {
+#ifdef IS_TACET
+    gl_FragColor = texture2D(base, useUv4 ? vUv4 : vUv);
+    return;
+#endif
+
 #ifndef SEE_THROUGH_BANGS
 #if defined(IS_FACE)
     gl_FragDepth = gl_FragCoord.z - texture2D(eyebrowsHet, vUv).r * 0.2;
@@ -581,7 +591,11 @@ void main() {
     }
 #endif
 
+#ifdef IS_BODY
+    gl_FragColor = vec4(color, useMainTexA ? 1.0 : baseTex.a);
+#else
     gl_FragColor = vec4(color, 1.0);
+#endif
 }
 
 float smootherstep(float e0, float e1, float x) {

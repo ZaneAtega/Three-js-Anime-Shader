@@ -24,7 +24,7 @@ const defaults = { // -Z Forward, Y Up
 export const chars = {
     Iuno: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Tacet"],
-        toggleableLayers: [{ parts: ["Alpha"], hurt: true }],
+        toggleableLayers: [{ parts: ["Alpha"], toggleClothing: true }],
         texPrefix: "T_R2T1YounuoMd10011",
         eyeHighlight: "eyehi",
 
@@ -56,11 +56,14 @@ export const chars = {
                 "play_favor_word_younuo_sys_jointeam_01",
                 "play_favor_word_younuo_sys_jointeam_02"
             ],
-            hurt: [ "play_favor_word_younuo_com_behitfly_03" ]
+            toggleClothing: [
+                "play_favor_word_younuo_com_behitfly_03",
+                "play_favor_word_younuo_com_openbox_03"
+            ]
         }
     },
     Galbrena: {
-        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye"],
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye", "Tacet"],
         texPrefix: "T_R2T1CalbrenaMd10011",
         eyeHighlight: "eyehi",
         skins: { "Galbrena-2": { texPrefix: "T_NHT1CalbrenaChaopin", parts: ["Bangs", "Down", "Eye", "Hair", "Up"] } },
@@ -87,7 +90,7 @@ export const chars = {
     },
     Denia: { 
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Fur", "Eye"],
-        toggleableLayers: [{ parts: ["Cloth", "Fur"], hurt: false }],
+        toggleableLayers: [{ parts: ["Cloth", "Fur"], toggleClothing: false }],
         texPrefix: "T_R2T1DaniyaMd10011",
         eyeHighlight: "hi1",
 
@@ -152,21 +155,61 @@ export const chars = {
         hitboxOffset: { x: 20.5, y: -0.75, z: 17.5 }
     },
     Augusta: {
-        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Alpha", "Eye", "Tacet"],
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Alpha", "Eye", "Taiyangguan", "Tacet"],
         toggleableLayers: [ 
-            { parts: ["Cloth"], hurt: true },
-            { parts: ["Down", "Alpha"], hurt: true }
+            { parts: ["Taiyangguan"], toggleClothing: false },
+            { parts: ["Cloth"], toggleClothing: true },
+            { parts: ["Down", "Alpha"], toggleClothing: true }
         ],
         texPrefix: "T_R2T1AogusitaMd10011",
 
-        hitboxOffset: { x: 0, y: 0, z: 0 },
+        startAnim: "Calm",
+        hairAnimSource: "body",
+        camDistMult: 1.1,
+        camOffset: { x: -16, y: 0, z: 0 },
+        hitboxOffset: { x: 0.5, y: -1, z: -3.5 },
 
+        msg: "Go on, tap me.",
         voicelines: {
-            main: [ "play_favor_word_aogusita_com_behitfly_03" ],
-            hurt: [
+            intro: [
+                "play_favor_word_aogusita_sys_introduction",
+                "play_favor_word_aogusita_com_fly_01",
+                "play_favor_word_aogusita_skill_qte_01",
+                "play_favor_word_aogusita_skill_qte_02",
+                "play_favor_word_aogusita_skill_qte_03",
+                "play_favor_word_aogusita_skill_qte_double_02",
+                "play_favor_word_aogusita_skill_qte_double_03",
+                "play_favor_word_aogusita_sys_jointeam_02"
+            ],
+            main: [
+                "play_favor_word_aogusita_sys_jointeam_02",
+                "play_favor_word_aogusita_sys_worry_01",
+                "play_favor_word_aogusita_sys_toplayer03_01",
+                "play_favor_word_aogusita_sys_toplayer03_02",
+
+                "play_favor_word_aogusita_com_behitfly_03_02",
+                "play_favor_word_aogusita_idle_idle03",
+                "play_favor_word_aogusita_sys_gondola_treasure",
+
+                "play_favor_word_aogusita_sys_worry_02",
+                "play_favor_word_aogusita_sys_worry_03",
+                "play_favor_word_aogusita_idle_idle01",
+                "play_favor_word_aogusita_sys_foodhate",
+                "play_favor_word_aogusita_sys_rankup05_02",
+                "play_favor_word_aogusita_sys_rankup05_01"
+            ],
+            toggleClothing: [
                 "play_favor_word_aogusita_com_behitfly_02",
                 "play_favor_word_aogusita_com_hpdown03",
-                "play_favor_word_aogusita_com_behitfly_03_02"
+                "play_favor_word_aogusita_com_behitfly_03_02",
+                "play_favor_word_aogusita_idle_idle03",
+                "play_favor_word_aogusita_sys_gondola_treasure",
+                "play_favor_word_aogusita_sys_worry_02",
+                "play_favor_word_aogusita_sys_worry_03",
+                "play_favor_word_aogusita_idle_idle01",
+                "play_favor_word_aogusita_sys_foodhate",
+                "play_favor_word_aogusita_sys_rankup05_02",
+                "play_favor_word_aogusita_sys_rankup05_01"
             ]
         }
     },

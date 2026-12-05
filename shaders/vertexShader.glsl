@@ -27,8 +27,15 @@ varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 
-#ifdef IS_BANGS
+#ifdef IS_TACET
+
+attribute vec2 uv4;
+varying vec2 vUv4;
+
+#elif defined(IS_BANGS)
+
 varying vec4 vClipPos;
+
 #endif
 
 #ifdef IS_OUTLINE
@@ -57,6 +64,9 @@ void main() {
 
 	vUv = uv;
 	vUv2 = uv2;
+#ifdef IS_TACET
+	vUv4 = uv4;
+#endif
 
 	vec4 modelPosition = modelMatrix * vec4(transformed, 1.0);
 	vViewPos = viewMatrix * modelPosition;

@@ -245,6 +245,12 @@ export const ApplyMats = instance => {
                 uniforms.isFur = { value: true };
                 uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Fur_M.png`) };
                 break;
+            case "Tacet":
+                defines.IS_TACET = true;
+                uniforms.useUv4 = { value: true };
+                break;
+            case "Taiyangguan":
+                uniforms.metallicBrightness.value = 3.0;
             case "Up":
             case "Down":
             case "Cloth":
@@ -314,12 +320,22 @@ export const ApplyMats = instance => {
                 }
                 break;
             */
+            case "Iuno":
+                switch (part) {
+                    case "Tacet":
+                        delete defines.IS_TACET;
+                        break;
+                }
+                break;
             case "Galbrena":
                 switch (part) {
                     case "Up":
                     case "Down":
                         uniforms.subsurfaceColor.value = [0, 0, 0];
                         uniforms.skinSubsurfaceColor.value = [0, 0, 0];
+                        break;
+                    case "Tacet":
+                        uniforms.useUv4.value = false;
                         break;
                 }
                 break;
@@ -476,14 +492,22 @@ export const ApplyMats = instance => {
             fragmentShader: instance.fragmentShader
         });
 
-        if (defines.IS_BODY) {
+        if (defines.IS_BODY && part !== "Taiyangguan") {
             mat.fragmentShader = `#define USE_TANGENT_BASIS\n${mat.fragmentShader}`;
-        } else if (part === "Fur") {
-            mat.transparent = true;
-            mat.side = THREE.DoubleSide;
-            mat.depthWrite = false;
-        } else if (part === "BengdaiHair02") {
-            mat.visible = false;
+            mat.transparent = !uniforms.useMainTexA.value;
+            return mat;
+        }
+
+        switch (part) {
+            case "Fur":
+                mat.side = THREE.DoubleSide;
+                mat.depthWrite = false;
+            case "Tacet":
+                mat.transparent = true;
+                break;
+            case "BengdaiHair02":
+                mat.visible = false;
+                break;
         }
 
         return mat;
