@@ -189,12 +189,9 @@ export const chars = {
 
                 "play_favor_word_aogusita_com_behitfly_03_02",
                 "play_favor_word_aogusita_idle_idle03",
-                "play_favor_word_aogusita_sys_gondola_treasure",
-
                 "play_favor_word_aogusita_sys_worry_02",
-                "play_favor_word_aogusita_sys_worry_03",
                 "play_favor_word_aogusita_idle_idle01",
-                "play_favor_word_aogusita_sys_foodhate",
+                "play_favor_word_aogusita_sys_foodhate", // play_favor_word_aogusita_sys_worry_03
                 "play_favor_word_aogusita_sys_rankup05_02",
                 "play_favor_word_aogusita_sys_rankup05_01"
             ],
@@ -203,9 +200,7 @@ export const chars = {
                 "play_favor_word_aogusita_com_hpdown03",
                 "play_favor_word_aogusita_com_behitfly_03_02",
                 "play_favor_word_aogusita_idle_idle03",
-                "play_favor_word_aogusita_sys_gondola_treasure",
                 "play_favor_word_aogusita_sys_worry_02",
-                "play_favor_word_aogusita_sys_worry_03",
                 "play_favor_word_aogusita_idle_idle01",
                 "play_favor_word_aogusita_sys_foodhate",
                 "play_favor_word_aogusita_sys_rankup05_02",
