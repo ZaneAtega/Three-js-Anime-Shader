@@ -5,6 +5,7 @@ const defaults = { // -Z Forward, Y Up
     scale: 0.01,
 
     repeatWrapping: [],
+    customToggleLayers: false,
     useEyeHighlights: true,
     skins: [],
 
@@ -90,7 +91,7 @@ export const chars = {
     },
     Denia: { 
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Fur", "Eye"],
-        toggleableLayers: [{ parts: ["Cloth", "Fur"], toggleClothing: false }],
+        customToggleLayers: true,
         texPrefix: "T_R2T1DaniyaMd10011",
         eyeHighlight: "hi1",
 
@@ -210,12 +211,8 @@ export const chars = {
     },
     /*
     Shorekeeper: {
-        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02", "Up_02", "Up02_02"],
-        toggleableLayers: [ 
-            { parts: ["Up", "Up02"], toggleClothing: false },
-            { parts: ["Up_02", "Up02_02"], toggleClothing: true },
-            { parts: ["Alpha"], toggleClothing: true }
-        ],
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02"],
+        customToggleLayers: true,
         texPrefix: "T_R2T1ShouanrenMd10011",
         eyeHighlight: "highlight",
         startAnim: "Nature"

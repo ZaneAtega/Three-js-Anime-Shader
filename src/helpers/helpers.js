@@ -118,7 +118,6 @@ function postprocessing(instance) {
     aaPass.renderToScreen = true;
     instance.composer.addPass(aaPass);
 
-    instance.renderer.outputEncoding = THREE.sRGBEncoding;
     instance.renderer.outputColorSpace = THREE.SRGBColorSpace;
 }
 
@@ -252,6 +251,8 @@ async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headB
 }
 
 function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
+    if (!meshMats[0].uniforms) return;
+
     palette = {
         lightTint: { value: new THREE.Color(palette.lightTint) },
         rimTint: { value: new THREE.Color(palette.rimTint) },

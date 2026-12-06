@@ -40,7 +40,10 @@ export const config = {
         aCutoff: { value: 0.0 },
         gCutoff: { value: 0.0 },
         isFur: { value: false },
-        hasNrm: { value: false }
+        hasNrm: { value: false },
+
+        visibilityMask: { value: null },
+        hasVisibilityMask: { value: false }
     },
 
     DIR_LIGHT_INTENSITY: 0.4,

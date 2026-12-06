@@ -159,7 +159,7 @@ export const ApplyMats = instance => {
                 texPrefix = `${cfg.TEXTURES_PATH}Face/`;
 
                 if (!uniforms.eyebrowsHet.value)
-                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}_EyebrowsHET.png`);
+                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET.png`);
 
                 uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
@@ -409,7 +409,8 @@ export const ApplyMats = instance => {
             case "Denia_3":
                 switch (part) {
                     case "Body":
-                        uniforms.gCutoff = { value: 0.55 };
+                        uniforms.visibilityMask = { value: await loadTex(`${texPrefix}_VisibilityMask.png`, false) };
+                        uniforms.hasVisibilityMask.value = !!uniforms.visibilityMask.value;
                         break;
                     case "Fx":
                         defines.HAS_MILKWAY = true;

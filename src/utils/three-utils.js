@@ -15,7 +15,7 @@ function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dir
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
-    renderer.physicallyCorrectLights = true;
+    renderer.useLegacyLights = false;
     instance.renderer = renderer;
 
     maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -37,18 +37,6 @@ function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dir
     }
 
     instance.scene = scene;
-}
-
-function setupDepthTarget(instance) {
-    instance.depthTarget = new THREE.WebGLRenderTarget(1, 1, {
-        depthBuffer: true,
-        depthTexture: new THREE.DepthTexture(1, 1)
-    });
-
-    instance.depthMaterial = new THREE.MeshBasicMaterial({
-        colorWrite: false,
-        side: THREE.DoubleSide
-    });
 }
 
 async function loadOrComputeTangents(url, mesh) {
@@ -126,23 +114,30 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
 }
 
 function cloneWithRenderTargets(origMats, uniforms, textures, keep = true) {
+    const texUniforms = Object.keys(textures);
     const mats = [];
 
     for (const origMat of origMats) {
         const matched = [];
+        const restore = [];
 
-        for (const u of uniforms) {
+        for (const u of texUniforms) {
             if (!origMat.uniforms?.[u]?.value) continue;
 
-            matched.push(u);
             origMat.uniforms[u].value = null;
+
+            if (uniforms.includes(u)) matched.push(u);
+            else restore.push(u);
         }
 
         const mat = origMat.clone();
 
-        for (const u of matched) {
-            origMat.uniforms[u].value = textures[u];
-            if (keep) mat.uniforms[u].value = textures[u];
+        for (const u of texUniforms) {
+            if (matched.includes(u) || restore.includes(u))
+                origMat.uniforms[u].value = textures[u];
+
+            if (matched.includes(u) && keep)
+                mat.uniforms[u].value = textures[u];
         }
 
         mats.push(mat);
@@ -234,7 +229,7 @@ function onWindowResize(camera, renderer, renderTargets = [], composer = null) {
 }
 
 export {
-    setupThree, setupDepthTarget,
+    setupThree,
     loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
     loadTex, cloneWithRenderTargets, getColor,
     createProxyGeometry,

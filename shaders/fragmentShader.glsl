@@ -62,6 +62,9 @@ uniform float aCutoff;
 uniform float gCutoff;
 uniform bool isFur;
 
+uniform sampler2D visibilityMask;
+uniform bool hasVisibilityMask;
+
 uniform sampler2D nrm;
 uniform bool hasNrm;
 
@@ -239,6 +242,8 @@ void main() {
     gl_FragColor = texture2D(base, useUv4 ? vUv4 : vUv);
     return;
 #endif
+
+    if (hasVisibilityMask && texture2D(visibilityMask, vUv).g  != 1.0) discard;
 
 #ifndef SEE_THROUGH_BANGS
 #if defined(IS_FACE)
