@@ -128,7 +128,7 @@ function afterModelVisible(instance) {
     if (instance.outlineMesh.geometry) instance.outlineMesh.geometry = instance.mesh.geometry;
     if (instance.eyeOverlayMesh.geometry) instance.eyeOverlayMesh.geometry = instance.mesh.geometry;
 
-    instance.hitbox = createProxyGeometry(instance.mesh, 32);
+    instance.hitbox = createProxyGeometry(instance.mesh, 32, instance.activeChar.hitboxRot);
     instance.hitbox.position.add(instance.activeChar.hitboxOffset);
     instance.scene.add(instance.hitbox);
 }

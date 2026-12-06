@@ -19,7 +19,9 @@ const defaults = { // -Z Forward, Y Up
     camDistAxis: "z",
     camDistMult: 1,
     camOffset: { x: 0, y: 0, z: 0 },
-    controlsOffset: { x: 0, y: 0, z: 0 }
+    controlsOffset: { x: 0, y: 0, z: 0 },
+
+    hitboxRot: {}
 };
 
 export const chars = {
@@ -209,15 +211,71 @@ export const chars = {
             ]
         }
     },
-    /*
     Shorekeeper: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02"],
         customToggleLayers: true,
         texPrefix: "T_R2T1ShouanrenMd10011",
         eyeHighlight: "highlight",
-        startAnim: "Nature"
+
+        startAnim: "Nature",
+        hairAnimSource: "Shy",
+        hairAnimIncl: [1, 11, 12, 13, 21, 22, 23, 62, 81, 82],
+
+        camDistMult: 1.15,
+        camOffset: { x: -19, y: 0, z: 0 },
+        controlsOffset: { x: 0, y: -1.25, z: 0 },
+
+        hitboxRot: { axis: [0, 0, 1], angle: -25 },
+        hitboxOffset: { x: 1.5, y: -1, z: 4 },
+
+        msg: "Won't you tap me?",
+        voicelines: {
+            intro: [
+                "play_favor_word_shouanren_sys_jointeam_01",
+                "play_favor_word_shouanren_sys_gacha",
+                "play_favor_word_shouanren_sys_to_player01",
+                "play_favor_word_shouanren_idle_idle01_03",
+                "play_favor_word_shouanren_sys_introduction",
+                "play_favor_word_shouanren_sys_to_player02_02",
+                "play_favor_word_shouanren_sys_rankup05_01"
+            ],
+            main: [
+                "play_favor_word_shouanren_idle_idle01_03",
+                "play_favor_word_shouanren_sys_introduction",
+                "play_favor_word_shouanren_sys_to_player02_02",
+
+                "play_favor_word_shouanren_com_openbox_01",
+                "play_favor_word_shouanren_sys_story_obj_02",
+                "play_favor_word_shouanren_sys_taste",
+                "play_favor_word_shouanren_sys_to_player02_01",
+                "play_favor_word_shouanren_sys_rankup05_03",
+
+                "play_favor_word_shouanren_sys_jointeam_02",
+                "play_favor_word_shouanren_idle_idle01_01",
+                "play_favor_word_shouanren_idle_idle01_02",
+                "play_favor_word_shouanren_sys_rankup03",
+                "play_favor_word_shouanren_idle_idle02",
+                "play_favor_word_shouanren_sys_foodhate",
+                "play_favor_word_shouanren_sys_story_obj_01",
+                "play_favor_word_shouanren_sys_rankup05_02",
+                "play_favor_word_shouanren_sys_rankup05_01",
+            ],
+            "toggleClothing": [
+                "play_favor_word_shouanren_sys_jointeam_02",
+                "play_favor_word_shouanren_idle_idle01_01",
+                "play_favor_word_shouanren_idle_idle01_02",
+                "play_favor_word_shouanren_sys_rankup03",
+                "play_favor_word_shouanren_idle_idle02",
+                "play_favor_word_shouanren_sys_foodhate",
+                "play_favor_word_shouanren_sys_story_obj_01",
+                "play_favor_word_shouanren_sys_rankup05_02",
+                "play_favor_word_shouanren_sys_rankup05_01",
+
+                "play_favor_word_shouanren_com_behitfly_01",
+                "play_favor_word_shouanren_com_behitfly_02"
+            ]
+        }
     }
-    */
 };
 
 for (let [char, cfg] of Object.entries(chars)) {

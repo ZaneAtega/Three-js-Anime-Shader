@@ -20,6 +20,7 @@ These links are just shortcuts. You can freely switch between characters and out
     - [Default Outfit](https://zaneatega.github.io/Three-js-Anime-Shader?char=galbrena)
     - Angel
 - [Iuno](https://zaneatega.github.io/Three-js-Anime-Shader?char=iuno)
+- [Shorekeeper](https://zaneatega.github.io/Three-js-Anime-Shader?char=shorekeeper)
 
 ## Compatibility URLs
 | URL | Rim Lighting | Outlines | Comments |

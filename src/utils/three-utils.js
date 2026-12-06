@@ -169,7 +169,7 @@ function createProxyGeometry(mesh, step = 1, rotation = {}) {
 
         if (rotAngle) {
             pos.sub(center);
-            pos.applyAxisAngle(rotationAxis, rotationAngle);
+            pos.applyAxisAngle(rotAxis, rotAngle);
             pos.add(center);
         }
 

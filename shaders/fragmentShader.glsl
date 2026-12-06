@@ -169,7 +169,10 @@ uniform float bandAdd;
 
 #elif defined(IS_BODY)
 
+    #ifndef DISABLE_METALLIC
 uniform sampler2D metallicMatCap;
+    #endif
+
 uniform sampler2D ftm;
 uniform bool hasFtm;
 
@@ -318,7 +321,9 @@ void main() {
         normal = normalize(tbn * tangentNormal);
 #endif
 
+#ifndef DISABLE_METALLIC
         isMetallic = max(nrm.b * step(0.5, nrm.b), invNrmA * step(0.425, invNrmA));
+#endif
     }
 
     float NdotV = dot(normal, vViewDir);
@@ -455,6 +460,7 @@ void main() {
 
 #ifdef IS_BODY
     float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
+#ifndef DISABLE_METALLIC
     isMetallic = max(isMetallic, smootherstep(0.7, 1.0, ftmG));
 
     if (isMetallic > 0.0) {
@@ -477,6 +483,7 @@ void main() {
         baseColor = mix(baseColor, baseColor * adjustSat(mc.rgb, 0.0).r, isMetallic);
         baseColor *= 1.0 + isMetallic * metallicBrightness;
     }
+#endif
 #endif
 
     // Fresnel

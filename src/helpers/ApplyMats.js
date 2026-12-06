@@ -33,6 +33,7 @@ export const ApplyMats = instance => {
                     urls.push(`${cfg.TEXTURES_PATH}T_Fur_M.png`);
                     break;
                 case "Up":
+                case "Up02":
                 case "Down":
                 case "Cloth":
                 case "Alpha":
@@ -256,10 +257,11 @@ export const ApplyMats = instance => {
             case "Taiyangguan":
                 uniforms.metallicBrightness.value = 3.0;
             case "Up":
+            case "Up02":
             case "Down":
             case "Cloth":
             case "Alpha":
-            case "Body":
+            case "Body":  
                 defines.IS_BODY = true;
 
                 switch (instance.charOrOutfit) {
@@ -438,6 +440,13 @@ export const ApplyMats = instance => {
                         break;
                 }
                 break;
+            case "Shorekeeper":
+                switch (part) {
+                    case "Down":
+                        defines.DISABLE_METALLIC = true;
+                        break;
+                }
+                break;
         }
 
         uniforms.hasSubsurfaceColor = { value: uniforms.subsurfaceColor?.value.some(v => v > 0) };
@@ -532,7 +541,8 @@ export const ApplyMats = instance => {
         await warmCache();
 
         for (const part of instance.activeChar.parts) {
-            const texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
+            let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
+            if (part === "Up02") texPrefix = texPrefix.slice(0, -2);
 
             if (useThreeMat) {
                 mats.push(new THREE.MeshStandardMaterial({
