@@ -33,7 +33,6 @@ export const ApplyMats = instance => {
                     urls.push(`${cfg.TEXTURES_PATH}T_Fur_M.png`);
                     break;
                 case "Up":
-                case "Up02":
                 case "Down":
                 case "Cloth":
                 case "Alpha":
@@ -257,7 +256,6 @@ export const ApplyMats = instance => {
             case "Taiyangguan":
                 uniforms.metallicBrightness.value = 3.0;
             case "Up":
-            case "Up02":
             case "Down":
             case "Cloth":
             case "Alpha":
@@ -540,9 +538,16 @@ export const ApplyMats = instance => {
 
         await warmCache();
 
-        for (const part of instance.activeChar.parts) {
+        for (let part of instance.activeChar.parts) {
             let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
-            if (part === "Up02") texPrefix = texPrefix.slice(0, -2);
+
+            const matData = await getJson(`${texPrefix.replace("T_", "MI_")}.json`);
+            const { Scalars: scalars = {}, Colors: colors = {}, Switches: switches = {} } = matData;
+
+            if (part === "Up02") {
+                texPrefix = texPrefix.slice(0, -2);
+                part = part.slice(0, -2);
+            }
 
             if (useThreeMat) {
                 mats.push(new THREE.MeshStandardMaterial({
@@ -560,9 +565,6 @@ export const ApplyMats = instance => {
 
             if (instance.activeChar.repeatWrapping.includes(part))
                 uniforms.base.value.wrapS = uniforms.base.value.wrapT = THREE.RepeatWrapping;
-
-            const matData = await getJson(`${texPrefix.replace("T_", "MI_")}.json`);
-            const { Scalars: scalars = {}, Colors: colors = {}, Switches: switches = {} } = matData;
 
             uniforms.useMainTexA = { value: switches.UseMainTexA > 0.5 };
 
