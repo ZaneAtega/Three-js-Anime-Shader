@@ -49,7 +49,7 @@ function _applyDepthMats(charOrOutfit, mesh) {
         if (!mat.uniforms) return;
 
         if (!mat.visible) key += "0";
-        else if (!mat.uniforms.hasVisibilityMask.value) key += "1";
+        else if (!mat.uniforms.useVisibilityMask?.value) key += "1";
         else key += "2";
     }
 
@@ -66,7 +66,7 @@ function _applyDepthMats(charOrOutfit, mesh) {
             continue;
         }
 
-        const hasMask = mat.uniforms.hasVisibilityMask.value;
+        const hasMask = mat.uniforms.useVisibilityMask?.value;
         const mask = mat.uniforms.visibilityMask?.value;
         mat = depthMat.clone();
 

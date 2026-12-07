@@ -32,7 +32,7 @@ export const config = {
         rimCamera: { value: new Vector3() },
 
         outlineLightInfluence: { value: 0.667 },
-        outlineBurnIntensity: { value: 1.0 },
+        outlineBurnStrength: { value: 1.0 },
         outlineMaxBrightness: { value: 0.25 }, // 0.35 // Adjust this before light influence
 
         morphTextureStride: { value: 1 },
@@ -40,10 +40,7 @@ export const config = {
         aCutoff: { value: 0.0 },
         gCutoff: { value: 0.0 },
         isFur: { value: false },
-        hasNrm: { value: false },
-
-        visibilityMask: { value: null },
-        hasVisibilityMask: { value: false }
+        hasNrm: { value: false }
     },
 
     DIR_LIGHT_INTENSITY: 0.4,

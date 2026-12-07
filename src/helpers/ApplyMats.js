@@ -200,6 +200,7 @@ export const ApplyMats = instance => {
                 }
             case "Hair":
                 defines.IS_HAIR = true;
+                uniforms.disableHairHighlights = { value: false };
                 uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
                 texPrefix = texPrefix.replace(part, "");
 
@@ -254,12 +255,12 @@ export const ApplyMats = instance => {
                 uniforms.useUv4 = { value: true };
                 break;
             case "Taiyangguan":
-                uniforms.metallicBrightness.value = 3.0;
+                uniforms.metallicBrightness = { value: 3.0 };
             case "Up":
             case "Down":
             case "Cloth":
             case "Alpha":
-            case "Body":  
+            case "Body":
                 defines.IS_BODY = true;
 
                 switch (instance.charOrOutfit) {
@@ -349,19 +350,22 @@ export const ApplyMats = instance => {
                         uniforms.gCutoff = { value: 0.55 }; // 0.825
                         break;
                     case "Cloth":
+                        defines.HAS_VISIBILITY_MASK = true;
                         defines.HAS_MILKWAY = true;
+                        uniforms.visibilityMask = { value: await loadTex(`${texPrefix}_HairBow_VisibilityMask.png`, false) };
+                        uniforms.useVisibilityMask = { value: false };
                         uniforms.outlineMask = { value: await loadTex(`${texPrefix}_OutlineMask.png`, false) };
                         uniforms.sparkleTiling = { value: 6.0 };
                         break;
                     case "Hair":
-                        defines.HAS_FX = true;
+                        defines.HAS_DENIA_FX = true;
                         uniforms.starTiling = { value: 5.0 };
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
                         break;
                     case "Down":
                         defines.HAS_MILKWAY = true;
-                        defines.HAS_FX = true;
+                        defines.HAS_DENIA_FX = true;
                         uniforms.sparkleTiling = { value: 6.0 }; // Same as Cloth
                         uniforms.addStars = { value: true };
                         break;
@@ -391,14 +395,14 @@ export const ApplyMats = instance => {
                         uniforms.sparkleTiling = { value: 6.0 };
                         break;
                     case "Hair":
-                        defines.HAS_FX = true;
+                        defines.HAS_DENIA_FX = true;
                         uniforms.starTiling = { value: 5.0 };
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
                         break;
                     case "Down":
                         defines.HAS_MILKWAY = true;
-                        defines.HAS_FX = true;
+                        defines.HAS_DENIA_FX = true;
                         uniforms.sparkleTiling = { value: 6.0 };
                         uniforms.subsurfaceColor.value = [0, 0, 0];
                         uniforms.addStars = { value: true };
@@ -409,8 +413,9 @@ export const ApplyMats = instance => {
             case "Denia_3":
                 switch (part) {
                     case "Body":
+                        defines.HAS_VISIBILITY_MASK = true;
                         uniforms.visibilityMask = { value: await loadTex(`${texPrefix}_VisibilityMask.png`, false) };
-                        uniforms.hasVisibilityMask.value = !!uniforms.visibilityMask.value;
+                        uniforms.useVisibilityMask = { value: !!uniforms.visibilityMask.value };
                         break;
                     case "Fx":
                         defines.HAS_MILKWAY = true;
@@ -427,7 +432,7 @@ export const ApplyMats = instance => {
             case "Denia_4":
                 switch (part) {
                     case "Hair":
-                        defines.HAS_FX = true;
+                        defines.HAS_DENIA_FX = true;
                         uniforms.starTiling = { value: 5.0 };
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
@@ -440,6 +445,12 @@ export const ApplyMats = instance => {
                 break;
             case "Shorekeeper":
                 switch (part) {
+                    case "Up":
+                        defines.HAS_VISIBILITY_MASK = true;
+                        uniforms.visibilityMask = {
+                            value: await loadTex(`${texPrefix.replace(part, "")}Veil_VisibilityMask.png`, false)
+                        };
+                        uniforms.useVisibilityMask = { value: false };
                     case "Down":
                         defines.DISABLE_METALLIC = true;
                         break;
@@ -456,7 +467,7 @@ export const ApplyMats = instance => {
     async function applyUniformsBasedOnDefines(part, matData, defines, uniforms) {
         const { Scalars: scalars = {} } = matData;
 
-        if (defines.HAS_MILKWAY || defines.HAS_FX) {
+        if (defines.HAS_MILKWAY || defines.HAS_DENIA_FX) {
             if (!uniforms.time) uniforms.time = { value: 1.0 };
             uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed === 0.0 ? -0.03 : scalars.SparkleTimeSpeed ?? -0.03 };
             if (!uniforms.starTiling) uniforms.starTiling = { value: (uniforms.sparkleTiling?.value ?? 6.0) / 2 };
@@ -481,7 +492,7 @@ export const ApplyMats = instance => {
             uniforms.shouldGlowRed = { value: uniforms.shouldGlowRed?.value ?? false };
         }
 
-        if (defines.HAS_FX) {
+        if (defines.HAS_DENIA_FX) {
             const fx = await loadTex(`${cfg.TEXTURES_PATH}${instance.charOrOutfit}/${instance.activeChar.texPrefix}${part}_FX.png`);
             fx.wrapS = fx.wrapT = THREE.RepeatWrapping;
             uniforms.fx = { value: fx };

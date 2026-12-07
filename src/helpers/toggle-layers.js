@@ -48,12 +48,9 @@ const _toggleLayersDenia = (() => {
         up = mats[parts.indexOf("Up")];
         fur = mats[parts.indexOf("Fur")];
 
-        const texPrefix = `${cfg.TEXTURES_PATH}${skin.folder}/${skin.texPrefix}`;
-
         upOrigTex = up.uniforms.base.value;
-        upAltTex = await loadTex(`${texPrefix}Up_D_Edited.png`);
+        upAltTex = await loadTex(`${cfg.TEXTURES_PATH}${skin.folder}/${skin.texPrefix}Up_D_Edited.png`);
 
-        cloth.uniforms.visibilityMask = { value: await loadTex(`${texPrefix}Cloth_HairBow_VisibilityMask.png`, false) };
         olCloth.uniforms.visibilityMask = cloth.uniforms.visibilityMask;
     }
 
@@ -61,11 +58,11 @@ const _toggleLayersDenia = (() => {
         if (visible) {
             up.uniforms.base.value = upOrigTex;
             fur.visible = true;
-            cloth.uniforms.hasVisibilityMask.value = olCloth.uniforms.hasVisibilityMask.value = false;
+            cloth.uniforms.useVisibilityMask.value = olCloth.uniforms.useVisibilityMask.value = false;
         } else {
             up.uniforms.base.value = upAltTex;
             fur.visible = false;
-            cloth.uniforms.hasVisibilityMask.value = olCloth.uniforms.hasVisibilityMask.value = true;
+            cloth.uniforms.useVisibilityMask.value = olCloth.uniforms.useVisibilityMask.value = true;
         }
 
         visible = !visible;
@@ -79,6 +76,7 @@ const _toggleLayersDenia = (() => {
 const _toggleLayersShorekeeper = (() => {
     const STAGES = 4;
     const upMats = [];
+    let bangs;
     let alpha;
     let stage = 0;
 
@@ -87,29 +85,21 @@ const _toggleLayersShorekeeper = (() => {
 
         for (const part of ["Up", "Up02"]) {
             const i = parts.indexOf(part);
+            olMats[i].uniforms.visibilityMask = mats[i].uniforms.visibilityMask;
             upMats.push(mats[i], olMats[i]);
         }
 
+        bangs = mats[parts.indexOf("Bangs")];
         alpha = mats[parts.indexOf("Alpha")];
-
-        const veilMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${skin.folder}/${skin.texPrefix}Veil_VisibilityMask.png`, false) };
-        for (const mat of upMats) mat.uniforms.visibilityMask = veilMask;
     }
 
     function toggle() {
         stage = (stage + 1) % STAGES;
 
         switch (stage) {
-            case 0:
-                for (const mat of upMats) {
-                    mat.uniforms.hasVisibilityMask.value = false;
-                    mat.visible = true;
-                }
-                alpha.visible = true;
-                _requestVoiceline(true);
-                break;
             case 1:
-                for (const mat of upMats) mat.uniforms.hasVisibilityMask.value = true;
+                for (const mat of upMats) mat.uniforms.useVisibilityMask.value = true;
+                bangs.uniforms.disableHairHighlights.value = true;
                 _requestVoiceline(true);
                 break;
             case 2:
@@ -119,6 +109,15 @@ const _toggleLayersShorekeeper = (() => {
             case 3:
                 alpha.visible = false;
                 _requestVoiceline(true, "toggleClothing");
+                break;
+            case 0:
+                for (const mat of upMats) {
+                    mat.uniforms.useVisibilityMask.value = false;
+                    mat.visible = true;
+                }
+                bangs.uniforms.disableHairHighlights.value = false;
+                alpha.visible = true;
+                _requestVoiceline(true);
                 break;
         }
     };

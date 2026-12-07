@@ -48,7 +48,7 @@ uniform bool useOutlineColorAsTint;
     #ifdef USE_COLOR_BURN_OUTLINES
 
 uniform float outlineLightInfluence;
-uniform float outlineBurnIntensity;
+uniform float outlineBurnStrength;
 uniform float outlineMaxBrightness;
 
     #endif
@@ -62,9 +62,6 @@ uniform float aCutoff;
 uniform float gCutoff;
 uniform bool isFur;
 
-uniform sampler2D visibilityMask;
-uniform bool hasVisibilityMask;
-
 uniform sampler2D nrm;
 uniform bool hasNrm;
 
@@ -72,6 +69,13 @@ uniform bool useMainTexA;
 
 uniform vec3 emissionColor;
 uniform bool hasEmission;
+
+#ifdef HAS_VISIBILITY_MASK
+
+uniform sampler2D visibilityMask;
+uniform bool useVisibilityMask;
+
+#endif
 
 #ifdef IS_OUTLINE
 
@@ -134,6 +138,7 @@ uniform float eyeVisibility;
     #endif
 
 uniform sampler2D hairHm;
+uniform bool disableHairHighlights;
 
 uniform vec3 hairShadow;
 uniform vec3 hairOffset;
@@ -189,7 +194,7 @@ uniform bool hasSkinSubsurfaceColor;
 
 // Denia
 
-#if defined(HAS_MILKWAY) || defined(HAS_FX)
+#if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
 uniform sampler2D sparkle;
 uniform float time;
 uniform float sparkleTimeSpeed;
@@ -204,7 +209,7 @@ uniform bool shouldGlowRed;
 uniform bool isDeniaChest;
 #endif
 
-#ifdef HAS_FX
+#ifdef HAS_DENIA_FX
 uniform sampler2D fx;
 uniform bool addStars;
 uniform float invSparkleTiling;
@@ -241,12 +246,12 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
 
 void main() {
-#ifdef IS_TACET
+#ifdef HAS_VISIBILITY_MASK
+    if (useVisibilityMask && texture2D(visibilityMask, vUv).g  != 1.0) discard;
+#elif defined(IS_TACET)
     gl_FragColor = texture2D(base, useUv4 ? vUv4 : vUv);
     return;
 #endif
-
-    if (hasVisibilityMask && texture2D(visibilityMask, vUv).g  != 1.0) discard;
 
 #ifndef SEE_THROUGH_BANGS
 #if defined(IS_FACE)
@@ -310,7 +315,7 @@ void main() {
 
     vec4 nrm = hasNrm ? texture2D(nrm, vUv) : vec4(0.5, 0.5, 0.0, 0.0);
     float invNrmA = 1.0 - nrm.a;
-    float isMetallic = 0.0;
+    float metalness = 0.0;
 
     if (hasNrm) {
 #ifdef USE_TANGENT_BASIS
@@ -322,14 +327,14 @@ void main() {
 #endif
 
 #ifndef DISABLE_METALLIC
-        isMetallic = max(nrm.b * step(0.5, nrm.b), invNrmA * step(0.425, invNrmA));
+        metalness = max(nrm.b * step(0.5, nrm.b), invNrmA * step(0.425, invNrmA));
 #endif
     }
 
     float NdotV = dot(normal, vViewDir);
     float facing = 1.0 - max(NdotV, 0.0);
 
-#if defined(HAS_MILKWAY) || defined(HAS_FX)
+#if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
     float time = time == 0.0 ? 1.0 : time * sparkleTimeSpeed;
     vec2 timeUvOffset = vec2(time, -time);
 #endif
@@ -380,7 +385,7 @@ void main() {
     angle = mix(angle - 1.0, 1.0 - angle, step(0.0, RdotL));
     lightIntensity *= smoothstep(angle - faceShadowWidth, angle + faceShadowWidth, faceShadow);
 #elif defined(IS_HAIR)
-    vec4 hm = texture2D(hairHm, vUv);
+    vec3 hm = texture2D(hairHm, vUv).rgb;
 
 #ifdef USE_TANGENT_BASIS
     // The hair group feeds a constant (0, 1, 1) "normal map" through WuwaNormals: a fixed tilt along T and B
@@ -398,7 +403,8 @@ void main() {
             useMainTexA ? 1.0 - smoothstep(0.0, 0.26, baseTex.a) : 0.0
         );
 
-        highlight = max(hm.r - shadow, 0.0) * smoothstep(0.5, 1.0, NdotV);
+        if (!disableHairHighlights)
+            highlight = max(hm.r - shadow, 0.0) * smoothstep(0.5, 1.0, NdotV);
     }
 
     if (hasRamp) {
@@ -424,8 +430,8 @@ void main() {
 #ifdef USE_SCREEN_SPACE_RIM
     float cm = -vViewPos.z * 100.0;
     float near = 0.5 * ((50.0 - min(cm, 50.0)) * 0.02 - 1.0 + pow((3000.0 - min(cm, 3000.0)) / 3000.0, 8.0));
-    float isLightBehind = smoothstep(0.0, 1.0, (-0.5 - dot(lightDir, vViewDir)) * 2.0);
-    float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (isLightBehind + 1.0) * (near + 1.0);
+    float backlightFactor = smoothstep(0.0, 1.0, (-0.5 - dot(lightDir, vViewDir)) * 2.0);
+    float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (backlightFactor + 1.0) * (near + 1.0);
 
     vec2 dir = normalize(normal.xy + EPSILON) * vec2(1.0, 0.5) * rimWidth * reach;
     float gap = (linearizeDepth(rimDepth, gl_FragCoord.xy / rimScreen + dir) - -vViewPos.z);
@@ -461,9 +467,9 @@ void main() {
 #ifdef IS_BODY
     float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
 #ifndef DISABLE_METALLIC
-    isMetallic = max(isMetallic, smootherstep(0.7, 1.0, ftmG));
+    metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
 
-    if (isMetallic > 0.0) {
+    if (metalness > 0.0) {
         vec3 r = normalize(
             reflect(vViewDir, normal) +
             reflect(lightDir, normal) * NdotL
@@ -478,10 +484,10 @@ void main() {
         float ramp = 1.07 + smootherstep(0.3, 1.0, mc.a) * (-2.58 - 1.07) - shadow;
         float metalSpec = mix(ramp * nrm.a, 1.5, step(0.99, ramp) * (1.0 - nrm.a));
         metalSpec *= mix(1.0, 0.2, shadow);
-        spec = mix(spec, metalSpec, isMetallic);
+        spec = mix(spec, metalSpec, metalness);
 
-        baseColor = mix(baseColor, baseColor * adjustSat(mc.rgb, 0.0).r, isMetallic);
-        baseColor *= 1.0 + isMetallic * metallicBrightness;
+        baseColor = mix(baseColor, baseColor * adjustSat(mc.rgb, 0.0).r, metalness);
+        baseColor *= 1.0 + metalness * metallicBrightness;
     }
 #endif
 #endif
@@ -506,7 +512,7 @@ void main() {
     vec3 outlineColor = mix(vec3(1.0), finalLighting, outlineLightInfluence);
 
     vec3 colorBurn = 1.0 - (1.0 - baseColor) / max(baseColor, EPSILON);
-    outlineColor *= mix(baseColor, colorBurn, outlineBurnIntensity);
+    outlineColor *= mix(baseColor, colorBurn, outlineBurnStrength);
 
     float brightness = max(outlineColor.r, max(outlineColor.g, outlineColor.b));
     outlineColor *= min(outlineMaxBrightness / max(brightness, EPSILON), 1.0);
@@ -517,8 +523,8 @@ void main() {
 
     vec3 color = baseColor;
 
-#ifdef IS_HAIR
-    if (hasBands) {
+#if defined(IS_HAIR)
+    if (!disableHairHighlights && hasBands) {
         vec2 uvMap = texture2D(bandUv, vUv).rg;
 
         vec2 flatN = normalize(normal.xz + EPSILON);
@@ -536,14 +542,14 @@ void main() {
         vec3 shift = mix(bandDown, bandUp, above) * (n1 * (above * bandNoiseOffset + bandUseNoise) + n0) * mute;
         vec3 u = clamp((d + soft * bandWidth + shift) / max(bandWidth * soft * 2.0, vec3(EPSILON)), 0.0, 1.0);
 
-        vec4 rim = texture2D(bandRamp, vec2(NdotV, 0.875));
+        vec2 rim = texture2D(bandRamp, vec2(NdotV, 0.875)).rg;
         vec3 masks = mix(hm.rrr, hm.bbb, bandMask) * mix(rim.rrr, rim.ggg, bandHidden);
         vec3 light = mix(bandDark, bandBright, lightIntensity);
 
         color = hairBand(baseColor, texture2D(bandRamp, vec2(u.x, 0.125)).rgb, masks.x, light.x);
         color = hairBand(color, texture2D(bandRamp, vec2(u.y, 0.375)).rgb, masks.y, light.y);
         color = hairBand(color, texture2D(bandRamp, vec2(u.z, 0.625)).rgb, masks.z, light.z);
-    } else {
+    } else if (!disableHairHighlights) {
         // Highlight Old, but its colour is hand-picked per character in the blend:
         // a fixed near-white turns dark hair into plastic, so the sheen follows the hair colour instead
         color = mix(baseColor, baseColor * 2.0 + 0.05, highlight * 0.5); // ponytail: 2.0, 0.05 and 0.5 eyeballed
@@ -551,7 +557,7 @@ void main() {
 #elif defined(IS_BODY)
     if (hasSubsurfaceColor || hasSkinSubsurfaceColor) {
         float skin = hasFtm ? step(ftmG, 0.0) : hasId ? texture2D(idMap, vUv).r : 0.0;
-        float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - isMetallic;
+        float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - metalness;
         vec3 middleTint = isWarmPalette ? (lightTint + shadowTint) * 0.5 : vec3(1.0);
 
         if (hasSubsurfaceColor)
@@ -588,7 +594,7 @@ void main() {
     }
 #endif
 
-#ifdef HAS_FX
+#ifdef HAS_DENIA_FX
     vec2 starUv = vUv * starTiling;
     vec2 starUvAnimated = starUv + timeUvOffset;
 
