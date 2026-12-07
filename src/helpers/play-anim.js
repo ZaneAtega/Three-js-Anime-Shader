@@ -5,7 +5,7 @@ import { config as cfg } from "../config/config.js";
 
 const gltfLoader = new GLTFLoader();
 
-const _playClip = (mixer, clip) => {
+const playClip = (mixer, clip) => {
     mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
     mixer.update(0);
 };
@@ -30,7 +30,7 @@ const _filterTrack = (name, boneNames, hasStartRot, mode, excl, incl) => {
     return true;
 };
 
-async function _getClip(url, skeleton, hasStartRot, mode = "body", excl = [], incl = []) {
+async function getClip(url, skeleton, hasStartRot, mode = "body", excl = [], incl = [], interpolation = null) {
     const gltf = await gltfLoader.loadAsync(url);
     const boneNames = new Set(skeleton.bones.map(bone => bone.name));
 
@@ -43,7 +43,16 @@ async function _getClip(url, skeleton, hasStartRot, mode = "body", excl = [], in
 
     for (let i = 0; i < 1; i++) { // i < gltf.animations.length
         const anim = gltf.animations[i];
-        anim.tracks = anim.tracks.filter(track => _filterTrack(track.name, boneNames, hasStartRot, mode, excl, incl));
+        const tracks = [];
+
+        for (const track of anim.tracks) {
+            if (!_filterTrack(track.name, boneNames, hasStartRot, mode, excl, incl)) continue;
+
+            if (interpolation) track.setInterpolation(interpolation);
+            tracks.push(track);
+        }
+
+        anim.tracks = tracks;
     }
 
     return gltf.animations[0];
@@ -64,7 +73,7 @@ function _logBoneTransforms(mixer, skeleton) {
     console.log(JSON.stringify(valuesByBone));
 }
 
-export async function playAnim(instance) {
+async function playAnim(instance) {
     if (!instance.clipCache) instance.clipCache = {};
 
     instance.mixer?.stopAllAction();
@@ -74,8 +83,8 @@ export async function playAnim(instance) {
     let clip = instance.clipCache[instance.charOrOutfit];
     let hairClip = instance.clipCache[`${instance.charOrOutfit}Hair`];
 
-    if (clip) _playClip(mixer, clip);
-    if (hairClip) _playClip(mixer, hairClip);
+    if (clip) playClip(mixer, clip);
+    if (hairClip) playClip(mixer, hairClip);
 
     if (clip || hairClip) {
         instance.mixer = mixer;
@@ -96,10 +105,10 @@ export async function playAnim(instance) {
     const animsPath = `${cfg.ANIMS_PATH}${instance.charOrOutfit}/`;
 
     if (startAnim) {
-        clip = await _getClip(
+        clip = await getClip(
             `${animsPath}${startAnim}.glb`, instance.mesh.skeleton, !!startRot, hairAnimSource === "body" ? "all" : "body", excl, incl
         );
-        _playClip(mixer, clip);
+        playClip(mixer, clip);
         instance.clipCache[instance.charOrOutfit] = clip;
     } else if (isInit && startPose) {
         instance.mixer?.uncacheRoot(instance.mesh);
@@ -124,11 +133,13 @@ export async function playAnim(instance) {
     }
 
     if (hairAnimSource && hairAnimSource !== "body") {
-        hairClip = await _getClip(`${animsPath}${hairAnimSource}.glb`, instance.mesh.skeleton, false, "hair", excl, incl);
-        _playClip(mixer, hairClip);
+        hairClip = await getClip(`${animsPath}${hairAnimSource}.glb`, instance.mesh.skeleton, false, "hair", excl, incl);
+        playClip(mixer, hairClip);
         instance.clipCache[`${instance.charOrOutfit}Hair`] = hairClip;
     }
 
     if (clip || hairClip)
         instance.mixer = mixer;
 }
+
+export { gltfLoader, getClip, playClip, playAnim };

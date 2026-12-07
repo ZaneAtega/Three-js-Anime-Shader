@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as MikkTSpace from "three/examples/jsm/libs/mikktspace.module.js";
 import { computeMikkTSpaceTangents } from "../three/BufferGeometryUtils.js";
 
+const _textureLoader = new THREE.TextureLoader();
 let maxAnisotropy;
 
 function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dirLightHelperSize = 0) {
@@ -12,7 +13,7 @@ function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dir
     instance.camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight);
     scene.add(instance.camera);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.useLegacyLights = false;
@@ -90,7 +91,7 @@ function pruneMorphTargets(mesh, keep) {
 
 function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
     return new Promise((resolve) => {
-        new THREE.TextureLoader().load(
+        _textureLoader.load(
             url,
             (tex) => {
                 if (colorSpace === false)

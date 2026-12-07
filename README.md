@@ -45,4 +45,5 @@ Just show me what you're making with it! (credits appreciated)
     - Helped me figure out how some textures are meant to be used
 - [Phoebe Face Lab](https://phoebe-face-lab.vercel.app/) - See-Through Bangs
 - [Jonn](https://wheresjonn.gumroad.com/) - Went over his shader in Blender to get a general idea of how Denia's arms and legs worked
+- Claude - Shorekeeper's Butterfly: I gave it the game's textures and JSON material configurations, and it used those to figure out how the effect worked and put together a standalone demo. Impressive. Very nice. I was left with the comparatively boring job of creating the system for adding and managing character props.
 - Game Assets: HoyoToon, sentination1999, encore.moe, & startorch.academy - Saved me quite a bit of time compared to digging through game files in FModel

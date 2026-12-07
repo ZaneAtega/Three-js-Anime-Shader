@@ -523,7 +523,7 @@ void main() {
 
     vec3 color = baseColor;
 
-#if defined(IS_HAIR)
+#ifdef IS_HAIR
     if (!disableHairHighlights && hasBands) {
         vec2 uvMap = texture2D(bandUv, vUv).rg;
 

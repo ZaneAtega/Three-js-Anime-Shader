@@ -1,6 +1,7 @@
 import { config as cfg } from "../config/config.js";
-import { NO_OUTLINES } from "../helpers/helpers.js";
+import { NO_OUTLINES } from "./helpers.js";
 import { loadTex } from "../utils/three-utils.js";
+import { meshCache } from "./prop-system.js";
 
 const _stages = {};
 let _requestVoiceline;
@@ -74,7 +75,7 @@ const _toggleLayersDenia = (() => {
 })();
 
 const _toggleLayersShorekeeper = (() => {
-    const STAGES = 4;
+    const STAGES = 5;
     const upMats = [];
     let bangs;
     let alpha;
@@ -98,25 +99,33 @@ const _toggleLayersShorekeeper = (() => {
 
         switch (stage) {
             case 1:
+                meshCache["ShorekeeperEShouanrenHudieMd10011"].visible = false;
+                _requestVoiceline(true);
+                break;
+            case 2:
                 for (const mat of upMats) mat.uniforms.useVisibilityMask.value = true;
                 bangs.uniforms.disableHairHighlights.value = true;
                 _requestVoiceline(true);
                 break;
-            case 2:
+            case 3:
                 for (const mat of upMats) mat.visible = false;
                 _requestVoiceline(true, "toggleClothing");
                 break;
-            case 3:
+            case 4:
                 alpha.visible = false;
                 _requestVoiceline(true, "toggleClothing");
                 break;
             case 0:
+                meshCache["ShorekeeperEShouanrenHudieMd10011"].visible = true;
+
                 for (const mat of upMats) {
                     mat.uniforms.useVisibilityMask.value = false;
                     mat.visible = true;
                 }
+
                 bangs.uniforms.disableHairHighlights.value = false;
                 alpha.visible = true;
+
                 _requestVoiceline(true);
                 break;
         }

@@ -1,0 +1,211 @@
+{
+  "BlendMode": 2,
+  "ShadingModel": 0,
+  "Textures": {
+    "Base": {
+      "ObjectName": "Texture2D'T_Wenli_Shouanren_140002'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Wenli/T_Wenli_Shouanren_140002.1"
+    },
+    "T_Wenli_Shouanren_140002": {
+      "ObjectName": "Texture2D'T_Wenli_Shouanren_140002'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Wenli/T_Wenli_Shouanren_140002.1"
+    },
+    "Second": {
+      "ObjectName": "Texture2D'T_Color_140013'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Color/T_Color_140013.1"
+    },
+    "T_Color_140013": {
+      "ObjectName": "Texture2D'T_Color_140013'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Color/T_Color_140013.1"
+    },
+    "Noise": {
+      "ObjectName": "Texture2D'T_Tile_300142'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Tile/T_Tile_300142.1"
+    },
+    "T_Tile_300142": {
+      "ObjectName": "Texture2D'T_Tile_300142'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Tile/T_Tile_300142.1"
+    },
+    "Dissolve": {
+      "ObjectName": "Texture2D'T_Tile_12002'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Wenli/T_Tile_12002.1"
+    },
+    "T_Tile_12002": {
+      "ObjectName": "Texture2D'T_Tile_12002'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Wenli/T_Tile_12002.1"
+    }
+  },
+  "Colors": {
+    "Base_UVSwitch": {
+      "R": 1.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FF0000"
+    },
+    "Base_UV": {
+      "R": 0.961905,
+      "G": 0.961905,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FBFB00"
+    },
+    "Base_UV_Offset": {
+      "R": 0.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "00FF00"
+    },
+    "Base_Refine": {
+      "R": 0.7,
+      "G": 5.0,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "DAFFFF"
+    },
+    "Base_ColorTint": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "FFFFFF"
+    },
+    "Base_EmissiveSwitch": {
+      "R": 1.0,
+      "G": 0.0,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "FF00FF"
+    },
+    "Base_AlphaSwitch": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 1.0,
+      "Hex": "000000"
+    },
+    "Second_UVSwitch": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "000000"
+    },
+    "Second_UV": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FFFF00"
+    },
+    "Second_Contorl": {
+      "R": 1.0,
+      "G": 0.5,
+      "B": 9.0,
+      "A": 0.0,
+      "Hex": "FFBCFF"
+    },
+    "Noise_UV": {
+      "R": 1.5,
+      "G": 2.5,
+      "B": -0.4,
+      "A": 0.4,
+      "Hex": "66FFFF00"
+    },
+    "Mask_AlphaSwitch": {
+      "R": 15.542375,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "Dissolve_UVSwitch": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 1.0,
+      "Hex": "000000"
+    },
+    "Dissolve_UV": {
+      "R": 2.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FFFF00"
+    },
+    "Dissolve_EdgeColor": {
+      "R": 0.582731,
+      "G": 1.158131,
+      "B": 5.0,
+      "A": 0.0,
+      "Hex": "C9FFFF"
+    },
+    "Rim_Color": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    }
+  },
+  "Scalars": {
+    "Base_Alpha_Multiply": 0.5,
+    "Base_Emissive_Add": 0.0,
+    "Base_bUseChannelAsEmissive": 0.0,
+    "Base_NoiseStrength": 1.0,
+    "Second_bScreenUV": 0.5,
+    "Second_Rotation": 0.0,
+    "Noise_bScreenUV": 0.3,
+    "Noise_Offset": -0.3,
+    "Noise_Strength": 0.15,
+    "Mask_Alpha_Multiply": 0.3,
+    "Mask_Invert": 0.0,
+    "Mask_Rotation": 0.0,
+    "Mask_NoiseStrength": 0.0,
+    "Dissolve_Dissolve": 1.1,
+    "Dissolve_Smooth": 5.0,
+    "Dissolve_MaskLerp": 0.0,
+    "DIssolve_Rotation": 0.0,
+    "Dissolve_NoiseStrength": 0.0,
+    "Rim_Intensity": 10.04953,
+    "Rim_Range": 10.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseSecondInMobile": true,
+    "UseSecondTex": true,
+    "UseMaskTex": true,
+    "UseNoise": true,
+    "UseNoiseInMobile": true,
+    "UseDissolve": true,
+    "UseBase": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_BlendMode": true,
+      "bOverride_TwoSided": true,
+      "TwoSided": true,
+      "bEnableAdaptiveTessellation": true,
+      "PipelineStateCreationHint": "MPSCH_AsyncNoWait",
+      "BlendMode": "BLEND_Translucent",
+      "ShadingModel": "MSM_Unlit",
+      "OpacityMaskClipValue": 0.3333,
+      "bOverride_RenderQueue": true,
+      "RenderQueue": 200,
+      "RenderTranslucentOpacity": true,
+      "ForceFightTranslucentOpacity": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bUseFullPrecision": true,
+      "bUseFullPrecisionParams": true
+    }
+  },
+  "HasTopDiffuse": false,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": true,
+  "IsNull": false
+}

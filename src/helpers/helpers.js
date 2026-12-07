@@ -8,8 +8,9 @@ import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { config as cfg } from "../config/config.js";
 import { getJson } from "../utils/web-utils.js";
 import { getColor, cloneWithRenderTargets, createProxyGeometry, loadTex } from "../utils/three-utils.js";
+import { attachProps, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
-import { syncEyeDirLight, syncEyeAmbientLight } from "../helpers/see-through-bangs.js";
+import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 import { chars } from "../config/chars.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur", "Alpha"];
@@ -18,7 +19,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
     const prefix = texPrefix.replace("T_", "MI_");
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
-    let widths = [];
+    const widths = [];
 
     for (const [i, mat] of mats.entries()) {
         if (NO_OUTLINES.includes(parts[i])) {
@@ -121,8 +122,13 @@ function postprocessing(instance) {
     instance.renderer.outputColorSpace = THREE.SRGBColorSpace;
 }
 
-function afterModelVisible(instance) {
+async function onModelReady(instance) {
+    await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
     instance.isSmthLoading = false;
+}
+
+async function afterModelVisible(instance) {
+    await onModelReady(instance);
 
     instance.mesh.geometry = mergeVertices(instance.mesh.geometry);
     if (instance.outlineMesh.geometry) instance.outlineMesh.geometry = instance.mesh.geometry;
@@ -217,7 +223,7 @@ async function handleTextureOnlyOutfits(instance, current, outfit) {
     if (/-\d+$/.test(outfit)) {
         instance.isSmthLoading = true;
         await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys);
-        instance.isSmthLoading = false;
+        onModelReady(instance);
     } else {
         for (const mesh in cacheKeys)
             instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
@@ -229,6 +235,7 @@ async function handleTextureOnlyOutfits(instance, current, outfit) {
 
 async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headBone, inf, dict, applyMats) {
     document.body.classList.toggle("use-three-mat");
+    setPropsVisibility(!useThreeMat);
 
     if (useThreeMat) {
         dirLight.intensity = ambientLight.intensity = 1.0;
@@ -272,6 +279,6 @@ function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
 export {
     NO_OUTLINES, createOutlineClone,
     postprocessing,
-    afterModelVisible,
+    onModelReady, afterModelVisible,
     playVoiceline, handleTextureOnlyOutfits, switchMat, updatePalette
 };
