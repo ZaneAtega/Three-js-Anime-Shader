@@ -7,6 +7,10 @@ Note: Assets are downloaded on the first visit. Once cached, pages load in just 
 <p align="center"><img width="882" height="498" alt="Denia's Legs (Three.js Anime Shader)" src="https://github.com/user-attachments/assets/b17b7b0a-abbd-4a22-87bd-8d53109a879a" /></p>
 <p align="center">Clothing Toggles</p>
 <p align="center"><img width="882" height="498" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/54e51c6a-b40d-4234-8ed9-182726b49d7e" /></p>
+<details>
+    <summary>Shorekeeper's Blue "Flaming" Butterfly</summary>
+    <p align="center"><img width="882" height="498" alt="Shorekeeper's Butterfly (Three.js / GLSL Anime Shader)" src="https://github.com/user-attachments/assets/77ab581e-20fd-4057-b89e-83a7cda1fba7" /></p>
+</details>
 
 ## Characters
 These links are just shortcuts. You can freely switch between characters and outfits anytime.
