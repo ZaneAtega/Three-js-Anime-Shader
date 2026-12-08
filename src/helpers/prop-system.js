@@ -72,6 +72,11 @@ function updateProps(delta, t) {
 
 const setPropsVisibility = visible => _activeProps.forEach(prop => prop.visible = visible);
 
+const resetProps = () => {
+    setPropsVisibility(false);
+    _activeProps.length = 0;
+};
+
 const setPropsColorGrading = enable => _activeProps.forEach(prop =>
     prop.material.forEach(mat => mat.uniforms.enableColorGrading.value = enable)
 );
@@ -98,4 +103,4 @@ const _setupMats = {
     Shorekeeper: _setupMatsShorekeeper
 };
 
-export { meshCache, attachProps, updateProps, setPropsVisibility, setPropsColorGrading };
+export { meshCache, attachProps, updateProps, setPropsVisibility, resetProps, setPropsColorGrading };

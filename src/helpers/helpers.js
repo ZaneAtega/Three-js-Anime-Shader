@@ -221,9 +221,8 @@ async function handleTextureOnlyOutfits(instance, current, outfit) {
     };
 
     if (/-\d+$/.test(outfit)) {
-        instance.isSmthLoading = true;
         await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys);
-        onModelReady(instance);
+        await onModelReady(instance);
     } else {
         for (const mesh in cacheKeys)
             instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
