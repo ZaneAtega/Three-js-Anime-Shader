@@ -79,6 +79,7 @@ const _toggleLayersShorekeeper = (() => {
     const upMats = [];
     let bangs;
     let alpha;
+    let butterfly = {};
     let stage = 0;
 
     async function init(parts, mats, olMats, skin) {
@@ -92,6 +93,10 @@ const _toggleLayersShorekeeper = (() => {
 
         bangs = mats[parts.indexOf("Bangs")];
         alpha = mats[parts.indexOf("Alpha")];
+
+        butterfly.mesh = meshCache["ShorekeeperEShouanrenHudieMd10011"];
+        butterfly.root = butterfly.mesh.skeleton.getBoneByName("Root");
+        butterfly.origZ = butterfly.root.position.z;
     }
 
     function toggle() {
@@ -99,12 +104,13 @@ const _toggleLayersShorekeeper = (() => {
 
         switch (stage) {
             case 1:
-                meshCache["ShorekeeperEShouanrenHudieMd10011"].visible = false;
+                for (const mat of upMats) mat.uniforms.useVisibilityMask.value = true;
+                bangs.uniforms.disableHairHighlights.value = true;
+                butterfly.root.position.z -= 0.875 / 100;
                 _requestVoiceline(true);
                 break;
             case 2:
-                for (const mat of upMats) mat.uniforms.useVisibilityMask.value = true;
-                bangs.uniforms.disableHairHighlights.value = true;
+                butterfly.mesh.visible = false;
                 _requestVoiceline(true);
                 break;
             case 3:
@@ -116,12 +122,13 @@ const _toggleLayersShorekeeper = (() => {
                 _requestVoiceline(true, "toggleClothing");
                 break;
             case 0:
-                meshCache["ShorekeeperEShouanrenHudieMd10011"].visible = true;
-
                 for (const mat of upMats) {
                     mat.uniforms.useVisibilityMask.value = false;
                     mat.visible = true;
                 }
+
+                butterfly.mesh.visible = true;
+                butterfly.root.position.z = butterfly.origZ;
 
                 bangs.uniforms.disableHairHighlights.value = false;
                 alpha.visible = true;

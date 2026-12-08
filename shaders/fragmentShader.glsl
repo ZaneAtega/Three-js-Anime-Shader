@@ -192,30 +192,33 @@ uniform bool hasSkinSubsurfaceColor;
 
 #endif
 
-// Denia
-
 #if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
-uniform sampler2D sparkle;
+
 uniform float time;
+
+    #if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
+
+uniform sampler2D sparkle;
 uniform float sparkleTimeSpeed;
 uniform float starTiling;
-#endif
 
-#ifdef HAS_MILKWAY
+        #ifdef HAS_MILKWAY
 uniform sampler2D milkway;
 uniform sampler2D milkwayMask;
 uniform float sparkleTiling;
 uniform bool shouldGlowRed;
 uniform bool isDeniaChest;
-#endif
+        #endif
 
-#ifdef HAS_DENIA_FX
+        #ifdef HAS_DENIA_FX
 uniform sampler2D fx;
 uniform bool addStars;
 uniform float invSparkleTiling;
-#endif
+        #endif
 
-/* --- */
+    #endif
+
+#endif
 
 varying vec2 vUv;
 varying vec2 vUv2;
@@ -538,9 +541,9 @@ void main() {
         vec3 soft = clamp(bandArea * (facing * 2.0 - 1.0) + (1.0 - facing), bandScale, vec3(1.0));
         float n0 = (texture2D(bandNoise, vec2(bandTiling[0] * uvMap.x + bandTiling[1], 0.5)).r * 2.0 - 1.0) * bandTiling[2];
         float n1 = (texture2D(bandNoise, vec2(bandTiling[3] * uvMap.x + bandTiling[4], 0.5)).r * 2.0 - 1.0) * bandTiling[5] - n0;
-        vec3 mute = (clamp(abs(d) / max(bandWidth, vec3(EPSILON)), 0.0, 1.0) - 1.0) * bandMute + 1.0;
+        vec3 mute = (clamp(abs(d) / max(bandWidth, EPSILON), 0.0, 1.0) - 1.0) * bandMute + 1.0;
         vec3 shift = mix(bandDown, bandUp, above) * (n1 * (above * bandNoiseOffset + bandUseNoise) + n0) * mute;
-        vec3 u = clamp((d + soft * bandWidth + shift) / max(bandWidth * soft * 2.0, vec3(EPSILON)), 0.0, 1.0);
+        vec3 u = clamp((d + soft * bandWidth + shift) / max(bandWidth * soft * 2.0, EPSILON), 0.0, 1.0);
 
         vec2 rim = texture2D(bandRamp, vec2(NdotV, 0.875)).rg;
         vec3 masks = mix(hm.rrr, hm.bbb, bandMask) * mix(rim.rrr, rim.ggg, bandHidden);
