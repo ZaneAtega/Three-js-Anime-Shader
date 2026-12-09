@@ -2,7 +2,7 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 
 Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
-Note: Some phone models can't display rim lighting properly. Try adding [?rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?rim_compat=true) to the URL if you're affected.
+Note: Some phone models can't display screen-space rim lighting properly. Try adding [?rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?rim_compat=true) to the URL if you're affected to fall back to Fresnel-based rim lighting.
 
 <p><img width="1360" height="768" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/6b6ed6ed-b955-47a1-b9fa-3dd66981dd4f" /></p>
 <p><img width="1360" height="768" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/758f01bf-4cb7-49e5-a978-b7e987a93543" /></p>
