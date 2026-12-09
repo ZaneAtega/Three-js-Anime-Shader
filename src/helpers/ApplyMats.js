@@ -1,8 +1,8 @@
 import * as THREE from "three";
 
+import { config as cfg } from "../config/config.js";
 import { jsonCache, getJson } from "../utils/web-utils.js";
 import { loadTex, getColor } from "../utils/three-utils.js";
-import { config as cfg } from "../config/config.js";
 
 export const ApplyMats = instance => {
     async function warmCache() {

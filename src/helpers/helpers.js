@@ -10,8 +10,8 @@ import { getJson } from "../utils/web-utils.js";
 import { getColor, cloneWithRenderTargets, createProxyGeometry, loadTex } from "../utils/three-utils.js";
 import { attachProps, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
-import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 import { chars } from "../config/chars.js";
+import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur", "Alpha"];
 
@@ -102,6 +102,11 @@ async function createOutlineClone(instance) {
     // instance.mesh.material = instance.mesh.material.map(() => new THREE.MeshBasicMaterial({ color: 0x000000 }));
 }
 
+async function onModelReady(instance) {
+    await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
+    instance.isSmthLoading = false;
+}
+
 function postprocessing(instance) {
     instance.composer = new EffectComposer(instance.renderer);
     instance.composer.addPass(new RenderPass(instance.scene, instance.camera));
@@ -120,11 +125,6 @@ function postprocessing(instance) {
     instance.composer.addPass(aaPass);
 
     instance.renderer.outputColorSpace = THREE.SRGBColorSpace;
-}
-
-async function onModelReady(instance) {
-    await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
-    instance.isSmthLoading = false;
 }
 
 async function afterModelVisible(instance) {
@@ -169,7 +169,7 @@ const playVoiceline = (() => {
     };
 })();
 
-async function _switchTextures(instance, skin, cacheKeys) {
+async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls) {
     const { folder, texPrefix, parts: newParts } = skin;
     instance.skin = { folder, texPrefix };
 
@@ -183,6 +183,7 @@ async function _switchTextures(instance, skin, cacheKeys) {
         return;
     }
 
+    loadingEl.classList.add(loadingCls);
     const mats = {};
 
     for (const mesh in cacheKeys) {
@@ -209,7 +210,7 @@ async function _switchTextures(instance, skin, cacheKeys) {
     }
 }
 
-async function handleTextureOnlyOutfits(instance, current, outfit) {
+async function handleTextureOnlyOutfits(instance, current, outfit, loadingEl, loadingCls) {
     if (/_\d+$/.test(current) || /_\d+$/.test(outfit)) return false;
 
     const cacheKeys = {
@@ -219,8 +220,9 @@ async function handleTextureOnlyOutfits(instance, current, outfit) {
     };
 
     if (/-\d+$/.test(outfit)) {
-        await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys);
+        await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys, loadingEl, loadingCls);
         await onModelReady(instance);
+        loadingEl.classList.remove(loadingCls);
     } else {
         for (const mesh in cacheKeys)
             instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
@@ -232,7 +234,9 @@ async function handleTextureOnlyOutfits(instance, current, outfit) {
 
 async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headBone, inf, dict, applyMats) {
     document.body.classList.toggle("use-three-mat");
-    setPropsVisibility(!useThreeMat);
+
+    // This could reveal props that customToggleLayers[charOrOutfit]() hides, but I'm keeping it for fun
+    setPropsVisibility(!useThreeMat); 
 
     if (useThreeMat) {
         dirLight.intensity = ambientLight.intensity = 1.0;
@@ -275,7 +279,6 @@ function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
 
 export {
     NO_OUTLINES, createOutlineClone,
-    postprocessing,
-    onModelReady, afterModelVisible,
+    onModelReady, postprocessing, afterModelVisible,
     playVoiceline, handleTextureOnlyOutfits, switchMat, updatePalette
 };

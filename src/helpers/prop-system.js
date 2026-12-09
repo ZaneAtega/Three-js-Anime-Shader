@@ -2,10 +2,10 @@ import * as THREE from "three";
 
 import { props as propsCfg } from "../config/props.js";
 import { config as cfg } from "../config/config.js";
-import { gltfLoader, getClip, playClip } from "./play-anim.js";
 import { getJson } from "../utils/web-utils.js";
-import { createButterflyMat } from "./shorekeeper-butterfly.js";
+import { gltfLoader, getClip, playClip } from "./play-anim.js";
 import { updateTimeUniforms } from "../utils/three-utils.js";
+import { createButterflyMat } from "./shorekeeper-butterfly.js";
 
 const PROPS_PATH = `${cfg.MODELS_PATH}props/`;
 const _activeProps = [];

@@ -1,5 +1,3 @@
-import { DoubleSide } from "three";
-
 export const props = {
     Shorekeeper: [{
         "name": "EShouanrenHudieMd10011",
