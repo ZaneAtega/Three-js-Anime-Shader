@@ -95,7 +95,6 @@ async function createOutlineClone(instance) {
         instance.charOrOutfit
     );
 
-    outlineMesh.visible = !instance.useThreeMat;
     instance.scene.add(outlineMesh);
     instance.outlineMesh = outlineMesh;
 
@@ -108,11 +107,30 @@ async function onModelReady(instance) {
 }
 
 function postprocessing(instance) {
+    const [w, h] = [window.innerWidth, window.innerHeight];
+
+    /*
+    const gl = instance.renderer.getContext();
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+
+    const rt = ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).includes("Adreno") ? new THREE.WebGLRenderTarget(w, h, {
+        type: THREE.HalfFloatType,
+        samples: 4,
+
+        // setupRenderBufferStorage DEPTH_COMPONENT24
+        depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+
+        // stencilBuffer: true // DEPTH24_STENCIL8
+    }) : null;
+
+    instance.composer = rt ? new EffectComposer(instance.renderer, rt) : new EffectComposer(instance.renderer);
+    */
+
     instance.composer = new EffectComposer(instance.renderer);
     instance.composer.addPass(new RenderPass(instance.scene, instance.camera));
 
     instance.bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        new THREE.Vector2(w, h),
         0.275, // strength // 0.25 0.35 // 0.325 0.275
         0.95, // radius // 0.875
         0.4 // threshold // 0.425

@@ -6,11 +6,11 @@ import { computeMikkTSpaceTangents } from "../three/BufferGeometryUtils.js";
 const _textureLoader = new THREE.TextureLoader();
 let maxAnisotropy;
 
-function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dirLightHelperSize = 0) {
+function setupThree(instance, insertTarget, camera, dirLightIntensity = 1, dirLightHelperSize = 0) {
     const scene = new THREE.Scene();
     scene.background = null;
 
-    instance.camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight, 1, 500);
+    instance.camera = new THREE.PerspectiveCamera(camera[0], window.innerWidth / window.innerHeight, camera[1], camera[2]);
     scene.add(instance.camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
