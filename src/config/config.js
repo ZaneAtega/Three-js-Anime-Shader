@@ -47,9 +47,8 @@ export const config = {
     DIR_LIGHT_RADIUS: 100,
     DIR_LIGHT_SPEED: 0.333,
 
+    ENABLE_OUTLINES: true,
     SEE_THROUGH_BANGS: true
 };
 
-const params = new URLSearchParams(location.search);
-config.USE_SCREEN_SPACE_RIM = params.get("rim_compat")?.toLowerCase() !== "true";
-config.ENABLE_OUTLINES = params.get("outlines")?.toLowerCase() !== "false";
+config.USE_SCREEN_SPACE_RIM = new URLSearchParams(location.search).get("rim_compat")?.toLowerCase() !== "true";

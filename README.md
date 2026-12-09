@@ -1,6 +1,8 @@
 I wanted an anime-style shader that runs on the web but couldn't find one anywhere... So I wrote my own :P
 
-Note: Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
+Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
+
+Note: Some phone models can't display rim lighting properly. Try adding [?rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?rim_compat=true) to the URL if you're affected.
 
 <p><img width="1360" height="768" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/6b6ed6ed-b955-47a1-b9fa-3dd66981dd4f" /></p>
 <p><img width="1360" height="768" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/758f01bf-4cb7-49e5-a978-b7e987a93543" /></p>
@@ -25,14 +27,6 @@ These links are just shortcuts. You can freely switch between characters and out
     - Angel
 - [Iuno](https://zaneatega.github.io/Three-js-Anime-Shader?char=iuno)
 - [Shorekeeper](https://zaneatega.github.io/Three-js-Anime-Shader?char=shorekeeper)
-
-## Compatibility URLs
-| URL | Rim Lighting | Outlines | Comments |
-|:---:|:---:|:---:|:---:|
-| [Default](https://zaneatega.github.io/Three-js-Anime-Shader) | Screen-Space | ✅ | Intended appearance |
-| [?outlines=false](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false) | Screen-Space | ❌ | For a few mobile devices |
-| [?rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?rim_compat=true) | Fresnel | ✅ | For fewer mobile devices |
-| [?outlines=false&rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?outlines=false&rim_compat=true) | Fresnel | ❌ | Likely unnecessary; in my testing across different mobile devices, only one or the other had issues, but never both. |
 
 ## Usage
 Refer to `src/` and `shaders/` for implementation details

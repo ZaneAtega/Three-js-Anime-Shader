@@ -10,7 +10,7 @@ function setupThree(instance, insertTarget, fov = 50, dirLightIntensity = 1, dir
     const scene = new THREE.Scene();
     scene.background = null;
 
-    instance.camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight);
+    instance.camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight, 1, 500);
     scene.add(instance.camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
