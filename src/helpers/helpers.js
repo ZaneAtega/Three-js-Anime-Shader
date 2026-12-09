@@ -95,6 +95,7 @@ async function createOutlineClone(instance) {
         instance.charOrOutfit
     );
 
+    outlineMesh.visible = false;
     instance.scene.add(outlineMesh);
     instance.outlineMesh = outlineMesh;
 
@@ -103,6 +104,14 @@ async function createOutlineClone(instance) {
 
 async function onModelReady(instance) {
     await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
+
+    instance.mesh.visible = true;
+    instance.outlineMesh.visible = instance.eyeOverlayMesh.visible = !instance.useThreeMat;
+    if (instance.hitbox) instance.hitbox.visible = !instance.useThreemat;
+
+    if (instance.isFullyVisible && !instance.useThreeMat)
+        instance.MouseDownActions.requestVoiceline(true, "intro");
+
     instance.isSmthLoading = false;
 }
 

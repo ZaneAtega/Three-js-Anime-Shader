@@ -54,6 +54,7 @@ async function createEyeOverlayClone(instance) {
     }
 
     instance.cachedMats[`${instance.charOrOutfit}EyeOverlay`] = eyeOverlayMesh.material;
+    eyeOverlayMesh.visible = false;
     eyeScene.add(eyeOverlayMesh);
     instance.eyeOverlayMesh = eyeOverlayMesh;
 }

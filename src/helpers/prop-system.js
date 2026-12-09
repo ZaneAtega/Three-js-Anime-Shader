@@ -26,7 +26,6 @@ async function attachProps(charOrOutfit, fbxLoader, charMesh, scale, useThreeMat
         let mesh = meshCache[key];
 
         if (mesh) {
-            mesh.visible = !useThreeMat;
             _activeProps.push(mesh);
             continue;
         }
@@ -45,8 +44,7 @@ async function attachProps(charOrOutfit, fbxLoader, charMesh, scale, useThreeMat
         root.position.copy(prop.position).multiplyScalar(scale);
 
         mesh.material = await _setupMats[charOrOutfit](prop.name, charOrOutfit, propsPath);
-        mesh.visible = !useThreeMat;
-
+        mesh.visible = false;
         scene.add(mesh);
         _activeProps.push(mesh);
         meshCache[key] = mesh;
@@ -63,6 +61,8 @@ async function attachProps(charOrOutfit, fbxLoader, charMesh, scale, useThreeMat
         if (!_clipCache[anim]) _clipCache[anim] = clip;
         _mixers.push(mixer);
     }
+
+    setPropsVisibility(!useThreeMat);
 }
 
 function updateProps(delta, t) {
