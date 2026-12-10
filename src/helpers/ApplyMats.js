@@ -355,7 +355,7 @@ export const ApplyMats = instance => {
                         uniforms.visibilityMask = { value: await loadTex(`${texPrefix}_HairBow_VisibilityMask.png`, false) };
                         uniforms.useVisibilityMask = { value: false };
                         uniforms.outlineMask = { value: await loadTex(`${texPrefix}_OutlineMask.png`, false) };
-                        uniforms.sparkleTiling = { value: 6.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         break;
                     case "Hair":
                         defines.HAS_DENIA_FX = true;
@@ -366,7 +366,7 @@ export const ApplyMats = instance => {
                     case "Down":
                         defines.HAS_MILKWAY = true;
                         defines.HAS_DENIA_FX = true;
-                        uniforms.sparkleTiling = { value: 6.0 }; // Same as Cloth
+                        uniforms.sparkleTiling = { value: 8.0 }; // Same as Cloth
                         uniforms.addStars = { value: true };
                         break;
                 }
@@ -377,14 +377,14 @@ export const ApplyMats = instance => {
                     case "Fx":
                         defines.HAS_MILKWAY = true;
                         uniforms.aCutoff = { value: 0.8 };
-                        uniforms.sparkleTiling = { value: 4.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.isDeniaChest = { value: true };
                         break;
                     case "Up":
                         defines.HAS_MILKWAY = true;
                         uniforms.gCutoff = { value: 0.55 };
                         uniforms.time = { value: 0.0 };
-                        uniforms.sparkleTiling = { value: 4.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.shouldGlowRed = { value: true };
                         break;
 
@@ -392,18 +392,18 @@ export const ApplyMats = instance => {
 
                     case "Cloth":
                         defines.HAS_MILKWAY = true;
-                        uniforms.sparkleTiling = { value: 6.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         break;
                     case "Hair":
                         defines.HAS_DENIA_FX = true;
-                        uniforms.starTiling = { value: 5.0 };
+                        uniforms.starTiling = { value: 6.0 };
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
                         break;
                     case "Down":
                         defines.HAS_MILKWAY = true;
                         defines.HAS_DENIA_FX = true;
-                        uniforms.sparkleTiling = { value: 6.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.subsurfaceColor.value = [0, 0, 0];
                         uniforms.addStars = { value: true };
                         break;
@@ -420,12 +420,12 @@ export const ApplyMats = instance => {
                     case "Fx":
                         defines.HAS_MILKWAY = true;
                         uniforms.aCutoff = { value: 0.8 };
-                        uniforms.sparkleTiling = { value: 4.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.isDeniaChest = { value: true };
                         break;
                     case "Cloth":
                         defines.HAS_MILKWAY = true;
-                        uniforms.sparkleTiling = { value: 6.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         break;
                 }
                 break;
@@ -439,7 +439,7 @@ export const ApplyMats = instance => {
                         break;
                     case "Cloth":
                         defines.HAS_MILKWAY = true;
-                        uniforms.sparkleTiling = { value: 6.0 };
+                        uniforms.sparkleTiling = { value: 8.0 };
                         break;
                 }
                 break;
@@ -469,8 +469,8 @@ export const ApplyMats = instance => {
 
         if (defines.HAS_MILKWAY || defines.HAS_DENIA_FX) {
             if (!uniforms.time) uniforms.time = { value: 1.0 };
-            uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed === 0.0 ? -0.03 : scalars.SparkleTimeSpeed ?? -0.03 };
-            if (!uniforms.starTiling) uniforms.starTiling = { value: (uniforms.sparkleTiling?.value ?? 6.0) / 2 };
+            uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed === 0.0 ? -0.04 : scalars.SparkleTimeSpeed ?? -0.04 };
+            if (!uniforms.starTiling) uniforms.starTiling = { value: (uniforms.sparkleTiling?.value ?? 8.0) / 2 };
         }
 
         if (defines.HAS_MILKWAY) {

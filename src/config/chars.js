@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import { config } from "./config.js";
 
 const defaults = { // -Z Forward, Y Up
     addlInherit: {},
@@ -13,7 +14,6 @@ const defaults = { // -Z Forward, Y Up
     headRotAxis: "x",
     flipIsFacingCamera: true,
     headRotAxisUpDown: "z",
-    headOffsetY: 0,
 
     startRot: null,
     camDistAxis: "z",
@@ -104,6 +104,7 @@ export const chars = {
 
         camDistMult: 0.975,
         camOffset: { x: -6, y: 0, z: 0 },
+        headOffsetY: -9,
         hitboxOffset: { x: 7.75, y: -2, z: -5 },
 
         msg: "Go ahead, tap me~",
@@ -119,10 +120,13 @@ export const chars = {
         parts: ["Face", "Cloth", "Fx", "Eye", "Bangs", "Hair", "Up", "Down"],
         useEyeHighlights: false,
 
+        headOffsetY: -5,
         startAnim: "Complain",
-        camDistMult: 1.1,
+
+        camDistMult: 1.0375,
         camOffset: { x: -2, y: 0, z: 0 },
-        controlsOffset: { x: -0.5, y: -0.5, z: 0 },
+        controlsOffset: { x: -0.5, y: 0.5, z: 0 },
+
         hitboxOffset: { x: 3, y: -1.75, z: 2.5 },
 
         msg: "Tap me.",
@@ -134,10 +138,15 @@ export const chars = {
         parts: ["Body", "Cloth", "Fx", "Hair", "Eye", "Bangs", "Face", "Down"],
         isMmd: true,
 
+        headOffsetY: -10,
+
         startPose: "Hand-on-Hip",
         hairAnimSource: null,
-        camDistMult: 1.225,
-        camOffset: { x: 0, y: 0, z: 0 },
+
+        camDistMult: 1.175,
+        camOffset: { x: 2, y: 0, z: 0 },
+        controlsOffset: { x: 0, y: -0.25, z: 0 },
+
         hitboxOffset: { x: -95, y: -2.25, z: 1 }
     },
     Denia_4: {
@@ -146,14 +155,14 @@ export const chars = {
         useEyeHighlights: false,
 
         isMmd: true,
-        headOffsetY: -15,
+        headOffsetY: -24,
 
         startPose: "Stand",
         hairAnimSource: null,
 
-        camDistMult: 1.4,
+        camDistMult: 1.2125,
         camOffset: { x: -5, y: 0, z: 0 }, // y: -15
-        controlsOffset: { x: 0, y: -0.5, z: 0 },
+        controlsOffset: { x: 0, y: 0.25, z: 0 },
 
         hitboxOffset: { x: 20.5, y: -0.75, z: 17.5 }
     },
@@ -169,7 +178,7 @@ export const chars = {
         startAnim: "Calm",
         hairAnimSource: "body",
         camDistMult: 1.1,
-        camOffset: { x: -16, y: 0, z: 0 },
+        camOffset: { x: -15, y: 0, z: 0 },
         hitboxOffset: { x: 0.5, y: -1, z: -3.5 },
 
         msg: "Go on, tap me.",
@@ -279,6 +288,8 @@ export const chars = {
 };
 
 for (let [char, cfg] of Object.entries(chars)) {
+    const headOffsetY = cfg.headOffsetY;
+
     cfg = {
         ...defaults,
         ...chars[char.split("_")[0]],
@@ -295,10 +306,13 @@ for (let [char, cfg] of Object.entries(chars)) {
     else
         cfg.headForward = ["x", "y", "z"].find(axis => axis !== cfg.headRotAxis && axis !== cfg.headRotAxisUpDown);
 
-    cfg.headOffsetY = MathUtils.degToRad(cfg.headOffsetY);
+    cfg.headOffsetY = headOffsetY ? MathUtils.degToRad(headOffsetY) : 0;
 
     if (cfg.startPose !== undefined)
         cfg.startAnim = "";
+
+    cfg.camDistMult *= config.FOV_FACTOR;
+    cfg.camOffset.x *= config.FOV_FACTOR;
 
     chars[char] = cfg;
 }

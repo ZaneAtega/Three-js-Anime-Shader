@@ -1,4 +1,4 @@
-import { Vector2, Vector3 } from "three";
+import { Vector2, Vector3, MathUtils } from "three";
 
 export const config = {
     SHADERS_PATH: "./shaders/",
@@ -44,6 +44,8 @@ export const config = {
         useNrmA: { value: true }
     },
 
+    FOV: 30,
+
     DIR_LIGHT_INTENSITY: 0.4,
     DIR_LIGHT_RADIUS: 100,
     DIR_LIGHT_SPEED: 0.333,
@@ -52,4 +54,5 @@ export const config = {
     SEE_THROUGH_BANGS: true
 };
 
+config.FOV_FACTOR = Math.tan(MathUtils.degToRad(50) / 2) / Math.tan(MathUtils.degToRad(config.FOV) / 2);
 config.USE_SCREEN_SPACE_RIM = new URLSearchParams(location.search).get("rim_compat")?.toLowerCase() !== "true";

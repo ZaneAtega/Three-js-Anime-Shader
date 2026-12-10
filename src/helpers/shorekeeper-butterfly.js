@@ -1,7 +1,6 @@
 // Rewrote most of Claude's implementation to match my style and make it easier for me to work with and maintain within my character prop system.
 
 import * as THREE from 'three';
-
 import { loadTex } from "../utils/three-utils.js";
 
 const DEFAULT_VEC = {
