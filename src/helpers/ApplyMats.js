@@ -444,6 +444,8 @@ export const ApplyMats = instance => {
                 }
                 break;
             case "Shorekeeper":
+                uniforms.useNrmA = { value: false };
+
                 switch (part) {
                     case "Up":
                         defines.HAS_VISIBILITY_MASK = true;
@@ -451,8 +453,6 @@ export const ApplyMats = instance => {
                             value: await loadTex(`${texPrefix.replace(part, "")}Veil_VisibilityMask.png`, false)
                         };
                         uniforms.useVisibilityMask = { value: false };
-                    case "Down":
-                        defines.DISABLE_METALLIC = true;
                         break;
                 }
                 break;
