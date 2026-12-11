@@ -22,8 +22,8 @@ These links are just shortcuts. You can freely switch between characters and out
     - [Breakdown Form](https://zaneatega.github.io/Three-js-Anime-Shader?char=denia_2)
     - [Solar5 Outfit](https://zaneatega.github.io/Three-js-Anime-Shader?char=denia_3)
     - [White Dress](https://zaneatega.github.io/Three-js-Anime-Shader?char=denia_4)
-- [Galbrena](https://zaneatega.github.io/Three-js-Anime-Shader?char=galbrena)
-    - [Default Outfit](https://zaneatega.github.io/Three-js-Anime-Shader?char=galbrena)
+- [Galbrena](https://galbrena.vercel.app)
+    - [Default Outfit](https://galbrena.vercel.app)
     - Angel
 - [Iuno](https://zaneatega.github.io/Three-js-Anime-Shader?char=iuno)
 - [Shorekeeper](https://zaneatega.github.io/Three-js-Anime-Shader?char=shorekeeper)
