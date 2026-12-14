@@ -30,6 +30,7 @@ const syncEyeAmbientLight = ambientLight => eyeAmbientLight.intensity = ambientL
 
 async function createEyeOverlayClone(instance) {
     const eyeOverlayMesh = instance.mesh.clone();
+    eyeOverlayMesh.morphTargetInfluences = instance.mesh.morphTargetInfluences;
 
     const origMats = instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true);
     eyeOverlayMesh.material = cloneWithRenderTargets(origMats, ["eyesOverlay"], instance.renderTargetLookup, false);

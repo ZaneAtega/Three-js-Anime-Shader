@@ -215,7 +215,7 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
 
     for (const mesh in cacheKeys) {
         mats[mesh] = cloneWithRenderTargets(
-            instance.cachedMats[cacheKeys[mesh][1]] ?? [],
+            instance.cachedMats[cacheKeys[mesh][1]] || [],
             ["rimDepth", "eyesOverlay"],
             instance.renderTargetLookup,
             mesh !== "eyeOverlayMesh"
@@ -248,14 +248,13 @@ async function handleTextureOnlyOutfits(instance, current, outfit, loadingEl, lo
 
     if (/-\d+$/.test(outfit)) {
         await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys, loadingEl, loadingCls);
-        await onModelReady(instance);
         loadingEl.classList.remove(loadingCls);
     } else {
         for (const mesh in cacheKeys)
             instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
     }
 
-    instance.MouseDownActions.requestVoiceline(true);
+    instance.MouseDownActions.requestVoiceline(true, "");
     return true;
 }
 

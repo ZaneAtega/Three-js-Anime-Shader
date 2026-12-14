@@ -41,12 +41,12 @@ export async function createButterflyMat(uniforms, json, kind, propsPath, vertex
     uniforms = {
         ...uniforms,
 
-        uGlowOpacityGain: { value: INTERPRETATION.glow.uGlowOpacityGain ?? 1 },
-        uRefineStrength: { value: INTERPRETATION.glow.uRefineStrength ?? 1 },
-        uSecondGainScale: { value: INTERPRETATION.body.uSecondGainScale ?? 1 },
-        uColorLift: { value: INTERPRETATION.glow.uColorLift ?? 1 },
-        uNoiseWarp: { value: (kind === "glow" ? INTERPRETATION.glow.uNoiseWarp : INTERPRETATION.body.uNoiseWarp) ?? 1 },
-        uRimScale: { value: INTERPRETATION.glow.uRimScale ?? 1 },
+        uGlowOpacityGain: { value: INTERPRETATION.glow.uGlowOpacityGain },
+        uRefineStrength: { value: INTERPRETATION.glow.uRefineStrength },
+        uSecondGainScale: { value: INTERPRETATION.body.uSecondGainScale },
+        uColorLift: { value: INTERPRETATION.glow.uColorLift },
+        uNoiseWarp: { value: INTERPRETATION[kind].uNoiseWarp },
+        uRimScale: { value: INTERPRETATION.glow.uRimScale },
 
         OpacityMaskClipValue: { value: json.Properties.BasePropertyOverrides.OpacityMaskClipValue ?? 0.3333 },
 

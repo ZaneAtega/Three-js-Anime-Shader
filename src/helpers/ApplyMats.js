@@ -469,7 +469,7 @@ export const ApplyMats = instance => {
 
         if (defines.HAS_MILKWAY || defines.HAS_DENIA_FX) {
             if (!uniforms.time) uniforms.time = { value: 1.0 };
-            uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed === 0.0 ? -0.04 : scalars.SparkleTimeSpeed ?? -0.04 };
+            uniforms.sparkleTimeSpeed = { value: scalars.SparkleTimeSpeed || -0.04 };
             if (!uniforms.starTiling) uniforms.starTiling = { value: (uniforms.sparkleTiling?.value ?? 8.0) / 2 };
         }
 

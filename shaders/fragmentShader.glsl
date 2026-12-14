@@ -268,8 +268,8 @@ void main() {
     vec4 baseTex = texture2D(base, eyeUv);
 
 #ifdef USE_EYE_HIGHLIGHTS
-    float eyeHighlight = texture2D(eyeHighlight, eyeUv)[useMmdEyeHighlights ? 3 : 0];
-    float eyeHighlight2 = useMmdEyeHighlights ? 0.0 : texture2D(eyeHighlight2, eyeUv).r;
+    float eyeHighlight = texture2D(eyeHighlight, vUv)[useMmdEyeHighlights ? 3 : 0];
+    float eyeHighlight2 = useMmdEyeHighlights ? 0.0 : texture2D(eyeHighlight2, vUv).r;
     vec3 eyeHighlights = (eyeHighlight + eyeHighlight2) * eyeHighlightColor;
 #endif
 #else
