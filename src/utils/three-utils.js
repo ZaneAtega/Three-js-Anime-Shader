@@ -6,12 +6,13 @@ import { computeMikkTSpaceTangents } from "../three/BufferGeometryUtils.js";
 const _textureLoader = new THREE.TextureLoader();
 let maxAnisotropy;
 
-function setupThree(instance, insertTarget, camera, dirLightIntensity = 1, dirLightHelperSize = 0) {
+function setupThree(instance, insertTarget, cam, dirLightIntensity = 1, dirLightHelperSize = 0) {
     const scene = new THREE.Scene();
     scene.background = null;
 
-    instance.camera = new THREE.PerspectiveCamera(camera[0], window.innerWidth / window.innerHeight, camera[1], camera[2]);
-    scene.add(instance.camera);
+    const camera = new THREE.PerspectiveCamera(cam[0], window.innerWidth / window.innerHeight, cam[1], cam[2]);
+    scene.add(camera);
+    instance.camera = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -24,8 +25,16 @@ function setupThree(instance, insertTarget, camera, dirLightIntensity = 1, dirLi
     instance.canvas = renderer.domElement;
     insertTarget[0].insertAdjacentElement(insertTarget[1], instance.canvas);
 
-    instance.controls = new OrbitControls(instance.camera, instance.canvas);
-    instance.controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+    const controls = new OrbitControls(camera, instance.canvas);
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+    const adjustCameraNearFar = () => {
+        const dist = controls.getDistance();
+        camera.near = Math.min(Math.max(dist - cam[1], 1), cam[1]);
+        camera.far = Math.min(Math.max(camera.near, dist) + cam[3], cam[4]);
+        camera.updateProjectionMatrix();
+    };
+    controls.addEventListener("change", adjustCameraNearFar);
+    instance.controls = controls;
 
     instance.dirLight = new THREE.DirectionalLight(0xFFFFFF, dirLightIntensity);
     instance.ambientLight = new THREE.AmbientLight(0xFFFFFF);

@@ -93,6 +93,8 @@ void main() {
 #endif
 
 	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
+	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
+
 	vViewPos.xyz += vNormal * max(outlineWidth, minOutlineWidth) * distScale;
 	vViewPos.xyz += normalize(vViewPos.xyz) * outlinePush;
 #endif
