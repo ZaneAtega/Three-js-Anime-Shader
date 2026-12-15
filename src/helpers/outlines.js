@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 import { config as cfg } from "../config/config.js";
-import { cloneWithRenderTargets, getColor } from "../utils/three-utils.js";
+import { cloneWithRenderTargets, HIDDEN_MAT, getColor } from "../utils/three-utils.js";
 import { getJson } from "../utils/web-utils.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur", "Alpha", "Fx"];
@@ -20,13 +20,12 @@ function setOutlineBaseDistance(camera, mesh, camDistMult, uniforms) {
 
 async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cachedMats, charOrOutfit) {
     const prefix = texPrefix.replace("T_", "MI_");
-    const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
     const widths = [];
 
     for (const [i, mat] of mats.entries()) {
         if (NO_OUTLINES.includes(parts[i])) {
-            mats[i] = hiddenMat;
+            mats[i] = HIDDEN_MAT;
             continue;
         }
 
@@ -42,15 +41,10 @@ async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cached
             Switches: switches = {}
         } = await getJson(`${prefix}${parts[i]}_OL.json`);
 
-        mat.uniforms.outlineColor = {
-            value: new THREE.Vector3(...getColor(colors.OutlineColor))
-                   .multiply(new THREE.Vector3(...getColor(colors.OutlineColorTint, [1.0, 1.0, 1.0])))
-        };
-
-        if (mat.uniforms.outlineColor.value.equals(new THREE.Vector3(0.0, 0.0, 0.0)))
-            mat.defines.USE_COLOR_BURN_OUTLINES = true;
-        else
-            mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
+        const outlineColorTint = getColor(colors.OutlineColorTint); // [0.2, 0.2, 0.2]
+        mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
+        mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint) };
+        if (mat.uniforms.outlineColor.value.every(c => c === 0.0)) mat.defines.USE_COLOR_BURN_OUTLINES = true;
 
         mat.uniforms.outlineWidth = { value: scalars.OutlineWidth ?? 0.0 };
         mat.uniforms.minOutlineWidth = { value: scalars.MinWidth ?? 0.0 };
@@ -69,13 +63,14 @@ async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cached
 
 async function createOutlineClone(instance) {
     const outlineMesh = instance.mesh.clone();
+    outlineMesh.morphTargetInfluences = instance.mesh.morphTargetInfluences;
 
     await _configureOutlineMats(
         cloneWithRenderTargets(
             instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
             ["rimDepth"],
             instance.renderTargetLookup,
-            cfg.USE_SCREEN_SPACE_RIM
+            cfg.USE_DEPTH_PASS
         ),
 
         instance.activeChar.parts,

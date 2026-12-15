@@ -21,17 +21,17 @@ uniform float invGamma;
 uniform float saturation;
 uniform float hairSaturation;
 
-#ifdef USE_SCREEN_SPACE_RIM
+#ifdef USE_DEPTH_PASS
 
+uniform vec2 depthScreen;
+uniform vec3 depthCam;
+
+uniform sampler2D rimDepth;
 uniform float rimWidth;
 uniform float rimLightStartOffset;
 uniform float ssRimLightThreshold;
 uniform float ssRimThreshold;
 uniform float rimBrightness;
-
-uniform sampler2D rimDepth;
-uniform vec2 rimScreen;
-uniform vec3 rimCamera;
 
 #else
 
@@ -92,13 +92,19 @@ uniform bool useUv4;
 #elif defined(IS_FACE)
 
 uniform sampler2D faceSdf;
+uniform sampler2D faceHet;
 uniform float faceShadowWidth;
 
+    #if !defined(SEE_THROUGH_BANGS) || defined(IS_EYE_OVERLAY)
 uniform sampler2D eyebrowsHet;
+    #endif
 
-    #ifdef IS_EYE_OVERLAY
+    #ifdef USE_DEPTH_PASS
 
-uniform sampler2D faceHet;
+uniform sampler2D bangsDepth;
+uniform float bangsShadowOffset;
+uniform float bangsShadowBrightness;
+uniform float bangsShadowSaturation;
 
     #endif
 
@@ -117,9 +123,7 @@ uniform bool useMmdEyeHighlights;
     #endif
 
     #ifdef IS_EYE_OVERLAY
-
 uniform sampler2D eyeHet;
-
     #endif
 
 #else
@@ -238,7 +242,8 @@ vec3 adjustSat(vec3 c, float sat) { return mix(vec3(dot(c, LUM)), c, sat); }
 float smootherstep(float e0, float e1, float x);
 float GTTonemap(float x);
 
-#ifdef USE_SCREEN_SPACE_RIM
+#ifdef USE_DEPTH_PASS
+float linearizeDepth(float z);
 float linearizeDepth(sampler2D depth, vec2 uv);
 #endif
 
@@ -287,13 +292,17 @@ void main() {
 #endif
 #endif
 
+#ifdef IS_FACE
+    float eyeArea = texture2D(faceHet, vUv).r;
+#endif
+
 #ifdef IS_EYE_OVERLAY
     float eyeVisibility = 0.0;
 
 #ifdef IS_FACE
     float eyebrows = texture2D(eyebrowsHet, vUv).r;
     eyeVisibility += eyebrows * 0.48;
-    eyeVisibility += (texture2D(faceHet, vUv).r - eyebrows) * 0.37;
+    eyeVisibility += (eyeArea - eyebrows) * 0.37;
 #elif defined(IS_EYE)
     float iris = texture2D(eyeHet, eyeUv).r;
     eyeVisibility += iris * 0.32;
@@ -370,6 +379,10 @@ void main() {
     float lightIntensity;
 #endif
 
+#ifdef USE_DEPTH_PASS
+    vec2 screenUv = gl_FragCoord.xy / depthScreen;
+#endif
+
 #ifdef IS_FACE
     vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), normal));
     float RdotL = dot(right.xy, lightDir.xy);
@@ -383,6 +396,22 @@ void main() {
     float angle = acos(RdotL) / PI * 2.0;
     angle = mix(angle - 1.0, 1.0 - angle, step(0.0, RdotL));
     lightIntensity *= smoothstep(angle - faceShadowWidth, angle + faceShadowWidth, faceShadow);
+
+#ifdef USE_DEPTH_PASS
+    float faceZ = linearizeDepth(gl_FragCoord.z);
+
+    vec2 bangsDir = normalize(lightDir.xy * NdotL + vec2(0.0, 1.0) * 0.5); // artistic top-light contribution
+    vec2 bangsUvOffset = bangsDir * (bangsShadowOffset / depthScreen) * (2.0 / faceZ);
+
+    float bangsShadow = 1.0;
+    float bangsDepthRaw = texture2D(bangsDepth, screenUv + bangsUvOffset).r;
+    if (bangsDepthRaw != 1.0) bangsShadow = linearizeDepth(bangsDepthRaw) - faceZ + 1.0;
+
+    bangsShadow = clamp(bangsShadow + eyeArea, 0.0, 1.0); // negative when bangs are closer to the camera
+    float bangsShadowMask = (1.0 - bangsShadow) * (1.0 - lightIntensity);
+    lightIntensity *= bangsShadow;
+#endif
+
 #elif defined(IS_HAIR)
     vec3 hm = texture2D(hairHm, vUv).rgb;
 
@@ -426,14 +455,14 @@ void main() {
 
     float rimIntensity = 0.0;
 
-#ifdef USE_SCREEN_SPACE_RIM
+#ifdef USE_DEPTH_PASS
     float cm = -vViewPos.z * 100.0;
     float near = 0.5 * ((50.0 - min(cm, 50.0)) * 0.02 - 1.0 + pow((3000.0 - min(cm, 3000.0)) / 3000.0, 8.0));
     float backlightFactor = smoothstep(0.0, 1.0, (-0.5 - dot(lightDir, vViewDir)) * 2.0);
     float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (backlightFactor + 1.0) * (near + 1.0);
 
-    vec2 dir = normalize(normal.xy + EPSILON) * vec2(1.0, 0.5) * rimWidth * reach;
-    float gap = (linearizeDepth(rimDepth, gl_FragCoord.xy / rimScreen + dir) - -vViewPos.z);
+    vec2 rimDir = normalize(normal.xy + EPSILON) * vec2(1.0, 0.5) * rimWidth * reach;
+    float gap = (linearizeDepth(rimDepth, screenUv + rimDir) - -vViewPos.z);
 
     if (ssRimLightThreshold == 0.0) {
         rimIntensity = gap;
@@ -494,7 +523,7 @@ void main() {
     vec3 F = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
     vec3 specular = spec * F * lightColor;
 
-#ifndef USE_SCREEN_SPACE_RIM
+#ifndef USE_DEPTH_PASS
     rimIntensity = facing * pow(NdotL, rimLightThreshold);
     rimIntensity = smoothstep(rimThreshold - 0.01, rimThreshold + 0.01, rimIntensity);
 #endif
@@ -566,6 +595,10 @@ void main() {
 #endif
 
     color *= finalLighting;
+
+#if defined(IS_FACE) && defined(USE_DEPTH_PASS)
+    color = mix(color, adjustSat(color * bangsShadowBrightness, bangsShadowSaturation), bangsShadowMask);
+#endif
 
     if (hasEmission)
         color *= mix(vec3(1.0), emissionColor * 1.1, step(0.8, baseTex.a) * 0.97);
@@ -646,13 +679,17 @@ float GTTonemap(float x) {
     return T_x * w0_x + L_x * w1_x + S_x * w2_x;
 }
 
-#ifdef USE_SCREEN_SPACE_RIM
+#ifdef USE_DEPTH_PASS
 
 // Convert a sampled depth-buffer value into view-space depth (distance from the camera)
+float linearizeDepth(float z) {
+    float n = depthCam.x;
+    float f = depthCam.y;
+    return n * f / (f - z * (f - n));
+}
+
 float linearizeDepth(sampler2D depth, vec2 uv) {
-    float n = rimCamera.x;
-    float f = rimCamera.y;
-    return n * f / (f - texture2D(depth, uv).r * (f - n));
+    return linearizeDepth(texture2D(depth, uv).r);
 }
 
 #endif

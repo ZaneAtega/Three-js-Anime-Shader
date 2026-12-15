@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
+import { cloneWithRenderTargets, HIDDEN_MAT, loadTex } from "../utils/three-utils.js";
 import { config as cfg } from "../config/config.js";
 
 let eyeScene = new THREE.Scene();
@@ -35,22 +35,22 @@ async function createEyeOverlayClone(instance) {
     const origMats = instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true);
     eyeOverlayMesh.material = cloneWithRenderTargets(origMats, ["eyesOverlay"], instance.renderTargetLookup, false);
 
-    const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
-
     for (let i = 0; i < eyeOverlayMesh.material.length; i++) {
         const part = instance.activeChar.parts[i];
 
         if (part !== "Face" && part !== "Eye") {
-            eyeOverlayMesh.material[i] = hiddenMat;
+            eyeOverlayMesh.material[i] = HIDDEN_MAT;
             continue;
         }
 
         const mat = eyeOverlayMesh.material[i];
         mat.defines.IS_EYE_OVERLAY = true;
 
-        mat.uniforms[part === "Face" ? "faceHet" : "eyeHet"] = {
-            value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}_HET.png`, false) ||
-                   await loadTex(`${cfg.TEXTURES_PATH}${part === "Face" ? "Face" : "Eyes"}/${part}_HET.png`, false)
+        if (part !== "Eye") continue;
+
+        mat.uniforms.eyeHet = {
+            value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}Eye_HET.png`, false) ||
+                   await loadTex(`${cfg.TEXTURES_PATH}Eyes/Eye_HET.png`, false)
         };
     }
 

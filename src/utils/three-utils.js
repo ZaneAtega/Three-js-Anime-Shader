@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as MikkTSpace from "three/examples/jsm/libs/mikktspace.module.js";
 import { computeMikkTSpaceTangents } from "../three/BufferGeometryUtils.js";
 
+const HIDDEN_MAT = new THREE.MeshBasicMaterial({ visible: false });
 const _textureLoader = new THREE.TextureLoader();
 let maxAnisotropy;
 
@@ -239,7 +240,7 @@ function onWindowResize(camera, renderer, renderTargets = [], composer = null) {
 }
 
 export {
-    setupThree,
+    HIDDEN_MAT, setupThree,
     loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
     loadTex, cloneWithRenderTargets, getColor,
     createProxyGeometry,

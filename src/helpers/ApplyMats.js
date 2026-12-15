@@ -155,11 +155,19 @@ export const ApplyMats = instance => {
         switch (part) {
             case "Face":
                 defines.IS_FACE = true;
+
+                if (cfg.USE_DEPTH_PASS) {
+                    Object.assign(uniforms, cfg.BANGS_SHADOW_UNIFORMS);
+                    uniforms.bangsDepth = { value: instance.bangsDepthTarget.depthTexture };
+                }
+
+                uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
                 uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
+
                 texPrefix = `${cfg.TEXTURES_PATH}Face/`;
 
-                if (!uniforms.eyebrowsHet.value)
-                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET.png`);
+                if (!uniforms.faceHet.value) uniforms.faceHet.value = await loadTex(`${texPrefix}Face_HET.png`);
+                if (!uniforms.eyebrowsHet.value) uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET.png`);
 
                 uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
@@ -440,6 +448,15 @@ export const ApplyMats = instance => {
                     case "Cloth":
                         defines.HAS_MILKWAY = true;
                         uniforms.sparkleTiling = { value: 8.0 };
+                        break;
+                }
+                break;
+            case "Augusta":
+                switch (part) {
+                    case "Taiyangguan":
+                        defines.OVERRIDE_VERTEX_COLORS = true;
+                        uniforms.colorG = { value: 0.29752 };
+                        // uniforms.colorB = { value: 0.00158 };
                         break;
                 }
                 break;

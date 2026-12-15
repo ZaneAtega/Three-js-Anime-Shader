@@ -46,10 +46,7 @@ uniform float outlineWidth;
 uniform float minOutlineWidth;
 
 	#ifdef OVERRIDE_VERTEX_COLORS
-
 uniform float colorG;
-uniform float colorB;
-
 	#endif
 
 #endif
@@ -86,17 +83,14 @@ void main() {
 #ifdef IS_OUTLINE
 #ifdef OVERRIDE_VERTEX_COLORS
 	float outlineWidth = outlineWidth * colorG;
-	float outlinePush = colorB;
 #else
 	float outlineWidth = outlineWidth * color.g;
-	float outlinePush = color.b;
 #endif
 
 	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
 	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
 	vViewPos.xyz += vNormal * max(outlineWidth, minOutlineWidth) * distScale;
-	vViewPos.xyz += normalize(vViewPos.xyz) * outlinePush;
 #endif
 
 	vViewDir = normalize(-vViewPos.xyz);

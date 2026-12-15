@@ -28,8 +28,9 @@ export const config = {
         ssRimThreshold: { value: 0.75 },
         rimBrightness: { value: 1.0 },
         rimDepth: { value: null },
-        rimScreen: { value: new Vector2(1, 1) },
-        rimCamera: { value: new Vector3() },
+
+        depthScreen: { value: new Vector2(1, 1) },
+        depthCam: { value: new Vector3() },
 
         outlineLightInfluence: { value: 0.667 },
         outlineBurnStrength: { value: 1.0 },
@@ -42,6 +43,11 @@ export const config = {
         isFur: { value: false },
         hasNrm: { value: false },
         useNrmA: { value: true }
+    },
+    BANGS_SHADOW_UNIFORMS: {
+        bangsShadowOffset: { value: 200.0 },
+        bangsShadowBrightness: { value: 0.75 },
+        bangsShadowSaturation: { value: 1.5 }
     },
 
     FOV: 30,
@@ -56,4 +62,4 @@ export const config = {
 };
 
 config.FOV_FACTOR = Math.tan(MathUtils.degToRad(50) / 2) / Math.tan(MathUtils.degToRad(config.FOV) / 2);
-config.USE_SCREEN_SPACE_RIM = new URLSearchParams(location.search).get("rim_compat")?.toLowerCase() !== "true";
+config.USE_DEPTH_PASS = new URLSearchParams(location.search).get("depth_passes")?.toLowerCase() !== "false";
