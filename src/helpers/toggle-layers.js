@@ -1,4 +1,4 @@
-import { NO_OUTLINES } from "./helpers.js";
+import { NO_OUTLINES } from "./outlines.js";
 import { config as cfg } from "../config/config.js";
 import { loadTex } from "../utils/three-utils.js";
 import { meshCache } from "./prop-system.js";

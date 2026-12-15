@@ -45,6 +45,7 @@ export const config = {
     },
 
     FOV: 30,
+    OUTLINE_DISTANCE_MULT: 0.5,
 
     DIR_LIGHT_INTENSITY: 0.4,
     DIR_LIGHT_RADIUS: 100,

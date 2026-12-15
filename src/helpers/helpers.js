@@ -6,101 +6,12 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 
 import { config as cfg } from "../config/config.js";
-import { getJson } from "../utils/web-utils.js";
-import { getColor, cloneWithRenderTargets, createProxyGeometry, loadTex } from "../utils/three-utils.js";
 import { attachProps, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
+import { createProxyGeometry, cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
 import { chars } from "../config/chars.js";
+import { NO_OUTLINES } from "./outlines.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
-
-const NO_OUTLINES = ["Eye", "Tacet", "Fur", "Alpha"];
-
-async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charOrOutfit) {
-    const prefix = texPrefix.replace("T_", "MI_");
-    const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
-
-    const widths = [];
-
-    for (const [i, mat] of mats.entries()) {
-        if (NO_OUTLINES.includes(parts[i])) {
-            mats[i] = hiddenMat;
-            continue;
-        }
-
-        mat.defines = mat.defines || {};
-        mat.defines.IS_OUTLINE = true;
-
-        mat.side = THREE.BackSide;
-        mat.transparent = true;
-
-        const {
-            Scalars: scalars = {},
-            Colors: colors = {},
-            Switches: switches = {}
-        } = await getJson(`${prefix}${parts[i]}_OL.json`);
-
-        const outlineColorTint = getColor(colors.OutlineColorTint); // [0.2, 0.2, 0.2]
-        mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
-        mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint) };
-        if (mat.uniforms.outlineColor.value.every(c => c === 0.0)) mat.defines.USE_COLOR_BURN_OUTLINES = true;
-
-        if (parts[i].includes("Bangs")) continue;
-
-        mat.uniforms.outlineWidth = { value: (scalars.OutlineWidth ?? 0.09) * scale };
-        if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
-    }
-
-    if (widths.length < 1) {
-        outlineMesh.material = mats;
-        cachedMats[`${charOrOutfit}Outlines`] = mats;
-        return;
-    }
-
-    const avgWidth = widths.reduce((a, b) => a + b, 0) / widths.length;
-
-    for (const [i, mat] of mats.entries()) {
-        if (NO_OUTLINES.includes(parts[i]) || mat.uniforms.outlineWidth?.value) continue;
-
-        if (!parts[i].includes("Bangs")) {
-            mat.uniforms.outlineWidth.value = avgWidth;
-            continue;
-        }
-
-        const scalars = await getJson(`${prefix}${parts[i]}_OL.json`);
-        if (!scalars.MinWidth) scalars.MinWidth = 0.03 * scale;
-        mat.uniforms.outlineWidth = { value: scalars.MinWidth }; // (scalars.MinWidth + Math.min(...widths)) / 2
-    }
-
-    outlineMesh.material = mats;
-    cachedMats[`${charOrOutfit}Outlines`] = mats;
-}
-
-async function createOutlineClone(instance) {
-    const outlineMesh = instance.mesh.clone();
-
-    await _configureOutlineMats(
-        cloneWithRenderTargets(
-            instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
-            ["rimDepth"],
-            instance.renderTargetLookup,
-            cfg.USE_SCREEN_SPACE_RIM
-        ),
-
-        instance.activeChar.parts,
-        `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}`,
-        instance.activeChar.scale,
-
-        outlineMesh,
-        instance.cachedMats,
-        instance.charOrOutfit
-    );
-
-    outlineMesh.visible = false;
-    instance.scene.add(outlineMesh);
-    instance.outlineMesh = outlineMesh;
-
-    // instance.mesh.material = instance.mesh.material.map(() => new THREE.MeshBasicMaterial({ color: 0x000000 }));
-}
 
 async function onModelReady(instance) {
     await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
@@ -258,7 +169,7 @@ async function handleTextureOnlyOutfits(instance, current, outfit, loadingEl, lo
     return true;
 }
 
-async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headBone, inf, dict, applyMats) {
+async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, eyeOverlayMesh, headBone, inf, dict, applyMats) {
     document.body.classList.toggle("use-three-mat");
 
     // This could reveal props that customToggleLayers[charOrOutfit]() hides, but I'm keeping it for fun
@@ -266,14 +177,14 @@ async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, headB
 
     if (useThreeMat) {
         dirLight.intensity = ambientLight.intensity = 1.0;
-        outlineMesh.visible = false;
+        outlineMesh.visible = eyeOverlayMesh.visible = false;
         headBone.quaternion.identity();
         inf[dict["E_Close"]] = 0;
         for (const dir of ["L", "R", "Up", "Down"]) inf[dict[`Pupil_${dir}`]] = 0;
     } else {
         dirLight.intensity = cfg.DIR_LIGHT_INTENSITY;
         ambientLight.intensity = 1.0;
-        outlineMesh.visible = true;
+        outlineMesh.visible = eyeOverlayMesh.visible = true;
     }
 
     applyMats();
@@ -304,7 +215,6 @@ function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
 }
 
 export {
-    NO_OUTLINES, createOutlineClone,
     onModelReady, postprocessing, afterModelVisible,
     playVoiceline, handleTextureOnlyOutfits, switchMat, updatePalette
 };

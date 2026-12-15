@@ -164,7 +164,7 @@ export const ApplyMats = instance => {
                 uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
 
-                uniforms.outlineMask = { value: await loadTex(`${texPrefix}Face_OutlineMask.png`, false) };
+                uniforms.outlineMask = { value: instance.activeChar.isMmd ? await loadTex(`${texPrefix}Face_OutlineMask.png`, false) : null };
 
                 break;
             case "Eye":
@@ -455,6 +455,7 @@ export const ApplyMats = instance => {
                         uniforms.useVisibilityMask = { value: false };
                         break;
                 }
+
                 break;
         }
 
@@ -505,6 +506,43 @@ export const ApplyMats = instance => {
         }
     }
 
+    function setMmdVertexColorUniforms(part, uniforms) {
+        switch (instance.charOrOutfit) {
+            case "Denia_3":
+            case "Denia_4":
+                switch (part) {
+                    case "Face":
+                        uniforms.colorG = { value: 0.21119 };
+                        uniforms.colorB = { value: 0.70649 };
+                        break;
+                    case "Bangs":
+                    case "BengdaiBangs02":
+                        uniforms.colorG = { value: 0.1565 };
+                        uniforms.colorB = { value: 0.02103 };
+                        break;
+                    case "Hair":
+                        uniforms.colorG = { value: 0.17206 };
+                        uniforms.colorB = { value: 0.01123 };
+                        break;
+                    case "Up":
+                    case "Body":
+                        uniforms.colorG = { value: 0.32715 };
+                        uniforms.colorB = { value: 0.02125 };
+                        break;
+                    case "Down":
+                    case "Bengdai":
+                        uniforms.colorG = { value: 0.32149 };
+                        uniforms.colorB = { value: 0.01694 };
+                        break;
+                    case "Cloth":
+                        uniforms.colorG = { value: 0.34079 };
+                        uniforms.colorB = { value: 0.05157 };
+                        break;
+                }
+                break;
+        }
+    }
+
     function createMat(defines, uniforms, part) {
         const mat = new THREE.ShaderMaterial({
             lights: true,
@@ -549,7 +587,7 @@ export const ApplyMats = instance => {
 
         await warmCache();
 
-        for (let part of instance.activeChar.parts) {
+        for (let [i, part] of instance.activeChar.parts.entries()) {
             let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
 
             const matData = await getJson(`${texPrefix.replace("T_", "MI_")}.json`);
@@ -589,6 +627,11 @@ export const ApplyMats = instance => {
             await applyPartDefinesUniforms(part, texPrefix, matData, defines, uniforms);
             await applyCharDefinesUniforms(part, texPrefix, defines, uniforms);
             await applyUniformsBasedOnDefines(part, matData, defines, uniforms);
+
+            if (instance.activeChar.isMmd) {
+                defines.OVERRIDE_VERTEX_COLORS = true;
+                setMmdVertexColorUniforms(part, uniforms); 
+            }
 
             mats.push(createMat(defines, uniforms, part));
         }
