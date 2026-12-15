@@ -587,7 +587,7 @@ export const ApplyMats = instance => {
 
         await warmCache();
 
-        for (let [i, part] of instance.activeChar.parts.entries()) {
+        for (let part of instance.activeChar.parts) {
             let texPrefix = `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}${part}`;
 
             const matData = await getJson(`${texPrefix.replace("T_", "MI_")}.json`);

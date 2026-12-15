@@ -15,18 +15,18 @@ vec3 getMorph2(const in int vertexIndex, const in int morphTargetIndex, const in
 	return texelFetch(morphTargetsTexture, morphUV, 0).xyz;
 }
 
-attribute vec3 color;
 attribute vec4 tangent;
+attribute vec3 color;
 
 varying vec2 vUv;
 varying vec2 vUv2;
 
-varying vec4 vViewPos;
-varying vec3 vViewDir;
-
 varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
+
+varying vec4 vViewPos;
+varying vec3 vViewDir;
 
 #ifdef IS_TACET
 
@@ -55,6 +55,12 @@ uniform float colorB;
 #endif
 
 void main() {
+	vUv = uv;
+	vUv2 = uv2;
+#ifdef IS_TACET
+	vUv4 = uv4;
+#endif
+
 	#include <beginnormal_vertex>
 
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphnormal_vertex
@@ -71,44 +77,28 @@ void main() {
 	#include <skinnormal_vertex>
 	#include <skinning_vertex>
 
-#ifdef IS_OUTLINE
-#ifdef OVERRIDE_VERTEX_COLORS
-	float outlineWidth = outlineWidth * colorG;
-#else
-	float outlineWidth = outlineWidth * color.g;
-#endif
-
-	float viewDepth = -(modelViewMatrix * vec4(transformed, 1.0)).z;
-	float distScale = 1.0 + abs(viewDepth / outlineBaseDistance - 1.0);
-
-	transformed += normalize(objectNormal) * max(outlineWidth, minOutlineWidth) * distScale;
-#endif
-
-	vUv = uv;
-	vUv2 = uv2;
-#ifdef IS_TACET
-	vUv4 = uv4;
-#endif
-
-	vec4 modelPosition = modelMatrix * vec4(transformed, 1.0);
-	vViewPos = viewMatrix * modelPosition;
-
-#ifdef IS_OUTLINE
-#ifdef OVERRIDE_VERTEX_COLORS
-	vViewPos.xyz += normalize(vViewPos.xyz) * colorB;
-#else
-	vViewPos.xyz += normalize(vViewPos.xyz) * color.b;
-#endif
-#endif
-
-	vViewDir = normalize(-vViewPos.xyz);
-
 	vNormal = normalize(normalMatrix * objectNormal);
 	vTangent = normalize(normalMatrix * tangent.xyz);
 	vBitangent = normalize(cross(vNormal, vTangent) * tangent.w);
 
-	gl_Position = projectionMatrix * vViewPos;
+	vViewPos = modelViewMatrix * vec4(transformed, 1.0);
 
+#ifdef IS_OUTLINE
+#ifdef OVERRIDE_VERTEX_COLORS
+	float outlineWidth = outlineWidth * colorG;
+	float outlinePush = colorB;
+#else
+	float outlineWidth = outlineWidth * color.g;
+	float outlinePush = color.b;
+#endif
+
+	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
+	vViewPos.xyz += vNormal * max(outlineWidth, minOutlineWidth) * distScale;
+	vViewPos.xyz += normalize(vViewPos.xyz) * outlinePush;
+#endif
+
+	vViewDir = normalize(-vViewPos.xyz);
+	gl_Position = projectionMatrix * vViewPos;
 #ifdef IS_BANGS
 	vClipPos = gl_Position;
 #endif

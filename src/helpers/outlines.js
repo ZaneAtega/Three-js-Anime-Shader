@@ -18,7 +18,7 @@ function setOutlineBaseDistance(camera, mesh, camDistMult, uniforms) {
     uniforms.outlineBaseDistance = { value: -viewPos.z * cfg.OUTLINE_DISTANCE_MULT };
 }
 
-async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh, cachedMats, charOrOutfit) {
+async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cachedMats, charOrOutfit) {
     const prefix = texPrefix.replace("T_", "MI_");
     const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
 
@@ -52,12 +52,12 @@ async function _configureOutlineMats(mats, parts, texPrefix, scale, outlineMesh,
         else
             mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
 
-        mat.uniforms.outlineWidth = { value: (scalars.OutlineWidth ?? 0.0) * scale };
-        mat.uniforms.minOutlineWidth = { value: (scalars.MinWidth ?? 0.0) * scale };
+        mat.uniforms.outlineWidth = { value: scalars.OutlineWidth ?? 0.0 };
+        mat.uniforms.minOutlineWidth = { value: scalars.MinWidth ?? 0.0 };
         if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
     }
 
-    const avgWidth = widths.length ? widths.reduce((a, b) => a + b, 0) / widths.length : 0.09 * scale;
+    const avgWidth = widths.length ? widths.reduce((a, b) => a + b, 0) / widths.length : 0.09;
 
     for (const [i, mat] of mats.entries())
         if (!NO_OUTLINES.includes(parts[i]) && !mat.uniforms.outlineWidth?.value)
@@ -80,7 +80,6 @@ async function createOutlineClone(instance) {
 
         instance.activeChar.parts,
         `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}`,
-        instance.activeChar.scale,
 
         outlineMesh,
         instance.cachedMats,

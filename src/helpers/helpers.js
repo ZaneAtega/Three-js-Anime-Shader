@@ -3,7 +3,8 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { CopyShader } from "three/addons/shaders/CopyShader.js";
 
 import { config as cfg } from "../config/config.js";
 import { attachProps, setPropsVisibility } from "./prop-system.js";
@@ -27,30 +28,27 @@ async function onModelReady(instance) {
 }
 
 function postprocessing(instance) {
-    const [w, h] = [window.innerWidth, window.innerHeight];
+    const size = instance.renderer.getDrawingBufferSize(new THREE.Vector2());
+    const options = { samples: 4 };
 
     /*
     const gl = instance.renderer.getContext();
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
-
-    const rt = ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).includes("Adreno") ? new THREE.WebGLRenderTarget(w, h, {
-        type: THREE.HalfFloatType,
-        samples: 4,
+    if (gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).includes("Adreno")) {
+        options.type = THREE.HalfFloatType;
 
         // setupRenderBufferStorage DEPTH_COMPONENT24
-        depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+        options.depthTexture = new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType)
 
-        // stencilBuffer: true // DEPTH24_STENCIL8
-    }) : null;
-
-    instance.composer = rt ? new EffectComposer(instance.renderer, rt) : new EffectComposer(instance.renderer);
+        // options.stencilBuffer = true; // DEPTH24_STENCIL8
+    }
     */
 
-    instance.composer = new EffectComposer(instance.renderer);
+    instance.composer = new EffectComposer(instance.renderer, new THREE.WebGLRenderTarget(size.x, size.y, options));
     instance.composer.addPass(new RenderPass(instance.scene, instance.camera));
 
     instance.bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(w, h),
+        size,
         0.275, // strength // 0.25 0.35 // 0.325 0.275
         0.95, // radius // 0.875
         0.4 // threshold // 0.425
@@ -58,9 +56,9 @@ function postprocessing(instance) {
     instance.bloomPass.renderToScreen = false;
     instance.composer.addPass(instance.bloomPass);
 
-    const aaPass = new SMAAPass();
-    aaPass.renderToScreen = true;
-    instance.composer.addPass(aaPass);
+    // When bloom is the final pass, its output is rendered directly to the canvas using MeshBasicMaterial,
+    // causing the renderer to apply its sRGB output color-space conversion and making the image appear brighter.
+    instance.composer.addPass(new ShaderPass(CopyShader));
 
     instance.renderer.outputColorSpace = THREE.SRGBColorSpace;
 }
