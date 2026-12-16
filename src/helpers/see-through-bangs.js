@@ -35,18 +35,14 @@ async function createEyeOverlayClone(instance) {
     const origMats = instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true);
     eyeOverlayMesh.material = cloneWithRenderTargets(origMats, ["eyesOverlay"], instance.renderTargetLookup, false);
 
-    for (let i = 0; i < eyeOverlayMesh.material.length; i++) {
-        const part = instance.activeChar.parts[i];
-
-        if (part !== "Face" && part !== "Eye") {
+    for (const [i, mat] of eyeOverlayMesh.material.entries()) {
+        if (mat.name !== "Face" && mat.name !== "Eye") {
             eyeOverlayMesh.material[i] = HIDDEN_MAT;
             continue;
         }
 
-        const mat = eyeOverlayMesh.material[i];
         mat.defines.IS_EYE_OVERLAY = true;
-
-        if (part !== "Eye") continue;
+        if (mat.name !== "Eye") continue;
 
         mat.uniforms.eyeHet = {
             value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}Eye_HET.png`, false) ||
@@ -60,8 +56,8 @@ async function createEyeOverlayClone(instance) {
     instance.eyeOverlayMesh = eyeOverlayMesh;
 }
 
-function updateEyeOverlay(dirLight, renderer, eyeRenderTarget, camera, headBone, activeChar, mats) {
-    headBone.worldToLocal(camera.getWorldPosition(camDir)).normalize();
+function updateEyeOverlay(dirLight, renderer, eyeRenderTarget, cam, headBone, activeChar, mats) {
+    headBone.worldToLocal(cam.getWorldPosition(camDir)).normalize();
     // console.log(camDir.x, camDir.y, camDir.z);
     const headForward = THREE.MathUtils.smoothstep(camDir[activeChar.headForward], 0.24, 0.85);
     const headUp = 1.0 - THREE.MathUtils.smoothstep(camDir[activeChar.headRotAxis], 0.15, 0.55);
@@ -79,7 +75,7 @@ function updateEyeOverlay(dirLight, renderer, eyeRenderTarget, camera, headBone,
 
     renderer.setRenderTarget(eyeRenderTarget);
     renderer.clear();
-    renderer.render(eyeScene, camera);
+    renderer.render(eyeScene, cam);
     renderer.setRenderTarget(null);
 }
 

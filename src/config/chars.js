@@ -12,7 +12,7 @@ const defaults = { // -Z Forward, Y Up
 
     isMmd: false,
     headRotAxis: "x",
-    flipIsFacingCamera: true,
+    flipIsFacingCam: true,
     headRotAxisUpDown: "z",
 
     startRot: null,
@@ -32,7 +32,7 @@ export const chars = {
         eyeHighlight: "eyehi",
 
         scale: 1,
-        flipIsFacingCamera: false,
+        flipIsFacingCam: false,
 
         startAnim: "Calm",
         hairAnimSource: "Shy",

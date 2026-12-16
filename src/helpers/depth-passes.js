@@ -43,19 +43,14 @@ export function setupDepthTarget(instance, name) {
     });
 }
 
-export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, camera, depthTargets, outlineMesh, renderer, scene) {
+export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, cam, depthTargets, outlineMesh, renderer, scene) {
     const [w, h] = [readBuffer.width, readBuffer.height];
 
     for (const mat of mesh.material) {
         if (!mat.uniforms?.depthScreen) continue;
 
         mat.uniforms.depthScreen.value.set(w, h);
-
-        mat.uniforms.depthCam.value.set(
-            camera.near,
-            camera.far,
-            camera.projectionMatrix.elements[0]
-        );
+        mat.uniforms.depthCam.value.set(cam.near, cam.far, cam.projectionMatrix.elements[0]);
     }
 
     let rebindUniforms = mesh !== _prevMesh;
@@ -78,7 +73,7 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, camera, dept
         outlineMesh.material = [];
 
         renderer.setRenderTarget(target);
-        renderer.render(scene, camera);
+        renderer.render(scene, cam);
         renderer.setRenderTarget(null);
 
         for (let i = 0; i < origMats.length; i++) {
@@ -156,7 +151,7 @@ function _applyDepthMatsBangs(charOrOutfit, mesh) {
     for (let mat of mesh.material) {
         if (!mat.uniforms) return;
 
-        if (!mat.defines?.IS_BANGS) { // if (cfg.SEE_THROUGH_BANGS)
+        if (!mat.name.includes("Bangs")) {
             mats.push(HIDDEN_MAT);
             continue;
         }

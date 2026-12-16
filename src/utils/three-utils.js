@@ -7,13 +7,13 @@ const HIDDEN_MAT = new THREE.MeshBasicMaterial({ visible: false });
 const _textureLoader = new THREE.TextureLoader();
 let maxAnisotropy;
 
-function setupThree(instance, insertTarget, cam, dirLightIntensity = 1, dirLightHelperSize = 0) {
+function setupThree(instance, insertTarget, camSettings, dirLightIntensity = 1, dirLightHelperSize = 0) {
     const scene = new THREE.Scene();
     scene.background = null;
 
-    const camera = new THREE.PerspectiveCamera(cam[0], window.innerWidth / window.innerHeight, cam[1], cam[2]);
-    scene.add(camera);
-    instance.camera = camera;
+    const cam = new THREE.PerspectiveCamera(camSettings[0], window.innerWidth / window.innerHeight, camSettings[1], camSettings[2]);
+    scene.add(cam);
+    instance.cam = cam;
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -26,15 +26,15 @@ function setupThree(instance, insertTarget, cam, dirLightIntensity = 1, dirLight
     instance.canvas = renderer.domElement;
     insertTarget[0].insertAdjacentElement(insertTarget[1], instance.canvas);
 
-    const controls = new OrbitControls(camera, instance.canvas);
+    const controls = new OrbitControls(cam, instance.canvas);
     controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
-    const adjustCameraNearFar = () => {
+    const adjustCamNearFar = () => {
         const dist = controls.getDistance();
-        camera.near = Math.min(Math.max(dist - cam[1], 1), cam[1]);
-        camera.far = Math.min(Math.max(camera.near, dist) + cam[3], cam[4]);
-        camera.updateProjectionMatrix();
+        cam.near = Math.min(Math.max(dist - camSettings[1], 1), camSettings[1]);
+        cam.far = Math.min(Math.max(cam.near, dist) + camSettings[3], camSettings[4]);
+        cam.updateProjectionMatrix();
     };
-    controls.addEventListener("change", adjustCameraNearFar);
+    controls.addEventListener("change", adjustCamNearFar);
     instance.controls = controls;
 
     instance.dirLight = new THREE.DirectionalLight(0xFFFFFF, dirLightIntensity);
@@ -213,24 +213,24 @@ function updateTimeUniforms(t, mats, addlCond = false) {
         if (mat.uniforms?.time?.value) mat.uniforms.time.value = t;
 }
 
-const isFacingCamera = (() => {
+const isFacingCam = (() => {
     const DEFAULT_FORWARD = [0, 1, 0];
 
     const toCam = new THREE.Vector3();
     const fwd = new THREE.Vector3();
     const quat = new THREE.Quaternion();
 
-    return (camera, mesh, forwardAxis = DEFAULT_FORWARD, flip = false) => (flip ? -1 : 1) * (
-        toCam.subVectors(camera.position, mesh.position)
-        .dot(fwd.fromArray(forwardAxis).applyQuaternion(mesh.getWorldQuaternion(quat)))
+    return (cam, mesh, fwdAxis = DEFAULT_FORWARD, flip = false) => (flip ? -1 : 1) * (
+        toCam.subVectors(cam.position, mesh.position)
+        .dot(fwd.fromArray(fwdAxis).applyQuaternion(mesh.getWorldQuaternion(quat)))
     ) > 0;
 })();
 
-function onWindowResize(camera, renderer, renderTargets = [], composer = null) {
+function onWindowResize(cam, renderer, renderTargets = [], composer = null) {
     const [w, h] = [window.innerWidth, window.innerHeight];
 
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
 
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(w, h, false);
@@ -246,6 +246,6 @@ export {
     loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
     loadTex, cloneWithRenderTargets, getColor,
     createProxyGeometry,
-    updateTimeUniforms, isFacingCamera,
+    updateTimeUniforms, isFacingCam,
     onWindowResize
 };

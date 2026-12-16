@@ -45,7 +45,7 @@ function postprocessing(instance) {
     */
 
     instance.composer = new EffectComposer(instance.renderer, new THREE.WebGLRenderTarget(size.x, size.y, options));
-    instance.composer.addPass(new RenderPass(instance.scene, instance.camera));
+    instance.composer.addPass(new RenderPass(instance.scene, instance.cam));
 
     instance.bloomPass = new UnrealBloomPass(
         size,
@@ -167,7 +167,8 @@ async function handleTextureOnlyOutfits(instance, current, outfit, loadingEl, lo
     return true;
 }
 
-async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, eyeOverlayMesh, headBone, inf, dict, applyMats) {
+async function switchMat(instance) {
+    const { useThreeMat, dirLight, ambientLight, outlineMesh, eyeOverlayMesh, inf, dict } = instance;
     document.body.classList.toggle("use-three-mat");
 
     // This could reveal props that customToggleLayers[charOrOutfit]() hides, but I'm keeping it for fun
@@ -176,16 +177,20 @@ async function switchMat(useThreeMat, dirLight, ambientLight, outlineMesh, eyeOv
     if (useThreeMat) {
         dirLight.intensity = ambientLight.intensity = 1.0;
         outlineMesh.visible = eyeOverlayMesh.visible = false;
-        headBone.quaternion.identity();
+
+        instance.headBone.quaternion.identity();
         inf[dict["E_Close"]] = 0;
         for (const dir of ["L", "R", "Up", "Down"]) inf[dict[`Pupil_${dir}`]] = 0;
+
+        instance.isMouseOnChar = false;
+        instance.canvas.style.cursor = "default";
     } else {
         dirLight.intensity = cfg.DIR_LIGHT_INTENSITY;
         ambientLight.intensity = 1.0;
         outlineMesh.visible = eyeOverlayMesh.visible = true;
     }
 
-    applyMats();
+    instance.materialApplier.applyMats();
 
     if (cfg.SEE_THROUGH_BANGS) {
         syncEyeDirLight(dirLight);

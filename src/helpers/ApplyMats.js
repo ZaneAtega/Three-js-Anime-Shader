@@ -558,10 +558,10 @@ export const ApplyMats = instance => {
         }
     }
 
-    function createMat(defines, uniforms, part) {
+    function createMat(part, defines, uniforms) {
         const mat = new THREE.ShaderMaterial({
+            name: part,
             lights: true,
-            // vertexColors: true,
             defines: defines,
             uniforms: Object.assign(Object.assign({}, THREE.UniformsLib.lights), uniforms),
             vertexShader: instance.vertexShader,
@@ -648,7 +648,7 @@ export const ApplyMats = instance => {
                 setMmdVertexColorUniforms(part, uniforms); 
             }
 
-            mats.push(createMat(defines, uniforms, part));
+            mats.push(createMat(part, defines, uniforms));
         }
 
         instance.cachedMats[`${instance.skin.folder}${useThreeMat}`] = mats;

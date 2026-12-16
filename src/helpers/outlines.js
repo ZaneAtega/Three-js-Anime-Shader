@@ -6,25 +6,25 @@ import { getJson } from "../utils/web-utils.js";
 
 const NO_OUTLINES = ["Eye", "Tacet", "Fur", "Alpha", "Fx"];
 
-function setOutlineBaseDistance(camera, mesh, camDistMult, uniforms) {
+function setOutlineBaseDistance(cam, mesh, camDistMult, uniforms) {
     const viewPos = new THREE.Vector3();
 
-    camera.updateMatrixWorld();
+    cam.updateMatrixWorld();
     mesh.updateWorldMatrix(true);
 
     viewPos.setFromMatrixPosition(mesh.matrixWorld);
-    viewPos.applyMatrix4(camera.matrixWorldInverse);
+    viewPos.applyMatrix4(cam.matrixWorldInverse);
 
     uniforms.outlineBaseDistance = { value: -viewPos.z * cfg.OUTLINE_DISTANCE_MULT };
 }
 
-async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cachedMats, charOrOutfit) {
+async function _configureOutlineMats(mats, texPrefix, outlineMesh, cachedMats, charOrOutfit) {
     const prefix = texPrefix.replace("T_", "MI_");
 
     const widths = [];
 
     for (const [i, mat] of mats.entries()) {
-        if (NO_OUTLINES.includes(parts[i])) {
+        if (NO_OUTLINES.includes(mat.name)) {
             mats[i] = HIDDEN_MAT;
             continue;
         }
@@ -39,7 +39,7 @@ async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cached
             Scalars: scalars = {},
             Colors: colors = {},
             Switches: switches = {}
-        } = await getJson(`${prefix}${parts[i]}_OL.json`);
+        } = await getJson(`${prefix}${mat.name}_OL.json`);
 
         const outlineColorTint = getColor(colors.OutlineColorTint, null); // [0.2, 0.2, 0.2]
         mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
@@ -53,8 +53,8 @@ async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cached
 
     const avgWidth = widths.length ? widths.reduce((a, b) => a + b, 0) / widths.length : 0.09;
 
-    for (const [i, mat] of mats.entries())
-        if (!NO_OUTLINES.includes(parts[i]) && !mat.uniforms.outlineWidth?.value)
+    for (const mat of mats)
+        if (mat.name && !mat.uniforms.outlineWidth?.value)
             mat.uniforms.outlineWidth.value = avgWidth;
 
     outlineMesh.material = mats;
@@ -67,15 +67,12 @@ async function createOutlineClone(instance) {
 
     await _configureOutlineMats(
         cloneWithRenderTargets(
-            instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
+           instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
             ["rimDepth"],
             instance.renderTargetLookup,
             cfg.USE_SCREEN_SPACE_RIM
         ),
-
-        instance.activeChar.parts,
         `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}`,
-
         outlineMesh,
         instance.cachedMats,
         instance.charOrOutfit
@@ -88,7 +85,7 @@ async function createOutlineClone(instance) {
     // instance.mesh.material = instance.mesh.material.map(() => new THREE.MeshBasicMaterial({ color: 0x000000 }));
 }
 
-function logAvgColorsPerMaterial(groups, parts, colors) {
+function logAvgColorsPerMat(groups, parts, colors) {
     if (!colors) return;
 
     const matRanges = [];
@@ -117,4 +114,4 @@ function logAvgColorsPerMaterial(groups, parts, colors) {
     }
 }
 
-export { NO_OUTLINES, setOutlineBaseDistance, createOutlineClone, logAvgColorsPerMaterial };
+export { NO_OUTLINES, setOutlineBaseDistance, createOutlineClone, logAvgColorsPerMat };

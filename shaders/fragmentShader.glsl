@@ -41,14 +41,15 @@ uniform float rimThreshold;
 
 #ifdef IS_OUTLINE
 
-uniform vec3 outlineColor;
-uniform bool useOutlineColorAsTint;
-
     #ifdef USE_COLOR_BURN_OUTLINES
-
 uniform float outlineLightInfluence;
 uniform float outlineBurnStrength;
 uniform float outlineMaxBrightness;
+
+    #else
+
+uniform vec3 outlineColor;
+uniform bool useOutlineColorAsTint;
 
     #endif
 
@@ -70,11 +71,6 @@ uniform bool useMainTexA;
 uniform vec3 emissionColor;
 uniform bool hasEmission;
 
-#if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
-uniform vec2 depthScreen;
-uniform vec3 depthCam;
-#endif
-
 #ifdef HAS_VISIBILITY_MASK
 uniform sampler2D visibilityMask;
 uniform bool useVisibilityMask;
@@ -83,6 +79,11 @@ uniform bool useVisibilityMask;
 #ifdef IS_OUTLINE
 uniform sampler2D outlineMask;
 uniform bool hasOutlineMask;
+#endif
+
+#if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
+uniform vec2 depthScreen;
+uniform vec3 depthCam;
 #endif
 
 #ifdef IS_TACET
@@ -256,7 +257,7 @@ void main() {
 #endif
 
 #ifndef SEE_THROUGH_BANGS
-#if defined(IS_FACE)
+#ifdef IS_FACE
     gl_FragDepth = gl_FragCoord.z - texture2D(eyebrowsHet, vUv).r * 0.2;
 #else
     gl_FragDepth = gl_FragCoord.z;
@@ -375,7 +376,7 @@ void main() {
     float lightIntensity;
 #endif
 
-#if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
+#if defined(IS_FACE) || defined(USE_SCREEN_SPACE_RIM)
     vec2 screenUv = gl_FragCoord.xy / depthScreen;
 #endif
 
