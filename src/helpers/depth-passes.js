@@ -34,6 +34,7 @@ const DEPTH_MAT = new THREE.MeshBasicMaterial({
 });
 
 const _cachedMats = {};
+let _prevMesh = null;
 
 export function setupDepthTarget(instance, name) {
     instance[name] = new THREE.WebGLRenderTarget(1, 1, {
@@ -57,7 +58,9 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, camera, dept
         );
     }
 
-    let rebindUniforms = false;
+    let rebindUniforms = mesh !== _prevMesh;
+    _prevMesh = mesh;
+
     const origMats = [...mesh.material];
     let outlineMats;
 
