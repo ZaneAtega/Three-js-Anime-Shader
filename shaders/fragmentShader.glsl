@@ -1,3 +1,5 @@
+precision highp sampler2D;
+
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
@@ -23,7 +25,7 @@ uniform float hairSaturation;
 
 #ifdef USE_SCREEN_SPACE_RIM
 
-uniform sampler2D rimDepth;
+uniform highp sampler2D rimDepth;
 uniform float rimWidth;
 uniform float rimLightStartOffset;
 uniform float ssRimLightThreshold;
@@ -92,7 +94,7 @@ uniform bool useUv4;
 uniform sampler2D faceSdf;
 uniform float faceShadowWidth;
 
-uniform sampler2D bangsDepth;
+uniform highp sampler2D bangsDepth;
 uniform float bangsShadowOffset;
 uniform float bangsShadowBrightness;
 uniform float bangsShadowSaturation;
