@@ -42,6 +42,7 @@ uniform float rimThreshold;
 #ifdef IS_OUTLINE
 
     #ifdef USE_COLOR_BURN_OUTLINES
+
 uniform float outlineLightInfluence;
 uniform float outlineBurnStrength;
 uniform float outlineMaxBrightness;
