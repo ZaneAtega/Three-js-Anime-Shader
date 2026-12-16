@@ -156,10 +156,8 @@ export const ApplyMats = instance => {
             case "Face":
                 defines.IS_FACE = true;
 
-                if (cfg.USE_DEPTH_PASS) {
-                    Object.assign(uniforms, cfg.BANGS_SHADOW_UNIFORMS);
-                    uniforms.bangsDepth = { value: instance.bangsDepthTarget.depthTexture };
-                }
+                Object.assign(uniforms, cfg.BANGS_SHADOW_UNIFORMS);
+                uniforms.bangsDepth = { value: instance.bangsDepthTarget.depthTexture };
 
                 uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
                 uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };

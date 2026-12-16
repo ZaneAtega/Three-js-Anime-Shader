@@ -62,4 +62,4 @@ export const config = {
 };
 
 config.FOV_FACTOR = Math.tan(MathUtils.degToRad(50) / 2) / Math.tan(MathUtils.degToRad(config.FOV) / 2);
-config.USE_DEPTH_PASS = new URLSearchParams(location.search).get("depth_passes")?.toLowerCase() !== "false";
+config.USE_SCREEN_SPACE_RIM = new URLSearchParams(location.search).get("rim_compat")?.toLowerCase() !== "true";

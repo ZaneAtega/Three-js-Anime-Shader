@@ -85,10 +85,10 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, camera, dept
     }
 
     if (!rebindUniforms) return;
-    
-    for (const mat of mesh.material) {
-        if (mat.uniforms?.rimDepth) mat.uniforms.rimDepth.value = depthTargets.rim.depthTexture; 
-        if (mat.uniforms?.bangsDepth) mat.uniforms.bangsDepth.value = depthTargets.bangs.depthTexture;
+
+    for (const name of Object.keys(depthTargets)) {
+        for (const mat of mesh.material)
+            if (mat.uniforms?.[`${name}Depth`]) mat.uniforms[`${name}Depth`].value = depthTargets[name].depthTexture;
     }
 }
 

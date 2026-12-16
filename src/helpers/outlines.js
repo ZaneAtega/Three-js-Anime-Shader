@@ -70,7 +70,7 @@ async function createOutlineClone(instance) {
             instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
             ["rimDepth"],
             instance.renderTargetLookup,
-            cfg.USE_DEPTH_PASS
+            cfg.USE_SCREEN_SPACE_RIM
         ),
 
         instance.activeChar.parts,

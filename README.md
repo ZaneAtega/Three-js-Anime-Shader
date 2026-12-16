@@ -2,7 +2,7 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 
 Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
-Note: Some phone models can't display screen-space rim lighting properly. Try adding [?depth_passes=true](https://zaneatega.github.io/Three-js-Anime-Shader?depth_passes=true) to the URL if you're affected to fall back to Fresnel-based rim lighting.
+Note: Some phone models can't display screen-space rim lighting properly. Try adding [?rim_compat=true](https://zaneatega.github.io/Three-js-Anime-Shader?rim_compat=true) to the URL if you're affected to fall back to Fresnel-based rim lighting.
 
 <p><img width="1600" height="900" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/c7e2014a-ced1-450d-9d61-8c31acdbef24" /></p>
 <p align="center"><img width="882" height="498" alt="Denia's Legs (Three.js Anime Shader)" src="https://github.com/user-attachments/assets/b17b7b0a-abbd-4a22-87bd-8d53109a879a" /></p>
