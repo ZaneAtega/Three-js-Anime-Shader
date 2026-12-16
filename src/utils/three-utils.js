@@ -157,7 +157,9 @@ function cloneWithRenderTargets(origMats, uniforms, textures, keep = true) {
     return mats;
 }
 
-const getColor = (c, fallback = [0.0, 0.0, 0.0]) => c ? [c.R, c.G, c.B] : fallback;
+const getColor = (c, fallback = [0.0, 0.0, 0.0], ignoreBlack = false) => (
+    c && !(ignoreBlack && [c.R, c.G, c.B].every(v => v === 0)) ? [c.R, c.G, c.B] : null
+) ?? fallback;
 
 function createProxyGeometry(mesh, step = 1, rotation = {}) {
     const positions = mesh.geometry.attributes.position;

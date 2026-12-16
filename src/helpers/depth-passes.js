@@ -26,8 +26,7 @@ const VISIBILITY_MASK_FRAG = `
 uniform sampler2D visibilityMask;
 varying vec2 vUv;
 
-${FRAGMENT.replace("{", "{ if (texture2D(visibilityMask, vUv).g != 1.0) discard;")}
-`;
+${FRAGMENT.replace("{", "{ if (texture2D(visibilityMask, vUv).g != 1.0) discard;")}`;
 
 const DEPTH_MAT = new THREE.MeshBasicMaterial({
     colorWrite: false,
@@ -58,11 +57,17 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, camera, dept
         );
     }
 
+    let rebindUniforms = false;
     const origMats = [...mesh.material];
     let outlineMats;
 
     for (const [name, target] of Object.entries(depthTargets)) {
-        if (target.width !== w || target.height !== h) target.setSize(w, h);
+        if (target.width !== w || target.height !== h) {
+            target.depthTexture.dispose();
+            target.depthTexture = new THREE.DepthTexture(w, h);
+            target.setSize(w, h);
+            rebindUniforms = true;
+        }
 
         if (!_applyDepthMats[name](charOrOutfit, mesh)) return;
 
@@ -77,6 +82,13 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, camera, dept
             mesh.material[i] = origMats[i];
             outlineMesh.material[i] = outlineMats[i];
         }
+    }
+
+    if (!rebindUniforms) return;
+    
+    for (const mat of mesh.material) {
+        if (mat.uniforms?.rimDepth) mat.uniforms.rimDepth.value = depthTargets.rim.depthTexture; 
+        if (mat.uniforms?.bangsDepth) mat.uniforms.bangsDepth.value = depthTargets.bangs.depthTexture;
     }
 }
 

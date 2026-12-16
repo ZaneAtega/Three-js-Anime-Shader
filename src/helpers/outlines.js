@@ -41,10 +41,10 @@ async function _configureOutlineMats(mats, parts, texPrefix, outlineMesh, cached
             Switches: switches = {}
         } = await getJson(`${prefix}${parts[i]}_OL.json`);
 
-        const outlineColorTint = getColor(colors.OutlineColorTint); // [0.2, 0.2, 0.2]
+        const outlineColorTint = getColor(colors.OutlineColorTint, null); // [0.2, 0.2, 0.2]
         mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
-        mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint) };
-        if (mat.uniforms.outlineColor.value.every(c => c === 0.0)) mat.defines.USE_COLOR_BURN_OUTLINES = true;
+        mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint, true) };
+        if (!mat.uniforms.outlineColor.value) mat.defines.USE_COLOR_BURN_OUTLINES = true;
 
         mat.uniforms.outlineWidth = { value: scalars.OutlineWidth ?? 0.0 };
         mat.uniforms.minOutlineWidth = { value: scalars.MinWidth ?? 0.0 };
