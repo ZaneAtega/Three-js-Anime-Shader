@@ -2,7 +2,7 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 
 Note: Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
-<p><img width="1600" height="900" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/c7e2014a-ced1-450d-9d61-8c31acdbef24" /></p>
+<p><img width="1600" height="900" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/44a498f6-60e8-482c-a2f4-1d078a1c51e6" /></p>
 <p align="center"><img width="882" height="498" alt="Denia's Legs (Three.js Anime Shader)" src="https://github.com/user-attachments/assets/b17b7b0a-abbd-4a22-87bd-8d53109a879a" /></p>
 <p align="center">Clothing Toggles</p>
 <p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/31d8b778-649b-4712-899c-c108c23110a0" /></p>
