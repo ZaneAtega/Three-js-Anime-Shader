@@ -84,7 +84,8 @@ void main() {
 	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
 	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
-	vViewPos.xyz += normalize(vec3(vNormal.xy, 0.0)) * max(outlineWidth * colorG, minOutlineWidth) * distScale;
+	vec3 outlineNormal =  vec3(vNormal.xy * inversesqrt(dot(vNormal.xy, vNormal.xy) + EPSILON), 0.0);
+	vViewPos.xyz += outlineNormal * max(outlineWidth * colorG, minOutlineWidth) * distScale;
 #endif
 
 	vViewDir = normalize(-vViewPos.xyz);

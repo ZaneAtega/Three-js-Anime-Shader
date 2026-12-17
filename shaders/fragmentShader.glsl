@@ -459,7 +459,7 @@ void main() {
     float backlightFactor = smoothstep(0.0, 1.0, (-0.5 - dot(lightDir, vViewDir)) * 2.0);
     float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (backlightFactor + 1.0) * (near + 1.0);
 
-    vec2 rimDir = normalize(normal.xy + EPSILON) * vec2(1.0, 0.5) * rimWidth * reach;
+    vec2 rimDir = normal.xy * inversesqrt(dot(normal.xy, normal.xy) + EPSILON) * vec2(1.0, 0.5) * rimWidth * reach;
     float gap = (linearizeDepth(rimDepth, screenUv + rimDir) - -vViewPos.z);
 
     if (ssRimLightThreshold == 0.0) {
@@ -555,15 +555,15 @@ void main() {
     if (!disableHairHighlights && hasBands) {
         vec2 uvMap = texture2D(bandUv, vUv).rg;
 
-        vec2 flatN = normalize(normal.xz + EPSILON);
-        float facing = dot(vec3(flatN.x, 0.0, flatN.y), vViewDir);
+        vec2 horizontalNormal = normal.xz * inversesqrt(dot(normal.xz, normal.xz) + EPSILON);
+        float horizontalFacing = dot(vec3(horizontalNormal.x, 0.0, horizontalNormal.y), vViewDir);
 
         float pitch = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).z;
         vec3 pos = uvMap.y - bandFlow * pitch + bandEdge * (1.0 - NdotV);
         vec3 d = pos - bandPos;
         vec3 above = step(bandPos, pos);
 
-        vec3 soft = clamp(bandArea * (facing * 2.0 - 1.0) + (1.0 - facing), bandScale, vec3(1.0));
+        vec3 soft = clamp(bandArea * (horizontalFacing * 2.0 - 1.0) + (1.0 - horizontalFacing), bandScale, vec3(1.0));
         float n0 = (texture2D(bandNoise, vec2(bandTiling[0] * uvMap.x + bandTiling[1], 0.5)).r * 2.0 - 1.0) * bandTiling[2];
         float n1 = (texture2D(bandNoise, vec2(bandTiling[3] * uvMap.x + bandTiling[4], 0.5)).r * 2.0 - 1.0) * bandTiling[5] - n0;
         vec3 mute = (clamp(abs(d) / max(bandWidth, EPSILON), 0.0, 1.0) - 1.0) * bandMute + 1.0;
