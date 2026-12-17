@@ -44,7 +44,7 @@ export function setupDepthTarget(instance, name) {
 }
 
 export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, cam, depthTargets, outlineMesh, renderer, scene) {
-    const [w, h] = [readBuffer.width, readBuffer.height];
+    const w = readBuffer.width, h = readBuffer.height;
 
     for (const mat of mesh.material) {
         if (!mat.uniforms?.depthScreen) continue;
@@ -69,7 +69,7 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, cam, depthTa
 
         if (!_applyDepthMats[name](charOrOutfit, mesh)) return;
 
-        outlineMats ??= [...outlineMesh.material];
+        outlineMats ??= outlineMesh.material;
         outlineMesh.material = [];
 
         renderer.setRenderTarget(target);

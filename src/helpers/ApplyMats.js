@@ -555,6 +555,7 @@ export const ApplyMats = instance => {
         });
 
         if (defines.IS_BODY && part !== "Taiyangguan") {
+            mat.vertexShader = `#define USE_TANGENT_BASIS\n${mat.vertexShader}`;
             mat.fragmentShader = `#define USE_TANGENT_BASIS\n${mat.fragmentShader}`;
             mat.transparent = !uniforms.useMainTexA.value;
             return mat;

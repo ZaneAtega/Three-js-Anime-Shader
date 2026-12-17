@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 CHAR = "Denia"
@@ -8,7 +9,7 @@ TEXTURES = [
     "T_HairNoise_M",
     "Face/Face_EyebrowsHET", "Face/Face_HET", "Face/Face_OutlineMask", "Face/T_FemaleMFace_SDF",
     "Eyes/Eye_HET", "Eyes/T_HDMF_EM",
-    "CharacterCubeMaps/T_MC_premake_D"
+    "CharacterCubeMaps/T_MC_premake09_D"
 ]
 
 if CHAR.startswith("Denia"):
@@ -26,13 +27,24 @@ html = (
     f"{PRELOAD_AS}fetch href=assets/models/tangents/{CHAR}.bin crossorigin>"
 )
 
+mcs = []
+
 for file in (Path.cwd() / "textures" / CHAR).iterdir():
     for tex, common_tex in OVERRIDES:
         if file.stem.endswith(tex):
             TEXTURES.remove(common_tex)
             break
 
+    if file.suffix == ".json":
+        with open(file, encoding="utf-8") as f:
+            data = json.load(f)
+
+        if mc := data.get("Textures", {}).get("MatCapTex", {}).get("ObjectPath"):
+            mcs.append(f"{PRELOAD_AS}image href={TEXTURES_URL}{mc.split('Texture/')[-1][:-1]}png crossorigin>")
+
     html += f"{PRELOAD_AS}{'fetch' if file.suffix == '.json' else 'image'} href={TEXTURES_URL}{CHAR}/{file.name} crossorigin>"
+
+html += ", ".join(set(mcs))
 
 for tex in TEXTURES:
     html += f"{PRELOAD_AS}image href={TEXTURES_URL}{tex}.png crossorigin>"

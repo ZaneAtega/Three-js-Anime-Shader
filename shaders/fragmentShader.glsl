@@ -222,17 +222,20 @@ uniform float invSparkleTiling;
 
 varying vec2 vUv;
 varying vec2 vUv2;
+#ifdef IS_TACET
+varying vec2 vUv4;
+#endif
 
 varying vec3 vNormal;
+#if defined(USE_TANGENT_BASIS) || defined(IS_EYE)
 varying vec3 vTangent;
 varying vec3 vBitangent;
+#endif
 
 varying vec4 vViewPos;
 varying vec3 vViewDir;
 
-#ifdef IS_TACET
-varying vec2 vUv4;
-#elif defined(IS_BANGS)
+#ifdef IS_BANGS
 varying vec4 vClipPos;
 #endif
 
@@ -280,7 +283,13 @@ void main() {
 #endif
 
     vec3 baseColor = baseTex.rgb;
-    if (baseTex.a < aCutoff || gCutoff > 0.0 && distance(baseColor, vec3(0.0, 1.0, 0.0)) < gCutoff) discard;
+
+    if (baseTex.a < aCutoff) discard;
+
+    if (gCutoff > 0.0) {
+        vec3 gDiff = baseColor - vec3(0.0, 1.0, 0.0);
+        if (dot(gDiff, gDiff) < gCutoff * gCutoff) discard;
+    }
 
 #ifdef IS_OUTLINE
     if (hasOutlineMask && texture2D(outlineMask, vUv).r == 0.0) discard;
@@ -344,8 +353,8 @@ void main() {
     float facing = 1.0 - max(NdotV, 0.0);
 
 #if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
-    float time = time == 0.0 ? 1.0 : time * sparkleTimeSpeed;
-    vec2 timeUvOffset = vec2(time, -time);
+    float animTime = time == 0.0 ? 1.0 : time * sparkleTimeSpeed;
+    vec2 timeUvOffset = vec2(animTime, -animTime);
 #endif
 
 #ifdef HAS_MILKWAY
@@ -353,7 +362,7 @@ void main() {
     milkwayTex += vec3(0.108, 0.386, 1.0) * texture2D(sparkle, vViewDir.xy * sparkleTiling + timeUvOffset).r;
 
     if (shouldGlowRed)
-        milkwayTex += vec3(1.0, 0.0, 0.18) * pow(facing, 2.05333) * 0.81636;
+        milkwayTex += vec3(1.0, 0.0, 0.18) * (facing * facing * 0.81636);
 
     if (isDeniaChest) {
         #include <blackhole_fragment>
@@ -388,11 +397,8 @@ void main() {
     vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), normal));
     float RdotL = dot(right.xy, lightDir.xy);
 
-    float faceShadow = mix(
-        texture2D(faceSdf, vec2(1.0 - vUv.x, vUv.y)).r,
-        texture2D(faceSdf, vUv).r,
-        step(0.0, RdotL)
-    );
+    vec2 sdfUv = vec2(mix(1.0 - vUv.x, vUv.x, step(0.0, RdotL)), vUv.y);
+    float faceShadow = texture2D(faceSdf, sdfUv).r;
 
     float angle = acos(RdotL) / PI * 2.0;
     angle = mix(angle - 1.0, 1.0 - angle, step(0.0, RdotL));
@@ -455,18 +461,24 @@ void main() {
 
 #ifdef USE_SCREEN_SPACE_RIM
     float cm = -vViewPos.z * 100.0;
-    float near = 0.5 * ((50.0 - min(cm, 50.0)) * 0.02 - 1.0 + pow((3000.0 - min(cm, 3000.0)) / 3000.0, 8.0));
+
+    float nearFade = (3000.0 - min(cm, 3000.0)) / 3000.0; // Reduces rim width as the camera moves farther away
+    nearFade *= nearFade;
+    nearFade *= nearFade;
+    nearFade *= nearFade;
+
+    float near = 0.5 * ((50.0 - min(cm, 50.0)) * 0.02 - 1.0 + nearFade);
     float backlightFactor = smoothstep(0.0, 1.0, (-0.5 - dot(lightDir, vViewDir)) * 2.0);
     float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (backlightFactor + 1.0) * (near + 1.0);
 
-    vec2 rimDir = normal.xy * inversesqrt(dot(normal.xy, normal.xy) + EPSILON) * vec2(1.0, 0.5) * rimWidth * reach;
+    vec2 rimDir = normal.xy * inversesqrt(dot(normal.xy, normal.xy) + EPSILON) * vec2(1.0, 0.5) * (rimWidth * reach);
     float gap = (linearizeDepth(rimDepth, screenUv + rimDir) - -vViewPos.z);
 
     if (ssRimLightThreshold == 0.0) {
         rimIntensity = gap;
     } else {
         float lightInfluence = min(NdotL + max(0.0, (1.0 - NdotL) * rimLightStartOffset), 1.0);
-        rimIntensity = gap * pow(lightInfluence, ssRimLightThreshold);
+        rimIntensity = gap * (ssRimLightThreshold == 1.0 ? lightInfluence : pow(lightInfluence, ssRimLightThreshold));
     }
 
     rimIntensity = smoothstep(ssRimThreshold - 0.01, ssRimThreshold + 0.01, rimIntensity) * rimBrightness;
@@ -490,6 +502,12 @@ void main() {
     spec = (-0.3 + clamp((spec - 0.01) / 0.51, 0.0, 1.0) * 5.52) * 0.1; // Suppress weak highlights, boost stronger ones
     spec *= invNrmA + 1.0;
 
+    // Fresnel terms
+    float grazing = 1.0 - NdotV;
+    float grazing2 = grazing * grazing;
+
+    vec3 specular = lightColor;
+
 #ifdef IS_BODY
     float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
     metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
@@ -507,19 +525,22 @@ void main() {
         vec4 mc = texture2D(metallicMatCap, r.xy / m + 0.5);
 
         float ramp = 1.07 + smootherstep(0.3, 1.0, mc.a) * (-2.58 - 1.07) - shadow;
-        float metalSpec = mix(ramp * nrm.a, 1.5, step(0.99, ramp) * (1.0 - nrm.a));
+        float metalSpec = mix(ramp * nrm.a, 1.5, step(0.99, ramp) * invNrmA);
         metalSpec *= mix(1.0, 0.2, shadow);
         spec = mix(spec, metalSpec, metalness);
 
         baseColor = mix(baseColor, baseColor * adjustSat(mc.rgb, 0.0).r, metalness);
         baseColor *= 1.0 + metalness * metallicBrightness;
-    }
-#endif
 
-    // Fresnel
-    vec3 F0 = vec3(0.04);
-    vec3 F = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
-    vec3 specular = spec * F * lightColor;
+        vec3 F0 = mix(vec3(0.04), baseColor, metalness);
+        vec3 F = F0 + (1.0 - F0) * (grazing2 * grazing2 * grazing);
+        specular *= spec * F;
+    } else {
+        specular *= spec * (0.04 + 0.96 * grazing2 * grazing2 * grazing);
+    }
+#else
+    specular *= spec * (0.04 + 0.96 * grazing2 * grazing2 * grazing);
+#endif
 
 #ifndef USE_SCREEN_SPACE_RIM
     rimIntensity = facing * pow(NdotL, rimLightThreshold);
@@ -556,10 +577,10 @@ void main() {
         vec2 uvMap = texture2D(bandUv, vUv).rg;
 
         vec2 horizontalNormal = normal.xz * inversesqrt(dot(normal.xz, normal.xz) + EPSILON);
-        float horizontalFacing = dot(vec3(horizontalNormal.x, 0.0, horizontalNormal.y), vViewDir);
+        float horizontalFacing = dot(horizontalNormal, vViewDir.xz);
 
         float pitch = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).z;
-        vec3 pos = uvMap.y - bandFlow * pitch + bandEdge * (1.0 - NdotV);
+        vec3 pos = uvMap.y - bandFlow * pitch + bandEdge * grazing;
         vec3 d = pos - bandPos;
         vec3 above = step(bandPos, pos);
 
@@ -700,7 +721,7 @@ float linearizeDepth(sampler2D depth, vec2 uv) {
 
 vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
     vec3 r = ramp * 2.0 - 1.0;
-    vec3 added = mask * r * light;
+    vec3 added = r * (mask * light);
 
     // Dark ramp values multiply, bright ones add or screen
     return mix(

@@ -7,7 +7,7 @@ const HIDDEN_MAT = new THREE.MeshBasicMaterial({ visible: false });
 const _textureLoader = new THREE.TextureLoader();
 let maxAnisotropy;
 
-function setupThree(instance, insertTarget, camSettings, dirLightIntensity = 1, dirLightHelperSize = 0) {
+function setupThree(instance, pixelRatio, insertTarget, camSettings, dirLightIntensity = 1, dirLightHelperSize = 0) {
     const scene = new THREE.Scene();
     scene.background = null;
 
@@ -16,7 +16,7 @@ function setupThree(instance, insertTarget, camSettings, dirLightIntensity = 1, 
     instance.cam = cam;
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.useLegacyLights = false;
     instance.renderer = renderer;
@@ -226,13 +226,13 @@ const isFacingCam = (() => {
     ) > 0;
 })();
 
-function onWindowResize(cam, renderer, renderTargets = [], composer = null) {
-    const [w, h] = [window.innerWidth, window.innerHeight];
+function onWindowResize(cam, renderer, pixelRatio, renderTargets = [], composer = null) {
+    const w = window.innerWidth, h = window.innerHeight;
 
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
 
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h, false);
 
     for (const target of renderTargets)

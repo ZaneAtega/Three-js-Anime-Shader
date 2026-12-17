@@ -4,8 +4,8 @@
 
 uniform int morphTextureStride; // geometry.morphAttributes - position: 1, normal: 2, color: 3
 
-vec3 getMorph2(const in int vertexIndex, const in int morphTargetIndex, const in int offset) {
-	int texelIndex = vertexIndex * int(morphTextureStride) + offset;
+vec3 getMorph2(const in int baseIndex, const in int morphTargetIndex, const in int offset) {
+	int texelIndex = baseIndex + offset;
 	int width = int(morphTargetsTextureSize.x);
 
 	int y = texelIndex / width;
@@ -17,19 +17,22 @@ vec3 getMorph2(const in int vertexIndex, const in int morphTargetIndex, const in
 
 varying vec2 vUv;
 varying vec2 vUv2;
-
-attribute vec4 tangent;
-varying vec3 vNormal;
-varying vec3 vTangent;
-varying vec3 vBitangent;
+#ifdef IS_TACET
+attribute vec2 uv4;
+varying vec2 vUv4;
+#endif
 
 varying vec4 vViewPos;
 varying vec3 vViewDir;
 
-#ifdef IS_TACET
-attribute vec2 uv4;
-varying vec2 vUv4;
-#elif defined(IS_BANGS)
+varying vec3 vNormal;
+#if defined(USE_TANGENT_BASIS) || defined(IS_EYE)
+attribute vec4 tangent;
+varying vec3 vTangent;
+varying vec3 vBitangent;
+#endif
+
+#ifdef IS_BANGS
 varying vec4 vClipPos;
 #endif
 
@@ -56,14 +59,16 @@ void main() {
 
 	#include <beginnormal_vertex>
 
+	int morphBaseIndex = gl_VertexID * int(morphTextureStride);
+
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphnormal_vertex
-		if (morphTargetInfluences[i] > 0.0) objectNormal += getMorph2(gl_VertexID, i, 1) * morphTargetInfluences[i];
+		if (morphTargetInfluences[i] > 0.0) objectNormal += getMorph2(morphBaseIndex, i, 1) * morphTargetInfluences[i];
 	}
 
 	#include <begin_vertex>
 
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphtarget_vertex
-		if (morphTargetInfluences[i] > 0.0) transformed += getMorph2(gl_VertexID, i, 0) * morphTargetInfluences[i];
+		if (morphTargetInfluences[i] > 0.0) transformed += getMorph2(morphBaseIndex, i, 0) * morphTargetInfluences[i];
 	}
 
 	#include <skinbase_vertex>
@@ -71,8 +76,10 @@ void main() {
 	#include <skinning_vertex>
 
 	vNormal = normalize(normalMatrix * objectNormal);
+#if defined(USE_TANGENT_BASIS) || defined(IS_EYE)
 	vTangent = normalize(normalMatrix * tangent.xyz);
 	vBitangent = normalize(cross(vNormal, vTangent) * tangent.w);
+#endif
 
 	vViewPos = modelViewMatrix * vec4(transformed, 1.0);
 
@@ -84,7 +91,7 @@ void main() {
 	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
 	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
-	vec3 outlineNormal =  vec3(vNormal.xy * inversesqrt(dot(vNormal.xy, vNormal.xy) + EPSILON), 0.0);
+	vec3 outlineNormal = vec3(vNormal.xy * inversesqrt(dot(vNormal.xy, vNormal.xy) + EPSILON), 0.0);
 	vViewPos.xyz += outlineNormal * max(outlineWidth * colorG, minOutlineWidth) * distScale;
 #endif
 
