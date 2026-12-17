@@ -312,6 +312,8 @@ export const ApplyMats = instance => {
 
         switch (instance.charOrOutfit) {
             case "Iuno":
+                uniforms.metallicBrightness.value = 1.4;
+
                 switch (part) {
                     case "Tacet":
                         delete defines.IS_TACET;

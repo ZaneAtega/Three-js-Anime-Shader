@@ -295,7 +295,10 @@ export const chars = {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Fx", "Item", "Eye"],
         texPrefix: "T_R2T1AimisiMd10011",
         eyeHighlight: "eye_highlight",
-        bangsOutlineColorsBlend: 0.5
+        bangsOutlineColorsBlend: 0.5,
+
+        startAnim: "Thinking",
+        hairAnimSource: "body"
     }
     */
 };
