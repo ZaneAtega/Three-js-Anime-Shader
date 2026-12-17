@@ -14,3 +14,7 @@ css/*
 
 etc*
 *.txt
+
+assets/models/Aemeath.fbx
+assets/models/textures/Aemeath/*
+!assets/models/textures/Aemeath/eye_highlight.png

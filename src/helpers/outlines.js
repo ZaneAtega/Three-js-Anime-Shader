@@ -18,7 +18,7 @@ function setOutlineBaseDistance(cam, mesh, camDistMult, uniforms) {
     uniforms.outlineBaseDistance = { value: -viewPos.z * cfg.OUTLINE_DISTANCE_MULT };
 }
 
-async function _configureOutlineMats(mats, texPrefix, outlineMesh, cachedMats, charOrOutfit) {
+async function _configureOutlineMats(mats, texPrefix, bangsOlColorsBlend, outlineMesh, cachedMats, charOrOutfit) {
     const prefix = texPrefix.replace("T_", "MI_");
 
     const widths = [];
@@ -41,14 +41,23 @@ async function _configureOutlineMats(mats, texPrefix, outlineMesh, cachedMats, c
             Switches: switches = {}
         } = await getJson(`${prefix}${mat.name}_OL.json`);
 
-        const outlineColorTint = getColor(colors.OutlineColorTint, null); // [0.2, 0.2, 0.2]
-        mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
-        mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint, true) };
-        if (!mat.uniforms.outlineColor.value) mat.defines.USE_COLOR_BURN_OUTLINES = true;
-
         mat.uniforms.outlineWidth = { value: scalars.OutlineWidth ?? 0.0 };
         mat.uniforms.minOutlineWidth = { value: scalars.MinWidth ?? 0.0 };
         if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
+
+        const outlineColorTint = getColor(colors.OutlineColorTint, null); // [0.2, 0.2, 0.2]
+        const outlineColor = switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint, true);
+
+        mat.uniforms.hasOutlineColor = { value: !!outlineColor };
+        mat.uniforms.outlineColor = { value: outlineColor ?? [0.0, 0.0, 0.0] };
+        mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
+
+        if (mat.name.includes("Bangs") && cfg.BANGS_COLOR_BURN_OUTLINES) {
+            mat.defines.USE_COLOR_BURN_OUTLINES = true;
+            mat.uniforms.outlineColorsBlend = { value: bangsOlColorsBlend };
+        } else if (!outlineColor) {
+            mat.defines.USE_COLOR_BURN_OUTLINES = true;
+        }
     }
 
     const avgWidth = widths.length ? widths.reduce((a, b) => a + b, 0) / widths.length : 0.09;
@@ -72,7 +81,10 @@ async function createOutlineClone(instance) {
             instance.renderTargetLookup,
             cfg.USE_SCREEN_SPACE_RIM
         ),
+
         `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}`,
+        instance.activeChar.bangsOutlineColorsBlend,
+
         outlineMesh,
         instance.cachedMats,
         instance.charOrOutfit

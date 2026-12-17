@@ -150,7 +150,7 @@ export const ApplyMats = instance => {
     };
 
     async function applyPartDefinesUniforms(part, texPrefix, matData, defines, uniforms) {
-        const { Scalars: scalars = {}, Colors: colors = {} } = matData;
+        const { Textures: textures = {}, Scalars: scalars = {}, Colors: colors = {} } = matData;
 
         switch (part) {
             case "Face":
@@ -206,7 +206,10 @@ export const ApplyMats = instance => {
                 }
             case "Hair":
                 defines.IS_HAIR = true;
+
                 uniforms.disableHairHighlights = { value: false };
+                uniforms.outlineBurnStrength = { value: instance.activeChar.outlineHairBurnStrength };
+
                 uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
                 texPrefix = texPrefix.replace(part, "");
 
@@ -283,8 +286,12 @@ export const ApplyMats = instance => {
                 uniforms.hasFtm = { value: !!uniforms.ftm?.value };
                 uniforms.hasNrm = { value: !!uniforms.nrm?.value };
 
-                if (uniforms.hasNrm.value)
-                    uniforms.metallicMatCap = { value: await loadTex(`${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake_D.png`) }; // 09 // Denia Denia_2 07
+                if (uniforms.hasNrm.value) {
+                    uniforms.metallicMatCap = {
+                        value: await loadTex(`${cfg.TEXTURES_PATH}${textures.MatCapTex?.ObjectPath?.split("Texture/").pop().replace(".1", ".png")}`) ||
+                               await loadTex(`${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake09_D.png`)
+                    };
+                }
 
                 if (uniforms.hasFtm.value) {
                     uniforms.hasId = { value: false };
@@ -304,33 +311,6 @@ export const ApplyMats = instance => {
         // const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
         switch (instance.charOrOutfit) {
-            /*
-            case "Iuno":
-                switch (part) {
-                    case "Alpha":
-                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}_D.png`) };
-                        break;
-                    case "Down":
-                    // case "Shoes":
-                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}05_D.png`) };
-                        break;
-                    case "Up":
-                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}06_D.png`) };
-                        break;
-                }
-                break;
-            case "Galbrena":
-                switch (part) {
-                    case "Cloth":
-                    case "Down":
-                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}_D.png`) };
-                        break;
-                    case "Up":
-                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}06_D.png`) };
-                        break;
-                }
-                break;
-            */
             case "Iuno":
                 switch (part) {
                     case "Tacet":
@@ -376,7 +356,6 @@ export const ApplyMats = instance => {
                         uniforms.addStars = { value: true };
                         break;
                 }
-
                 break;
             case "Denia_2":
                 switch (part) {
@@ -414,7 +393,6 @@ export const ApplyMats = instance => {
                         uniforms.addStars = { value: true };
                         break;
                 }
-
                 break;
             case "Denia_3":
                 switch (part) {
@@ -471,6 +449,14 @@ export const ApplyMats = instance => {
                         break;
                 }
 
+                break;
+            case "Aemeath":
+                switch (part) {
+                    case "Bangs":
+                        // defines.USE_TANGENT_BASIS = true;
+                        uniforms.hairOffset.value = [0.17619, 0.869602, 1.623412];
+                        break;
+                }
                 break;
         }
 

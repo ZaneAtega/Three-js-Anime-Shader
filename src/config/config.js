@@ -35,6 +35,7 @@ export const config = {
         outlineLightInfluence: { value: 0.667 },
         outlineBurnStrength: { value: 1.0 },
         outlineMaxBrightness: { value: 0.25 }, // 0.35 // Adjust this before light influence
+        outlineColorsBlend: { value: 0.0 }, 
 
         morphTextureStride: { value: 1 },
 
@@ -59,7 +60,8 @@ export const config = {
 
     ENABLE_OUTLINES: true,
     USE_SCREEN_SPACE_RIM: true,
-    SEE_THROUGH_BANGS: true
+    SEE_THROUGH_BANGS: true,
+    BANGS_COLOR_BURN_OUTLINES: true
 };
 
 config.FOV_FACTOR = Math.tan(MathUtils.degToRad(50) / 2) / Math.tan(MathUtils.degToRad(config.FOV) / 2);

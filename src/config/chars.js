@@ -10,6 +10,9 @@ const defaults = { // -Z Forward, Y Up
     useEyeHighlights: true,
     skins: [],
 
+    outlineHairBurnStrength: 0.0,
+    bangsOutlineColorsBlend: 0.0,
+
     isMmd: false,
     headRotAxis: "x",
     flipIsFacingCam: true,
@@ -96,6 +99,7 @@ export const chars = {
         customToggleLayers: true,
         texPrefix: "T_R2T1DaniyaMd10011",
         eyeHighlight: "hi1",
+        outlineHairBurnStrength: 0.7,
 
         startAnim: "Shy",
         hairAnimSource: "body",
@@ -174,6 +178,7 @@ export const chars = {
             { parts: ["Down", "Alpha"], toggleClothing: true }
         ],
         texPrefix: "T_R2T1AogusitaMd10011",
+        eyeHighlight: "eye highlight",
 
         startAnim: "Calm",
         hairAnimSource: "body",
@@ -284,7 +289,15 @@ export const chars = {
                 "play_favor_word_shouanren_com_behitfly_02"
             ]
         }
+    },
+    /*
+    Aemeath: {
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Fx", "Item", "Eye"],
+        texPrefix: "T_R2T1AimisiMd10011",
+        eyeHighlight: "eye_highlight",
+        bangsOutlineColorsBlend: 0.5
     }
+    */
 };
 
 for (let [char, cfg] of Object.entries(chars)) {

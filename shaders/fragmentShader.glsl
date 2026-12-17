@@ -41,16 +41,16 @@ uniform float rimThreshold;
 
 #ifdef IS_OUTLINE
 
+uniform vec3 outlineColor;
+uniform bool hasOutlineColor;
+uniform bool useOutlineColorAsTint;
+
     #ifdef USE_COLOR_BURN_OUTLINES
 
 uniform float outlineLightInfluence;
 uniform float outlineBurnStrength;
 uniform float outlineMaxBrightness;
-
-    #else
-
-uniform vec3 outlineColor;
-uniform bool useOutlineColorAsTint;
+uniform float outlineColorsBlend;
 
     #endif
 
@@ -284,8 +284,11 @@ void main() {
 
 #ifdef IS_OUTLINE
     if (hasOutlineMask && texture2D(outlineMask, vUv).r == 0.0) discard;
+
+    vec3 olColor = hasOutlineColor ? outlineColor * (useOutlineColorAsTint ? baseColor : vec3(1.0)) : vec3(0.0);
+
 #ifndef USE_COLOR_BURN_OUTLINES
-    gl_FragColor = vec4(outlineColor * (useOutlineColorAsTint ? baseColor : vec3(1.0)), 1.0);
+    gl_FragColor = vec4(olColor, 1.0);
     return;
 #endif
 #endif
@@ -530,15 +533,19 @@ void main() {
     finalLighting *= mix(vec3(1.0), shadowTint, shadow);
 
 #if defined(IS_OUTLINE) && defined(USE_COLOR_BURN_OUTLINES)
-    vec3 outlineColor = mix(vec3(1.0), finalLighting, outlineLightInfluence);
+    vec3 burnOlColor = mix(vec3(1.0), finalLighting, outlineLightInfluence);
 
     vec3 colorBurn = 1.0 - (1.0 - baseColor) / max(baseColor, EPSILON);
-    outlineColor *= mix(baseColor, colorBurn, outlineBurnStrength);
+    burnOlColor *= mix(baseColor, colorBurn, outlineBurnStrength);
 
-    float brightness = max(outlineColor.r, max(outlineColor.g, outlineColor.b));
-    outlineColor *= min(outlineMaxBrightness / max(brightness, EPSILON), 1.0);
+    float brightness = max(burnOlColor.r, max(burnOlColor.g, burnOlColor.b));
+    burnOlColor *= min(outlineMaxBrightness / max(brightness, EPSILON), 1.0);
 
-    gl_FragColor = vec4(outlineColor, 1.0);
+    if (hasOutlineColor && outlineColorsBlend > 0.0)
+        gl_FragColor = vec4(mix(burnOlColor, olColor, outlineColorsBlend), 1.0);
+    else
+        gl_FragColor = vec4(burnOlColor, 1.0);
+
     return;
 #endif
 

@@ -15,12 +15,10 @@ vec3 getMorph2(const in int vertexIndex, const in int morphTargetIndex, const in
 	return texelFetch(morphTargetsTexture, morphUV, 0).xyz;
 }
 
-attribute vec4 tangent;
-attribute vec3 color;
-
 varying vec2 vUv;
 varying vec2 vUv2;
 
+attribute vec4 tangent;
 varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
@@ -29,25 +27,23 @@ varying vec4 vViewPos;
 varying vec3 vViewDir;
 
 #ifdef IS_TACET
-
 attribute vec2 uv4;
 varying vec2 vUv4;
-
 #elif defined(IS_BANGS)
-
 varying vec4 vClipPos;
-
 #endif
 
 #ifdef IS_OUTLINE
 
+	#ifdef OVERRIDE_VERTEX_COLORS
+uniform float colorG;
+	#else
+attribute vec3 color;
+	#endif
+
 uniform float outlineBaseDistance;
 uniform float outlineWidth;
 uniform float minOutlineWidth;
-
-	#ifdef OVERRIDE_VERTEX_COLORS
-uniform float colorG;
-	#endif
 
 #endif
 
@@ -81,16 +77,14 @@ void main() {
 	vViewPos = modelViewMatrix * vec4(transformed, 1.0);
 
 #ifdef IS_OUTLINE
-#ifdef OVERRIDE_VERTEX_COLORS
-	float outlineWidth = outlineWidth * colorG;
-#else
-	float outlineWidth = outlineWidth * color.g;
+#ifndef OVERRIDE_VERTEX_COLORS
+	float colorG = color.g;
 #endif
 
 	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
 	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
-	vViewPos.xyz += vNormal * max(outlineWidth, minOutlineWidth) * distScale;
+	vViewPos.xyz += normalize(vec3(vNormal.xy, 0.0)) * max(outlineWidth * colorG, minOutlineWidth) * distScale;
 #endif
 
 	vViewDir = normalize(-vViewPos.xyz);
