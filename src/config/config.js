@@ -32,7 +32,7 @@ export const config = {
         depthScreen: { value: new Vector2(1, 1) },
         depthCam: { value: new Vector3() },
 
-        outlineWidthMult: { value: 1.2 },
+        outlineWidthMult: { value: 1.0 },
         outlineLightInfluence: { value: 0.667 },
         outlineBurnStrength: { value: 1.0 },
         outlineMaxBrightness: { value: 0.25 }, // 0.35 // Adjust this before light influence
