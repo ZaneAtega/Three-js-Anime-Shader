@@ -294,7 +294,6 @@ void main() {
     if (hasOutlineMask && texture2D(outlineMask, vUv).r == 0.0) discard;
 
     vec3 olColor = hasOutlineColor ? outlineColor * (useOutlineColorAsTint ? baseColor : vec3(1.0)) : vec3(0.0);
-
 #ifndef USE_COLOR_BURN_OUTLINES
     gl_FragColor = vec4(olColor, 1.0);
     return;

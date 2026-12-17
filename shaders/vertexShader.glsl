@@ -46,6 +46,7 @@ attribute vec3 color;
 
 uniform float outlineBaseDistance;
 uniform float outlineWidth;
+uniform float outlineWidthMult;
 uniform float minOutlineWidth;
 
 #endif
@@ -92,7 +93,7 @@ void main() {
 	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
 	vec2 outlineDir = vNormal.xy * inversesqrt(dot(vNormal.xy, vNormal.xy) + EPSILON);
-	vViewPos.xy += outlineDir * max(outlineWidth * colorG, minOutlineWidth) * distScale;
+	vViewPos.xy += outlineDir * max(outlineWidth * colorG * outlineWidthMult, minOutlineWidth) * distScale;
 #endif
 
 	vViewDir = normalize(-vViewPos.xyz);

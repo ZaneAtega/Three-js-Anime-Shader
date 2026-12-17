@@ -52,10 +52,10 @@ async function _configureOutlineMats(mats, texPrefix, bangsOlColorsBlend, outlin
         mat.uniforms.outlineColor = { value: outlineColor ?? [0.0, 0.0, 0.0] };
         mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
 
-        if (mat.name.includes("Bangs") && cfg.BANGS_COLOR_BURN_OUTLINES) {
+        if (mat.name.includes("Bangs") && bangsOlColorsBlend !== null) {
             mat.defines.USE_COLOR_BURN_OUTLINES = true;
             mat.uniforms.outlineColorsBlend = { value: bangsOlColorsBlend };
-        } else if (!outlineColor) {
+        } else if (!outlineColor || mat.uniforms.outlineColorsBlend.value) {
             mat.defines.USE_COLOR_BURN_OUTLINES = true;
         }
     }
