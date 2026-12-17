@@ -59,15 +59,14 @@ uniform float outlineColorsBlend;
 // Textures
 
 uniform sampler2D base;
+uniform bool isFur;
+uniform bool useMainTexA;
 uniform float aCutoff;
 uniform float gCutoff;
-uniform bool isFur;
 
 uniform sampler2D nrm;
 uniform bool hasNrm;
 uniform bool useNrmA;
-
-uniform bool useMainTexA;
 
 uniform vec3 emissionColor;
 uniform bool hasEmission;
@@ -505,6 +504,7 @@ void main() {
     // Fresnel terms
     float grazing = 1.0 - NdotV;
     float grazing2 = grazing * grazing;
+    float schlickFactor = grazing2 * grazing2 * grazing;
 
     vec3 specular = lightColor;
 
@@ -533,13 +533,13 @@ void main() {
         baseColor *= 1.0 + metalness * metallicBrightness;
 
         vec3 F0 = mix(vec3(0.04), baseColor, metalness);
-        vec3 F = F0 + (1.0 - F0) * (grazing2 * grazing2 * grazing);
+        vec3 F = F0 + (1.0 - F0) * schlickFactor;
         specular *= spec * F;
     } else {
-        specular *= spec * (0.04 + 0.96 * grazing2 * grazing2 * grazing);
+#endif
+    specular *= spec * (0.04 + 0.96 * schlickFactor);
+#ifdef IS_BODY
     }
-#else
-    specular *= spec * (0.04 + 0.96 * grazing2 * grazing2 * grazing);
 #endif
 
 #ifndef USE_SCREEN_SPACE_RIM
