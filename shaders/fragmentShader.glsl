@@ -764,10 +764,9 @@ float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout floa
     float occlusion = 0.0;
 
     for (int i = 0; i < RAY_STEPS; i++) {
-        // quadratic spacing: dense samples near the pixel (thin strands, contact detail), sparse far away
+        // Sample more densely near the pixel to capture finer details that evenly spaced samples might miss
         float s = (float(i) + 0.5) / float(RAY_STEPS);
         float t = s * s;
-
         vec2 suv = uv + rayOffset * t;
         if (any(lessThan(suv, vec2(0.0))) || any(greaterThan(suv, vec2(1.0)))) break;
 
@@ -775,7 +774,6 @@ float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout floa
         if (depthRaw == 1.0) continue;
 
         float hit = ssOcclusion(receiverZ - linearizeDepth(depthRaw));
-
         occlusion = max(occlusion, hit);
         if (occlusion >= 1.0 - rmEdge + rmWidth) break;
     }
