@@ -77,7 +77,7 @@ function _applyDepthMats(charOrOutfit, mesh) {
         mat.onBeforeCompile = shader => {
             shader.uniforms.visibilityMask = { value: mask };
             shader.vertexShader = VERTEX;
-            shader.fragmentShader = VISIBILITY_MASK_FRAG;
+            shader.fragmentShader = FRAGMENT;
         };
 
         mat.customProgramCacheKey = () => "visibilityMask";
