@@ -32,7 +32,7 @@ const DEPTH_MAT = new THREE.MeshBasicMaterial({
 });
 
 const _cachedMats = {};
-let _prevMesh = null;
+let _prev = null;
 
 export function setupDepthTarget(instance) {
     instance.depthTarget = new THREE.WebGLRenderTarget(1, 1, {
@@ -89,7 +89,14 @@ function _applyDepthMats(charOrOutfit, mesh) {
     return true;
 }
 
-export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, cam, target, outlineMesh, renderer, scene) {
+export function updateDepthUniforms(
+    charOrOutfit, mesh,
+    readBuffer, cam,
+    skinName, lookup,
+    target,
+    outlineMesh,
+    renderer, scene
+) {
     const w = readBuffer.width, h = readBuffer.height;
 
     for (const mat of mesh.material) {
@@ -99,14 +106,14 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, cam, target,
         mat.uniforms.depthCam.value.set(cam.near, cam.far, cam.projectionMatrix.elements[0]);
     }
 
-    let rebindUniforms = mesh !== _prevMesh;
-    _prevMesh = mesh;
+    const id = `${mesh.uuid}${skinName}`;
+    let rebindUniforms = id !== _prev;
 
     const origMats = [...mesh.material];
 
     if (target.width !== w || target.height !== h) {
         target.depthTexture.dispose();
-        target.depthTexture = new THREE.DepthTexture(w, h);
+        lookup.depthTex = target.depthTexture = new THREE.DepthTexture(w, h);
         target.setSize(w, h);
         rebindUniforms = true;
     }
@@ -127,6 +134,10 @@ export function updateDepthUniforms(charOrOutfit, mesh, readBuffer, cam, target,
 
     if (!rebindUniforms) return;
 
-    for (const mat of mesh.material)
-        if (mat.uniforms?.depthTex) mat.uniforms.depthTex.value = target.depthTexture;
+    for (const mat of mesh.material) {
+        if (mat.uniforms?.depthTex) {
+            mat.uniforms.depthTex.value = target.depthTexture;
+            _prev = id;
+        }
+    }
 }

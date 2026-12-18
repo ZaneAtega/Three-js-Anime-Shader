@@ -159,6 +159,8 @@ async function handleTextureOnlyOutfits(instance, current, outfit, loadingEl, lo
         await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys, loadingEl, loadingCls);
         loadingEl.classList.remove(loadingCls);
     } else {
+        instance.skin = { folder: instance.charOrOutfit, texPrefix: instance.activeChar.texPrefix };
+
         for (const mesh in cacheKeys)
             instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
     }
