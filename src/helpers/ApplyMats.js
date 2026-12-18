@@ -613,7 +613,7 @@ export const ApplyMats = instance => {
             const defines = {};
 
             const uniforms = THREE.UniformsUtils.clone(cfg.DEFAULT_UNIFORMS);
-            instance.paletteIndex = applyPaletteUniforms(instance.PALETTES, instance.paletteIndex, uniforms);
+            instance.paletteIndex = applyPaletteUniforms(cfg.PALETTES, instance.paletteIndex, uniforms);
             uniforms.base = { value: await loadTex(`${texPrefix}_D.png`) };
 
             if (instance.activeChar.repeatWrapping.includes(part))

@@ -22,6 +22,31 @@ These links are just shortcuts. You can freely switch between characters and out
 - [Iuno](https://zaneatega.github.io/Three-js-Anime-Shader?char=iuno)
 - [Shorekeeper](https://zaneatega.github.io/Three-js-Anime-Shader?char=shorekeeper)
 
+## Shader Features
+
+- **Nov. 9, 2025** (Initial commit):
+    - Inverted Hull Outlines (see **12/17/26** for the current implementation)
+    - Anime face shadows using an SDF texture, switching between normal and mirrored UVs based on light direction
+    - Blinn-Phong Specular
+    - Fresnel
+    - Rim Lighting
+    - Time-of-Day Palettes: separate tints for light, rim, ambient, and shadow, with adjustable strength
+    - GT Tonemapping
+    - Post-processing Bloom using `UnrealBloomPass`
+- **05/29/26:** Stylized metallic matcap lookup using combined view and light reflection vectors instead of view-space normals
+- **11/12/26:**
+    - Eye depth using view-dependent, EM-masked UV displacement
+    - Subsurface Scattering: A light-to-shadow transition band with separate colors for skin and non-skin regions
+- **11/13/26:** Replace Fresnel-based rim lighting with screen-space rim lighting
+- **11/29/26:** View-driven see-through bangs by rendering the face to a buffer and sampling in screen space; HET textures are used to control facial region visibility
+- **12/05/26:** Allow materials to use transparency based on WuWa's `UseMainTexA` flag
+- **12/16/26:** Bangs shadows using screen-space offset along light direction, then depth comparison
+- **12/18/26:** Revamped Outlines
+    - Extrudes along the normalized XY of the view-space normal instead of the full 3D normal
+    - Width: `OutlineWidth`, `MinWidth`, vertex color G channel, distance scaling
+    - Blends WuWa's `OutlineColor` and `OutlineColorTint` with my Color Burn approach
+    - Note: This is my own take, not derived from however WuWa does it
+
 ## Usage
 Refer to `src/` and `shaders/` for implementation details
 

@@ -46,6 +46,40 @@ export const config = {
         hasNrm: { value: false },
         useNrmA: { value: true }
     },
+
+    PALETTES: [ // JaredNyts
+        { // Sunrise
+            lightTint: 0xFFF3F4,
+            rimTint: 0xFFEAD4,
+            ambientTint: 0xFFFBF8,
+            shadowTint: 0xE2E5F9,
+            tintStrength: 3.0
+        },
+        { // Day
+            ambientTint: 0xFFFFFF,
+            lightTint: 0xFFF3F4,
+            rimTint: 0xFFF6F6,
+            ambientTint: 0xFFFFFF,
+            shadowTint: 0xE8EAF3,
+            tintStrength: 1.0
+        },
+        { // Sunset
+            lightTint: 0xFFDED8,
+            rimTint: 0xFFE7BC,
+            ambientTint: 0xFFF4F4,
+            shadowTint: 0xE4E2F3,
+            tintStrength: 2.75 // 1.625
+        },
+        { // Night
+            lightTint: 0xE6EFFF,
+            rimTint: 0xBAD7FF,
+            ambientTint: 0xF6F9FF,
+            shadowTint: 0xF3F7FF,
+            tintStrength: 2.0, // 1.21875 1.175 2.5
+            isCool: true
+        }
+    ],
+
     BANGS_SHADOW_UNIFORMS: {
         bangsShadowOffset: { value: 200.0 },
         bangsShadowBrightness: { value: 0.75 },
