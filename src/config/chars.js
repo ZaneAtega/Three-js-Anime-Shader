@@ -230,6 +230,14 @@ export const chars = {
     },
     Shorekeeper: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02"],
+        uniforms: {
+            Bangs: {
+                upDepth: { value: null },
+                maxRayDistance: { value: 700.0 },
+                ssShadowBrightness: { value: 0.8 },
+                ssShadowSaturation: { value: 1.4 }
+            }
+        },
         customToggleLayers: true,
         texPrefix: "T_R2T1ShouanrenMd10011",
         eyeHighlight: "highlight",

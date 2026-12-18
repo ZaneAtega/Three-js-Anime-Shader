@@ -198,7 +198,7 @@ function _applyDepthMatsHat(charOrOutfit, mesh) {
     let key = _getVisibilityKey(mesh.material);
     if (!key) return;
 
-    key = `${charOrOutfit}${key}`;
+    key = `${charOrOutfit}${key}Hat`;
 
     if (_cachedMats[key]) {
         mesh.material = [..._cachedMats[key]];

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { config as cfg } from "../config/config.js";
 import { jsonCache, getJson } from "../utils/web-utils.js";
 import { loadTex, getColor } from "../utils/three-utils.js";
+import { setupDepthTarget } from "./depth-passes.js";
 
 export const ApplyMats = instance => {
     async function warmCache() {
@@ -444,6 +445,14 @@ export const ApplyMats = instance => {
                 uniforms.useNrmA = { value: false };
 
                 switch (part) {
+                    case "Bangs":
+                        defines.RAY_STEPS = cfg.RAY_STEPS;
+                        Object.assign(uniforms, instance.activeChar.uniforms[part]);
+
+                        if (!instance.upDepthTarget) setupDepthTarget(instance, "upDepthTarget");
+                        uniforms.upDepth = { value: instance.upDepthTarget.depthTexture };
+
+                        break;
                     case "Up":
                         defines.HAS_VISIBILITY_MASK = true;
                         uniforms.visibilityMask = {

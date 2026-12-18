@@ -32,6 +32,12 @@ export const config = {
         depthScreen: { value: new Vector2(1, 1) },
         depthCam: { value: new Vector3() },
 
+        // Screen-Space Ray Marching
+        rmGap: { value: [0.5, 6.0] },
+        rmSoft: { value: [0.05, 0.3] },
+        rmEdge: { value: 0.5 },
+        rmWidth: { value: 0.03 },
+
         outlineWidthMult: { value: 1.0 },
         outlineLightInfluence: { value: 0.667 },
         outlineBurnStrength: { value: 1.0 },
@@ -88,7 +94,7 @@ export const config = {
 
     FOV: 30,
     OUTLINE_DISTANCE_MULT: 0.5,
-    RAY_STEPS: 48,
+    RAY_STEPS: 64,
     DPR_MULT: 0.75,
 
     DIR_LIGHT_INTENSITY: 0.4,

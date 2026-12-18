@@ -54,6 +54,7 @@ These links are just shortcuts. You can freely switch between characters and out
     - Width: `OutlineWidth`, `MinWidth`, vertex color G channel, distance scaling
     - Blends WuWa's `OutlineColor` and `OutlineColorTint` with my Color Burn approach
     - Note: This is my own take, not derived from however WuWa does it
+- **12/19/26:** Hats and other headwear use screen-space ray marching to cast shadows
 - **Special Effects:** Fur, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage
