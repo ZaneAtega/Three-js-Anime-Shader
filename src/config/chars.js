@@ -8,6 +8,7 @@ const defaults = { // -Z Forward, Y Up
     repeatWrapping: [],
     customToggleLayers: false,
     useEyeHighlights: true,
+    useOldEyebrowsHet: false,
     skins: [],
 
     outlineHairBurnStrength: 0.0,
@@ -99,7 +100,9 @@ export const chars = {
         customToggleLayers: true,
         texPrefix: "T_R2T1DaniyaMd10011",
         eyeHighlight: "hi1",
+
         outlineHairBurnStrength: 0.7,
+        bangsOutlineColorsBlend: 0.6,
 
         startAnim: "Shy",
         hairAnimSource: "body",
@@ -230,6 +233,7 @@ export const chars = {
         customToggleLayers: true,
         texPrefix: "T_R2T1ShouanrenMd10011",
         eyeHighlight: "highlight",
+        useOldEyebrowsHet: true,
 
         startAnim: "Nature",
         hairAnimSource: "Shy",

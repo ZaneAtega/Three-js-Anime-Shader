@@ -27,8 +27,8 @@ export const config = {
         ssRimLightThreshold: { value: 1.0 },
         ssRimThreshold: { value: 0.75 },
         rimBrightness: { value: 1.0 },
-        rimDepth: { value: null },
 
+        depthTex: { value: null },
         depthScreen: { value: new Vector2(1, 1) },
         depthCam: { value: new Vector3() },
 

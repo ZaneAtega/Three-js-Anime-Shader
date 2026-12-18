@@ -155,9 +155,7 @@ export const ApplyMats = instance => {
         switch (part) {
             case "Face":
                 defines.IS_FACE = true;
-
                 Object.assign(uniforms, cfg.BANGS_SHADOW_UNIFORMS);
-                uniforms.bangsDepth = { value: instance.bangsDepthTarget.depthTexture };
 
                 uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
                 uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
@@ -165,7 +163,9 @@ export const ApplyMats = instance => {
                 texPrefix = `${cfg.TEXTURES_PATH}Face/`;
 
                 if (!uniforms.faceHet.value) uniforms.faceHet.value = await loadTex(`${texPrefix}Face_HET.png`);
-                if (!uniforms.eyebrowsHet.value) uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET.png`);
+
+                if (!uniforms.eyebrowsHet.value)
+                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET${instance.activeChar.useOldEyebrowsHet ? "_0" : ""}.png`);
 
                 uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
@@ -557,8 +557,7 @@ export const ApplyMats = instance => {
         });
 
         if (defines.IS_BODY && part !== "Taiyangguan") {
-            mat.vertexShader = `#define USE_TANGENT_BASIS\n${mat.vertexShader}`;
-            mat.fragmentShader = `#define USE_TANGENT_BASIS\n${mat.fragmentShader}`;
+            mat.defines.USE_TANGENT_BASIS = true;
             mat.transparent = !uniforms.useMainTexA.value;
             return mat;
         }

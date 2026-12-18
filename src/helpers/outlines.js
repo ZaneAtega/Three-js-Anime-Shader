@@ -77,9 +77,8 @@ async function createOutlineClone(instance) {
     await _configureOutlineMats(
         cloneWithRenderTargets(
            instance.cachedMats[`${instance.charOrOutfit}${false}`] || await instance.materialApplier.applyMats(false, true),
-            ["rimDepth"],
-            instance.renderTargetLookup,
-            cfg.USE_SCREEN_SPACE_RIM
+            ["depthTex"],
+            instance.renderTargetLookup
         ),
 
         `${cfg.TEXTURES_PATH}${instance.skin.folder}/${instance.skin.texPrefix}`,

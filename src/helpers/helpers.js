@@ -125,7 +125,7 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
     for (const mesh in cacheKeys) {
         mats[mesh] = cloneWithRenderTargets(
             instance.cachedMats[cacheKeys[mesh][1]] || [],
-            ["rimDepth", "eyesOverlay"],
+            ["depthTex", "eyesOverlay"],
             instance.renderTargetLookup,
             mesh !== "eyeOverlayMesh"
         );

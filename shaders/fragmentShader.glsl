@@ -25,7 +25,6 @@ uniform float hairSaturation;
 
 #ifdef USE_SCREEN_SPACE_RIM
 
-uniform highp sampler2D rimDepth;
 uniform float rimWidth;
 uniform float rimLightStartOffset;
 uniform float ssRimLightThreshold;
@@ -82,6 +81,7 @@ uniform bool hasOutlineMask;
 #endif
 
 #if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
+uniform highp sampler2D depthTex;
 uniform vec2 depthScreen;
 uniform vec3 depthCam;
 #endif
@@ -95,7 +95,6 @@ uniform bool useUv4;
 uniform sampler2D faceSdf;
 uniform float faceShadowWidth;
 
-uniform highp sampler2D bangsDepth;
 uniform float bangsShadowOffset;
 uniform float bangsShadowBrightness;
 uniform float bangsShadowSaturation;
@@ -408,7 +407,7 @@ void main() {
     vec2 bangsUvOffset = bangsDir * (bangsShadowOffset / depthScreen) * (2.0 / faceZ);
 
     float bangsShadow = 1.0;
-    float bangsDepthRaw = texture2D(bangsDepth, screenUv + bangsUvOffset).r;
+    float bangsDepthRaw = texture2D(depthTex, screenUv + bangsUvOffset).r;
     if (bangsDepthRaw != 1.0) bangsShadow = linearizeDepth(bangsDepthRaw) - faceZ + 1.0;
 
     bangsShadow = clamp(bangsShadow + eyeArea, 0.0, 1.0); // negative when bangs are closer to the camera
@@ -470,7 +469,7 @@ void main() {
     float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (backlightFactor + 1.0) * (near + 1.0);
 
     vec2 rimDir = normal.xy * inversesqrt(dot(normal.xy, normal.xy) + EPSILON) * vec2(1.0, 0.5) * (rimWidth * reach);
-    float gap = (linearizeDepth(rimDepth, screenUv + rimDir) - -vViewPos.z);
+    float gap = (linearizeDepth(depthTex, screenUv + rimDir) - -vViewPos.z);
 
     if (ssRimLightThreshold == 0.0) {
         rimIntensity = gap;
