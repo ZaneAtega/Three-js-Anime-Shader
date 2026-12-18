@@ -137,6 +137,14 @@ uniform bool hasRamp;
 uniform sampler2D eyesOverlay;
 uniform float eyeVisibility;
 
+        #ifdef RAY_STEPS
+
+uniform sampler2D upDepth;
+uniform float maxRayDistance;
+uniform float raySteps;
+
+        #endif
+
     #endif
 
 uniform sampler2D hairHm;
@@ -245,7 +253,7 @@ float GTTonemap(float x);
 #if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
 float linearizeDepth(float z);
 float linearizeDepth(sampler2D depth, vec2 uv);
-#ifdef IS_FACE
+#if defined(IS_FACE) || defined(RAY_STEPS)
 float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity);
 #endif
 #endif
@@ -446,6 +454,10 @@ void main() {
     } else {
         lightIntensity = 1.0 - shadow;
     }
+
+#ifdef RAY_STEPS
+    //
+#endif
 #endif
 
     float rimIntensity = 0.0;
@@ -707,25 +719,41 @@ float linearizeDepth(sampler2D depth, vec2 uv) {
     return linearizeDepth(texture2D(depth, uv).r);
 }
 
-#ifdef IS_FACE
+    #if defined(IS_FACE) || defined(RAY_STEPS)
+
 float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity) {
     float receiverZ = linearizeDepth(gl_FragCoord.z);
     float ssShadow = 1.0;
 
+#ifdef RAY_STEPS
+    vec2 rayOffset = dir * (maxRayDistance / depthScreen) * (2.0 / receiverZ);
+    vec2 rayStep = rayOffset / raySteps;
+
+    for (int i = 1; i <= RAY_STEPS; i++) {
+        float depthRaw = texture2D(tex, uv + rayStep * float(i)).r;
+        if (depthRaw == 1.0) continue;
+
+        float sampleZ = linearizeDepth(depthRaw);
+        if (sampleZ < receiverZ - EPSILON) ssShadow = 0.0;
+    }
+#else
     vec2 uvOffset = dir * (ssShadowOffset / depthScreen) * (2.0 / receiverZ);
     float depthRaw = texture2D(tex, uv + uvOffset).r;
     if (depthRaw != 1.0) ssShadow = linearizeDepth(depthRaw) - receiverZ + 1.0;
+#endif
 
     ssShadow = clamp(ssShadow + mask, 0.0, 1.0); // negative when bangs are closer to the camera
     float ssShadowMask = (1.0 - ssShadow) * (1.0 - lightIntensity);
     lightIntensity *= ssShadow;
     return ssShadowMask;
 }
-#endif
+
+    #endif
 
 #endif
 
 #ifdef IS_HAIR
+
 vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
     vec3 r = ramp * 2.0 - 1.0;
     vec3 added = r * (mask * light);
@@ -737,4 +765,5 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
         step(vec3(0.5), ramp)
     );
 }
+
 #endif

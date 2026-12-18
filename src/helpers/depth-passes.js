@@ -104,10 +104,10 @@ export function updateDepthUniforms(
     }
 }
 
-function _applyAllDepthMats(charOrOutfit, mesh) {
-    let key = charOrOutfit;
+function _getVisibilityKey(mats) {
+    let key = "";
 
-    for (const mat of mesh.material) {
+    for (const mat of mats) {
         if (!mat.uniforms) return;
 
         if (!mat.visible) key += "0";
@@ -115,15 +115,14 @@ function _applyAllDepthMats(charOrOutfit, mesh) {
         else key += "2";
     }
 
-    if (_cachedMats[key]) {
-        mesh.material = [..._cachedMats[key]];
-        return true;
-    }
+    return key;
+}
 
+function _createMaskedDepthMats(mesh, addlCond = mat => false) {
     const mats = [];
 
     for (let mat of mesh.material) {
-        if (!mat.visible) {
+        if (!mat.visible || addlCond(mat)) {
             mats.push(HIDDEN_MAT);
             continue;
         }
@@ -147,6 +146,21 @@ function _applyAllDepthMats(charOrOutfit, mesh) {
         mats.push(mat);
     }
 
+    return mats;
+}
+
+function _applyAllDepthMats(charOrOutfit, mesh) {
+    let key = _getVisibilityKey(mesh.material);
+    if (!key) return;
+
+    key = `${charOrOutfit}${key}`;
+
+    if (_cachedMats[key]) {
+        mesh.material = [..._cachedMats[key]];
+        return true;
+    }
+
+    const mats = _createMaskedDepthMats(mesh);
     mesh.material = mats;
     _cachedMats[key] = [...mats];
     return true;
@@ -180,7 +194,25 @@ function _applyDepthMatsBangs(charOrOutfit, mesh) {
     return true;
 }
 
+function _applyDepthMatsHat(charOrOutfit, mesh) {
+    let key = _getVisibilityKey(mesh.material);
+    if (!key) return;
+
+    key = `${charOrOutfit}${key}`;
+
+    if (_cachedMats[key]) {
+        mesh.material = [..._cachedMats[key]];
+        return true;
+    }
+
+    const mats = _createMaskedDepthMats(mesh, mat => !mat.name.includes("Up"));
+    mesh.material = mats;
+    _cachedMats[key] = [...mats];
+    return true;
+}
+
 const _applyDepthMats = {
     "": _applyAllDepthMats,
-    bangs: _applyDepthMatsBangs
+    bangs: _applyDepthMatsBangs,
+    up: _applyDepthMatsHat
 };
