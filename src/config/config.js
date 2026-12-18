@@ -81,9 +81,9 @@ export const config = {
     ],
 
     BANGS_SHADOW_UNIFORMS: {
-        bangsShadowOffset: { value: 200.0 },
-        bangsShadowBrightness: { value: 0.75 },
-        bangsShadowSaturation: { value: 1.5 }
+        ssShadowOffset: { value: 200.0 },
+        ssShadowBrightness: { value: 0.75 },
+        ssShadowSaturation: { value: 1.5 }
     },
 
     FOV: 30,

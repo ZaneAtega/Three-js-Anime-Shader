@@ -95,9 +95,10 @@ uniform bool useUv4;
 uniform sampler2D faceSdf;
 uniform float faceShadowWidth;
 
-uniform float bangsShadowOffset;
-uniform float bangsShadowBrightness;
-uniform float bangsShadowSaturation;
+uniform sampler2D bangsDepth;
+uniform float ssShadowOffset;
+uniform float ssShadowBrightness;
+uniform float ssShadowSaturation;
 
 uniform sampler2D faceHet;
     #if !defined(SEE_THROUGH_BANGS) || defined(IS_EYE_OVERLAY)
@@ -244,6 +245,9 @@ float GTTonemap(float x);
 #if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
 float linearizeDepth(float z);
 float linearizeDepth(sampler2D depth, vec2 uv);
+#ifdef IS_FACE
+float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity);
+#endif
 #endif
 
 #ifdef IS_HAIR
@@ -401,18 +405,8 @@ void main() {
     angle = mix(angle - 1.0, 1.0 - angle, step(0.0, RdotL));
     lightIntensity *= smoothstep(angle - faceShadowWidth, angle + faceShadowWidth, faceShadow);
 
-    float faceZ = linearizeDepth(gl_FragCoord.z);
-
     vec2 bangsDir = normalize(lightDir.xy * NdotL + vec2(0.0, 1.0) * 0.5); // artistic top-light contribution
-    vec2 bangsUvOffset = bangsDir * (bangsShadowOffset / depthScreen) * (2.0 / faceZ);
-
-    float bangsShadow = 1.0;
-    float bangsDepthRaw = texture2D(depthTex, screenUv + bangsUvOffset).r;
-    if (bangsDepthRaw != 1.0) bangsShadow = linearizeDepth(bangsDepthRaw) - faceZ + 1.0;
-
-    bangsShadow = clamp(bangsShadow + eyeArea, 0.0, 1.0); // negative when bangs are closer to the camera
-    float bangsShadowMask = (1.0 - bangsShadow) * (1.0 - lightIntensity);
-    lightIntensity *= bangsShadow;
+    float ssShadowMask = screenSpaceShadow(bangsDir, bangsDepth, screenUv, eyeArea, lightIntensity);
 #elif defined(IS_HAIR)
     vec3 hm = texture2D(hairHm, vUv).rgb;
 
@@ -618,7 +612,7 @@ void main() {
     color *= finalLighting;
 
 #ifdef IS_FACE
-    color = mix(color, adjustSat(color * bangsShadowBrightness, bangsShadowSaturation), bangsShadowMask);
+    color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), ssShadowMask);
 #endif
 
     if (hasEmission)
@@ -713,10 +707,25 @@ float linearizeDepth(sampler2D depth, vec2 uv) {
     return linearizeDepth(texture2D(depth, uv).r);
 }
 
+#ifdef IS_FACE
+float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity) {
+    float receiverZ = linearizeDepth(gl_FragCoord.z);
+    float ssShadow = 1.0;
+
+    vec2 uvOffset = dir * (ssShadowOffset / depthScreen) * (2.0 / receiverZ);
+    float depthRaw = texture2D(tex, uv + uvOffset).r;
+    if (depthRaw != 1.0) ssShadow = linearizeDepth(depthRaw) - receiverZ + 1.0;
+
+    ssShadow = clamp(ssShadow + mask, 0.0, 1.0); // negative when bangs are closer to the camera
+    float ssShadowMask = (1.0 - ssShadow) * (1.0 - lightIntensity);
+    lightIntensity *= ssShadow;
+    return ssShadowMask;
+}
+#endif
+
 #endif
 
 #ifdef IS_HAIR
-
 vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
     vec3 r = ramp * 2.0 - 1.0;
     vec3 added = r * (mask * light);
@@ -728,5 +737,4 @@ vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
         step(vec3(0.5), ramp)
     );
 }
-
 #endif

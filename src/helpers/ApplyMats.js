@@ -155,7 +155,9 @@ export const ApplyMats = instance => {
         switch (part) {
             case "Face":
                 defines.IS_FACE = true;
+
                 Object.assign(uniforms, cfg.BANGS_SHADOW_UNIFORMS);
+                uniforms.bangsDepth = { value: null };
 
                 uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
                 uniforms.eyebrowsHet = { value: await loadTex(`${texPrefix}_EyebrowsHET.png`, false) };
