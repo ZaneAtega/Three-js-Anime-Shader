@@ -5,11 +5,11 @@ Note: Assets are downloaded on the first visit. Once cached, pages load in just 
 <p><img width="1600" height="900" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/44a498f6-60e8-482c-a2f4-1d078a1c51e6" /></p>
 <details>
 <summary>Clothing Toggles</summary>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/31d8b778-649b-4712-899c-c108c23110a0" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/b20dd25f-268f-48e3-b528-56ac17df2406" /></p>
 </details>
 <details>
 <summary>Shorekeeper's Blue "Flaming" Butterfly</summary>
-<p align="center"><img width="882" height="496" alt="Shorekeeper's Butterfly (Three.js / GLSL Anime Shader)" src="https://github.com/user-attachments/assets/fe5cd40c-3676-4973-8d73-70cc0e3dec86" /></p>
+<p align="center"><img width="882" height="496" alt="Shorekeeper's Butterfly (Three.js / GLSL Anime Shader" src="https://github.com/user-attachments/assets/8d5698de-22f2-431a-915c-6a80ad2f88d4" /></p>
 </details>
 <details>
 <summary>Denia's Arms and Legs</summary>
