@@ -2,7 +2,10 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 
 Note: Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
-<p><img width="1600" height="900" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/44a498f6-60e8-482c-a2f4-1d078a1c51e6" /></p>
+<p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/f130fcb9-19da-4e39-a179-4a10cef8371f" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/52096ae7-c89f-4cd6-a943-caada67f7201" /></p>
+<p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/1d1d01bc-e15c-4098-b6d7-9811f6119798" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/4a4dc203-7d4c-40b0-a34e-276d01249abd" /></p>
 <details>
 <summary>Clothing Toggles</summary>
 <p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/b20dd25f-268f-48e3-b528-56ac17df2406" /></p>
