@@ -3,10 +3,18 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 Note: Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
 <p><img width="1600" height="900" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/44a498f6-60e8-482c-a2f4-1d078a1c51e6" /></p>
-<p align="center"><img width="882" height="498" alt="Denia's Legs (Three.js Anime Shader)" src="https://github.com/user-attachments/assets/b17b7b0a-abbd-4a22-87bd-8d53109a879a" /></p>
-<p align="center">Clothing Toggles</p>
+<details>
+<summary>Clothing Toggles</summary>
 <p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/31d8b778-649b-4712-899c-c108c23110a0" /></p>
+</details>
+<details>
+<summary>Shorekeeper's Blue "Flaming" Butterfly</summary>
 <p align="center"><img width="882" height="496" alt="Shorekeeper's Butterfly (Three.js / GLSL Anime Shader)" src="https://github.com/user-attachments/assets/fe5cd40c-3676-4973-8d73-70cc0e3dec86" /></p>
+</details>
+<details>
+<summary>Denia's Arms and Legs</summary>
+<p align="center"><img width="882" height="498" alt="Denia's Legs (Three.js Anime Shader)" src="https://github.com/user-attachments/assets/b17b7b0a-abbd-4a22-87bd-8d53109a879a" /></p>
+</details>
 
 ## Characters
 These links are just shortcuts. You can freely switch between characters and outfits anytime.
