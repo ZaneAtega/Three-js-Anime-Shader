@@ -99,8 +99,11 @@ const _toggleLayersShorekeeper = (() => {
         butterfly.origZ = butterfly.root.position.z;
     }
 
-    function toggle() {
-        stage = (stage + 1) % STAGES;
+    function toggle(advance = true) {
+        if (!alpha) return;
+
+        if (advance)
+            stage = (stage + 1) % STAGES
 
         switch (stage) {
             case 1:

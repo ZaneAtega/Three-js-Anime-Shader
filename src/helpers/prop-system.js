@@ -4,6 +4,7 @@ import { props as propsCfg } from "../config/props.js";
 import { config as cfg } from "../config/config.js";
 import { getJson } from "../utils/web-utils.js";
 import { gltfLoader, getClip, playClip } from "./play-anim.js";
+import { customToggleLayers } from "./toggle-layers.js";
 import { updateTimeUniforms } from "../utils/three-utils.js";
 import { createButterflyMat } from "./shorekeeper-butterfly.js";
 
@@ -63,6 +64,7 @@ async function attachProps(charOrOutfit, fbxLoader, charMesh, scale, useThreeMat
     }
 
     setPropsVisibility(!useThreeMat);
+    customToggleLayers[charOrOutfit]?.(false);
 }
 
 function updateProps(delta, t) {
