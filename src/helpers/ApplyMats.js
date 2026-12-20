@@ -310,6 +310,13 @@ export const ApplyMats = instance => {
                 uniforms.subsurfaceColor = { value: getColor(colors.SubsurfaceColor) }; // [0.863, 0.46, 0.358] // [0.72, 0.51, 0.46]
                 uniforms.skinSubsurfaceColor = { value: getColor(colors.SkinSubsurfaceColor) }; // [0.863, 0.46, 0.358] // [0.72, 0.51, 0.46]
 
+                uniforms.rampSolid = { value: [
+                    scalars.SolidShadow_RampPosition ?? 0.4,
+                    scalars.SolidShadowProcess ?? 0.5,
+                    scalars.SolidShadowWidth ?? 0.8
+                ]};
+                uniforms.rampSolidStrength = { value: scalars.SolidShadowStrength ?? 1.0 };
+
                 break;
         }
     }

@@ -46,8 +46,8 @@ These links are just shortcuts. You can freely switch between characters and out
     - Post-processing Bloom using `UnrealBloomPass`
 - **05/29/26:** Stylized metallic matcap lookup using combined view and light reflection vectors instead of view-space normals
 - **11/11/26:**
-    - **Hair Shading:** A smoothstep over Half-Lambert, where WuWa's `ShadowProcess` and `ShadowWidth` set position and transition width, with HM.g and shadow offset parameters shifting the shadow edge.
-        - Main texture alpha multiplies in a solid shadow
+    - **Shadows:** A smoothstep over half-Lambert, where the main texture's alpha enforces baked occlusion and multiplies in solid shadows, with `SolidShadowProcess` controlling how much alpha is needed to reach full shadow and `SolidShadowWidth` controlling the transition.
+    - **Hair Shading:** A smoothstep over half-Lambert, where WuWa's `ShadowProcess` and `ShadowWidth` set position and transition width, with HM.g and shadow offset parameters shifting the shadow edge.
     - **Hair Highlights:** Three bands positioned by HN.g and shifted by camera pitch and grazing angle, with colors from a ramp.
         - Masking: HM.r or HM.b and rim, with strength blending from `HighlightColorIntensity` in light and `_Dark` in shadow
         - `ScaleArea` makes the bands wider and softer or narrower and sharper depending on viewing angle, never going below `Scale`.

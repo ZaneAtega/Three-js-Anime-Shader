@@ -201,6 +201,9 @@ uniform float bandAdd;
 
 #elif defined(IS_BODY)
 
+uniform vec3 rampSolid;
+uniform float rampSolidStrength;
+
 uniform sampler2D metallicMatCap;
 uniform sampler2D ftm;
 uniform bool hasFtm;
@@ -426,6 +429,7 @@ void main() {
     float lightIntensity;
 #endif
 
+
 #if defined(IS_FACE) || defined(RAY_STEPS) || defined(USE_SCREEN_SPACE_RIM)
     vec2 screenUv = gl_FragCoord.xy / depthScreen;
 #endif
@@ -493,6 +497,11 @@ void main() {
 #ifdef RAY_STEPS
     float ssShadowMask = screenSpaceShadow(vec2(0.0, 1.0), upDepth, screenUv, 0.0, lightIntensity);
 #endif
+#elif defined(IS_BODY)
+    if (useMainTexA) {
+        float solid = (min(min(baseTex.a, 0.5) * 2.0 / rampSolid.y, 1.0) - (0.5 - rampSolid.z * 0.5)) / rampSolid.z;
+        lightIntensity *= mix(1.0, clamp(solid, 0.0, 1.0), rampSolidStrength);
+    }
 #endif
 
     float rimIntensity = 0.0;
