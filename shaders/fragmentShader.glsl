@@ -245,6 +245,14 @@ uniform float invSparkleTiling;
 
     #endif
 
+#elif defined(IS_AEMEATH_FX)
+
+#define PARALLAX_STEPS 16
+
+uniform sampler2D idMap;
+// uniform sampler2D fxAlpha;
+// uniform sampler2D colorBlendMask;
+
 #endif
 
 varying vec2 vUv;
@@ -254,7 +262,7 @@ varying vec2 vUv4;
 #endif
 
 varying vec3 vNormal;
-#if defined(USE_TANGENT_BASIS) || defined(IS_EYE)
+#if defined(USE_TANGENT_BASIS)
 varying vec3 vTangent;
 varying vec3 vBitangent;
 #endif
@@ -319,6 +327,31 @@ void main() {
     float eyeHighlight2 = useMmdEyeHighlights ? 0.0 : texture2D(eyeHighlight2, vUv).r;
     vec3 eyeHighlights = (eyeHighlight + eyeHighlight2) * eyeHighlightColor;
 #endif
+#elif defined(IS_AEMEATH_FX)
+    float parallaxSteps = float(PARALLAX_STEPS);
+    float layerDepth = 1.0 / parallaxSteps;
+
+    vec3 viewDirTs = vec3(
+       dot(vViewDir, vTangent),
+       dot(vViewDir, vBitangent),
+       dot(vViewDir, vNormal)
+    );
+
+    vec2 d = (viewDirTs.xy / viewDirTs.z) * 0.9238 / (parallaxSteps * 10.0);
+    vec2 heartUv = vUv;
+    float h = 0.0;
+
+    for (int i = 0; i < PARALLAX_STEPS; i++) {
+        float belowSurface = step(h, texture2D(idMap, heartUv).b);
+        heartUv -= d * belowSurface;
+        h += layerDepth * belowSurface;
+    }
+
+    float currentDepth = texture2D(idMap, heartUv).b - h;
+    float prevDepth = texture2D(idMap, heartUv + d).b - (h - layerDepth);
+    heartUv = mix(heartUv, heartUv + d, currentDepth / (currentDepth - prevDepth));
+
+    vec4 baseTex = texture2D(base, heartUv);
 #else
     vec4 baseTex = texture2D(base, isFur ? vUv2 : vUv);
 #endif
@@ -493,7 +526,6 @@ void main() {
     } else {
         lightIntensity = 1.0 - shadow;
     }
-
 #ifdef RAY_STEPS
     float ssShadowMask = screenSpaceShadow(vec2(0.0, 1.0), upDepth, screenUv, 0.0, lightIntensity);
 #endif

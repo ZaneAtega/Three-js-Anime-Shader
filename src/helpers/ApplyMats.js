@@ -168,7 +168,7 @@ export const ApplyMats = instance => {
                 if (!uniforms.faceHet.value) uniforms.faceHet.value = await loadTex(`${texPrefix}Face_HET.png`);
 
                 if (!uniforms.eyebrowsHet.value)
-                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET${instance.activeChar.useOldEyebrowsHet ? "_0" : ""}.png`);
+                    uniforms.eyebrowsHet.value = await loadTex(`${texPrefix}Face_EyebrowsHET${instance.activeChar.useOldEyebrowsHet ? "_0" : ""}.png`, false);
 
                 uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
@@ -476,9 +476,17 @@ export const ApplyMats = instance => {
                 break;
             case "Aemeath":
                 switch (part) {
-                    case "Bangs":
-                        // defines.USE_TANGENT_BASIS = true;
-                        uniforms.hairOffset.value = [0.17619, 0.869602, 1.623412];
+                    case "Fx":
+                        defines.IS_AEMEATH_FX = true;
+                        defines.USE_TANGENT_BASIS = true;
+                        uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
+
+                        texPrefix = texPrefix.replace(part, "");
+                        // uniforms.fxAlpha = { value: await loadTex(`${texPrefix}Alpha_FX.png`, false) };
+                        uniforms.idMap = { value: await loadTex(`${texPrefix}Heart_ID.png`, false) };
+
+                        // uniforms.colorBlendMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/T_Heart_ColorBlendMask_FX.png`, false) };
+
                         break;
                 }
                 break;
@@ -579,7 +587,6 @@ export const ApplyMats = instance => {
         });
 
         if (defines.IS_BODY && part !== "Taiyangguan") {
-            mat.defines.USE_TANGENT_BASIS = true;
             mat.transparent = !uniforms.useMainTexA.value;
             return mat;
         }
@@ -590,6 +597,9 @@ export const ApplyMats = instance => {
                 mat.depthWrite = false;
             case "Tacet":
                 mat.transparent = true;
+            case "Face":
+            case "Taiyangguan":
+                delete defines.USE_TANGENT_BASIS;
                 break;
             case "BengdaiHair02":
                 mat.visible = false;
@@ -632,6 +642,7 @@ export const ApplyMats = instance => {
             }
 
             const defines = {};
+            defines.USE_TANGENT_BASIS = true;
 
             const uniforms = THREE.UniformsUtils.clone(cfg.DEFAULT_UNIFORMS);
             instance.paletteIndex = applyPaletteUniforms(cfg.PALETTES, instance.paletteIndex, uniforms);

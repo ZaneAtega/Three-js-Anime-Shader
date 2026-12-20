@@ -67,7 +67,7 @@ These links are just shortcuts. You can freely switch between characters and out
     - Note: This is my own take, not derived from however WuWa does it
 - **12/19/26:** Hats and other headwear use screen-space ray marching to cast shadows
 - **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between the R and A channels based on the light direction relative to the head's right and forward axes
-- **Special Effects:** Fur, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
+- **Special Effects:** Aemeath's Heart, Denia's Arms and Legs, Denia's Hair Sparkles, Fur, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage
 Refer to `src/` and `shaders/` for implementation details
@@ -84,5 +84,6 @@ Just show me what you're making with it! (credits appreciated)
     - Helped me figure out how some textures are meant to be used
 - [Phoebe Face Lab](https://phoebe-face-lab.vercel.app/) - See-Through Bangs
 - [Jonn](https://wheresjonn.gumroad.com/) - Went over his shader in Blender to get a general idea of how Denia's arms and legs worked
+- [丁不是三分仪](https://space.bilibili.com/354628303/) - I referenced their [Aemeath Blender project](https://www.aplaybox.com/details/model/rkhv9hm79ei0) to recreate Aemeath's heart effect
 - Claude - Shorekeeper's Butterfly: I gave it the game's textures and JSON material configurations, and it used those to figure out how the effect worked and put together a standalone demo. Impressive. Very nice. I was left with the comparatively boring job of creating the system for adding and managing character props.
 - Game Assets: HoyoToon, sentination1999, encore.moe, & startorch.academy - Saved me quite a bit of time compared to digging through game files in FModel

@@ -1,0 +1,86 @@
+{
+  "BlendMode": 0,
+  "ShadingModel": 0,
+  "Textures": {
+    "Ghost_NoiseTex": {
+      "ObjectName": "Texture2D'T_Tile_19_Vec'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Tile/T_Tile_19_Vec.1"
+    },
+    "T_Tile_19_Vec": {
+      "ObjectName": "Texture2D'T_Tile_19_Vec'",
+      "ObjectPath": "Client/Content/Aki/Effect/Texture/Tile/T_Tile_19_Vec.1"
+    }
+  },
+  "Colors": {
+    "BaseColorTint": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "Ghost_NoiseTilling": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": -0.17,
+      "Hex": "FFFF00"
+    },
+    "Ghost_NoiseColorMulti": {
+      "R": 1.5,
+      "G": 1.142041,
+      "B": 1.344691,
+      "A": 0.0,
+      "Hex": "FFFFFF"
+    },
+    "OutlineColorTint": {
+      "R": 0.317708,
+      "G": 0.239936,
+      "B": 0.239936,
+      "A": 0.0,
+      "Hex": "998686"
+    }
+  },
+  "Scalars": {
+    "Ghost_WPOsize": 20.0,
+    "Ghost_WPOTimeSpeed": -1.0,
+    "Ghost_WPOWavySize": 100.0,
+    "UseSkinBoundControl": 1.0,
+    "OutlineWidth": 0.09,
+    "InnerOutlineMulti": 500.0,
+    "InnerOutlineOffset": 0.5,
+    "OutlineClipWidth": 20.0,
+    "OutlineHoldDistance": 2.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseGhost": true,
+    "UseIDMask": false,
+    "UseVertexColorB_InnerOutline": true,
+    "UseVertexGreen_OutlineWidth": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_BlendMode": true,
+      "bOverride_TwoSided": true,
+      "bEnableAdaptiveTessellation": true,
+      "ShadingModel": "MSM_ToonOutline",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 250,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bDisableCastDynamicShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bIsBackFace": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": false,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

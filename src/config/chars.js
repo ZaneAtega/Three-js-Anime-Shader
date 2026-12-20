@@ -302,7 +302,6 @@ export const chars = {
             ]
         }
     },
-    /*
     Aemeath: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Fx", "Item", "Eye"],
         texPrefix: "T_R2T1AimisiMd10011",
@@ -312,7 +311,6 @@ export const chars = {
         startAnim: "Thinking",
         hairAnimSource: "body"
     }
-    */
 };
 
 for (let [char, cfg] of Object.entries(chars)) {

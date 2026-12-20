@@ -26,7 +26,7 @@ varying vec4 vViewPos;
 varying vec3 vViewDir;
 
 varying vec3 vNormal;
-#if defined(USE_TANGENT_BASIS) || defined(IS_EYE)
+#if defined(USE_TANGENT_BASIS)
 attribute vec4 tangent;
 varying vec3 vTangent;
 varying vec3 vBitangent;
@@ -77,9 +77,16 @@ void main() {
 	#include <skinning_vertex>
 
 	vNormal = normalize(normalMatrix * objectNormal);
-#if defined(USE_TANGENT_BASIS) || defined(IS_EYE)
-	vTangent = normalize(normalMatrix * tangent.xyz);
-	vBitangent = normalize(cross(vNormal, vTangent) * tangent.w);
+
+#if defined(USE_TANGENT_BASIS)
+	vec3 objectTangent = tangent.xyz;
+#ifdef USE_SKINNING
+	objectTangent = (skinMatrix * vec4(objectTangent, 0.0)).xyz;
+#endif
+	vec3 T = normalize(normalMatrix * objectTangent);
+	T = normalize(T - vNormal * dot(vNormal, T)); // re-orthogonalize against the skinned normal
+	vTangent = T;
+	vBitangent = normalize(cross(vNormal, T) * tangent.w);
 #endif
 
 	vViewPos = modelViewMatrix * vec4(transformed, 1.0);

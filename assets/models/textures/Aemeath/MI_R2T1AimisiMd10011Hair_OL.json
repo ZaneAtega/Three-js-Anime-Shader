@@ -1,0 +1,70 @@
+{
+  "BlendMode": 0,
+  "ShadingModel": 0,
+  "Textures": {
+    "MainTex": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Hair_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Hair_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Hair_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Hair_D.1"
+    },
+    "T_R2T1AimisiMd10011Hair_D": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Hair_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Hair_D.1"
+    }
+  },
+  "Colors": {
+    "OutlineColor": {
+      "R": 0.166053,
+      "G": 0.376188,
+      "B": 0.505208,
+      "A": 0.0,
+      "Hex": "71A5BD"
+    },
+    "OutlineColorTint": {
+      "R": 0.85098,
+      "G": 0.6,
+      "B": 0.788235,
+      "A": 0.0,
+      "Hex": "EECCE6"
+    }
+  },
+  "Scalars": {
+    "MinWidth": 0.03,
+    "OutlineWidth": 0.14,
+    "CurvatureMin": 0.0,
+    "OutlineClipWidth": 2.0,
+    "OutlineHoldDistance": 2.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseMainTex": true,
+    "UseVertexColorB_InnerOutline": true,
+    "UseVertexGreen_OutlineWidth": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_TwoSided": true,
+      "bEnableAdaptiveTessellation": true,
+      "ShadingModel": "MSM_ToonOutline",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 250,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bDisableCastDynamicShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bIsBackFace": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": true,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

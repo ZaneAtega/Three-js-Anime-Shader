@@ -1,0 +1,337 @@
+{
+  "BlendMode": 1,
+  "ShadingModel": 0,
+  "Textures": {
+    "BaseCol": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Fx01_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Fx01_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_Textbook_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_Textbook_FX.0"
+    },
+    "T_R2T1AimisiMd10011Fx01_D": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Fx01_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Fx01_D.1"
+    },
+    "Heart_ColorBlend": {
+      "ObjectName": "Texture2D'T_Heart_ColorBlendMask_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_Heart_ColorBlendMask_FX.0"
+    },
+    "T_Heart_ColorBlendMask_FX": {
+      "ObjectName": "Texture2D'T_Heart_ColorBlendMask_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_Heart_ColorBlendMask_FX.0"
+    },
+    "Heart_Mask": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Heart_ID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Heart_ID.0"
+    },
+    "T_R2T1AimisiMd10011Heart_ID": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Heart_ID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Heart_ID.0"
+    },
+    "XingHen_Tex": {
+      "ObjectName": "Texture2D'T_6XingStar_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/Star/T_6XingStar_D.1"
+    },
+    "FlowLight_ColorTex": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Alpha02_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Alpha02_FX.0"
+    },
+    "T_R2T1AimisiMd10011Alpha02_FX": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Alpha02_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Alpha02_FX.0"
+    },
+    "FlowLight_NoiseTex": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Alpha_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Alpha_FX.0"
+    },
+    "T_R2T1AimisiMd10011Alpha_FX": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Alpha_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Alpha_FX.0"
+    },
+    "Heart_FlowLight_Height": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Heart_ID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Heart_ID.0"
+    },
+    "String_Tex": {
+      "ObjectName": "Texture2D'T_Textbook_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_Textbook_FX.0"
+    },
+    "PM_Normals": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Fx_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Fx_N.1"
+    },
+    "HightLight_Normal": {
+      "ObjectName": "Texture2D'T_R2T1AimisiMd10011Fx_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleM/Aimisi/R2T1AimisiMd10011/Model/T_R2T1AimisiMd10011Fx_N.1"
+    }
+  },
+  "Colors": {
+    "FinalCol_Tint_Layer1": {
+      "R": 0.480478,
+      "G": 0.793123,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "B8E7FF"
+    },
+    "FinalCol_Tint_Layer2": {
+      "R": 0.717708,
+      "G": 0.688893,
+      "B": 0.634808,
+      "A": 1.0,
+      "Hex": "DDD9D1"
+    },
+    "FinalCol_Tint_Layer3": {
+      "R": 0.557944,
+      "G": 0.653255,
+      "B": 0.780209,
+      "A": 1.0,
+      "Hex": "C5D4E5"
+    },
+    "Heart_OutLineColor_Layer1": {
+      "R": 0.021782,
+      "G": 0.543935,
+      "B": 0.576042,
+      "A": 1.0,
+      "Hex": "28C3C8"
+    },
+    "Heart_OutLineColor_Layer2": {
+      "R": 0.5375,
+      "G": 0.287627,
+      "B": 0.296183,
+      "A": 1.0,
+      "Hex": "C29294"
+    },
+    "Heart_OutLineColor_Layer3": {
+      "R": 0.060498,
+      "G": 0.269175,
+      "B": 0.334375,
+      "A": 1.0,
+      "Hex": "458E9D"
+    },
+    "XingHen_SDFOffset_Color": {
+      "R": 0.808966,
+      "G": 0.478214,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "E9B8FF"
+    },
+    "FlowLightTex_UVSwitch": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "0000FF"
+    },
+    "FlowLight_UV": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": -0.08,
+      "Hex": "FFFF00"
+    },
+    "FlowLight_ColorTint": {
+      "R": 2.394928,
+      "G": 2.593026,
+      "B": 4.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "FlowLight_Refine": {
+      "R": 6.860456,
+      "G": 0.700774,
+      "B": -0.144762,
+      "A": 0.0,
+      "Hex": "FFDA00"
+    },
+    "FlowLightNoise_UVSwitch": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "0000FF"
+    },
+    "FlowLightNoiseUV": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FFFF00"
+    },
+    "StringsRain_Color_Bump": {
+      "R": 1.989944,
+      "G": 5.0,
+      "B": 1.641937,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "Heart_Layer1_Color1": {
+      "R": 0.783333,
+      "G": 0.381934,
+      "B": 0.268731,
+      "A": 1.0,
+      "Hex": "E5A68E"
+    },
+    "Heart_Layer1_Color2": {
+      "R": 0.0,
+      "G": 0.527481,
+      "B": 0.645833,
+      "A": 1.0,
+      "Hex": "00C0D3"
+    },
+    "Heart_Layer1_DarkColor": {
+      "R": 0.0,
+      "G": 0.124598,
+      "B": 0.7,
+      "A": 1.0,
+      "Hex": "0063DA"
+    },
+    "Heart_Layer2_Color1": {
+      "R": 1.0,
+      "G": 0.527885,
+      "B": 0.474067,
+      "A": 1.0,
+      "Hex": "FFC0B7"
+    },
+    "Heart_Layer2_Color2": {
+      "R": 1.0,
+      "G": 0.079627,
+      "B": 0.274188,
+      "A": 1.0,
+      "Hex": "FF508F"
+    },
+    "Heart_Layer2_DarkColor": {
+      "R": 0.296875,
+      "G": 0.0,
+      "B": 0.154652,
+      "A": 1.0,
+      "Hex": "94006E"
+    },
+    "Heart_Layer3_Color1": {
+      "R": 0.0,
+      "G": 0.196267,
+      "B": 0.771875,
+      "A": 1.0,
+      "Hex": "007AE4"
+    },
+    "Heart_Layer3_Color2": {
+      "R": 1.5,
+      "G": 0.0,
+      "B": 0.850187,
+      "A": 1.0,
+      "Hex": "FF00EE"
+    },
+    "Heart_Layer3_Color3": {
+      "R": 1.0,
+      "G": 0.028338,
+      "B": 0.0,
+      "A": 1.0,
+      "Hex": "FF2F00"
+    },
+    "Heart_Layer3_DarkColor": {
+      "R": 0.454167,
+      "G": 0.0,
+      "B": 0.093076,
+      "A": 1.0,
+      "Hex": "B40056"
+    }
+  },
+  "Scalars": {
+    "FinalCol_RangeMax_Layer1": 0.454285,
+    "FinalCol_RangeMax_Layer2": 0.0,
+    "FinalCol_RangeMax_Layer4": 0.670476,
+    "FinalCol_RangeMin_Layer1": 0.093332,
+    "FinalCol_RangeMin_Layer2": 0.0,
+    "FinalCol_RangeMin_Layer3": -0.698867,
+    "HeartTintColor_Layer1_Blend": 0.556191,
+    "HeartTintColor_Layer2_Blend": 1.0,
+    "HeartTintColor_Layer3_Blend": 1.0,
+    "HeartTransition_Power_Layer1": 0.0,
+    "HeartTransition_Power_Layer2": 0.0,
+    "XingHen_BumpOffset": -0.5,
+    "UVpositionX": 0.269905,
+    "UVpositionY": -0.974518,
+    "UVScaleX": 2.338782,
+    "UVScaleY": 4.490803,
+    "ShakeNoiseInt": 3.0,
+    "XingHen_FlowLight_RangeMax": 0.666667,
+    "XingHen_FlowLight_RangeMin": 0.028571,
+    "FlowLight_BumpHeight": 0.0,
+    "FlowLight_BumpHeightRadio": 0.0,
+    "FlowLightColorBlend": 0.7,
+    "FlowEffectEdge_Strength": 0.0,
+    "FlowLight_NoiseStrength": 1.0,
+    "FlowLightNoise_UseScreenUV": 0.0,
+    "FlowLightNoise_Progress": 0.0,
+    "Diamond_PannerSpeed_X": 0.0,
+    "Diamond_PannerSpeed_Y": 0.0,
+    "Diamond_Tiling": 2.0,
+    "HeartPartten_Intensity": 10.0,
+    "UseDiamond_UV_Switch": 0.8,
+    "Heart_Partten_RangeOffset": 0.661905,
+    "StructureNormal_Height": -2.0,
+    "StructureNormal_In_Intensity": 1.0,
+    "StructureNormal_In_Offset": -0.2,
+    "StructureNormal_Intensity": 1.129901,
+    "StructureNormal_Tilling": 10.0,
+    "Heart_FlowLight_Clip": 10.0,
+    "Heart_FlowLight_Frequency": 0.954255,
+    "Heart_FlowLight_Int": 6.914251,
+    "Heart_FlowLight_Offset_X": 0.0,
+    "Heart_FlowLight_Offset_Y": 0.0,
+    "Heart_FlowLight_RangeMax": 0.886618,
+    "Heart_FlowLight_RangeMin": 0.827618,
+    "Heart_FlowLight_RangeOffset": 0.0,
+    "Heart_FlowLight_Speed": 0.0,
+    "HeartSDF_Bump": -0.092381,
+    "ParallaxSteps": 16.0,
+    "Matrix": 16.0,
+    "Rain_Intensity": 70.0,
+    "Rain_Speed_Bump": 0.2,
+    "String_Speed": 0.0,
+    "StringsRain_RangeMax_Bump": 1.0,
+    "StringsRain_RangeMin_Bump": 0.0,
+    "StringsRain_Tilling_Bump": 1000.0,
+    "TexRain_BumpOffset": -2.0,
+    "Quad_Intensity": 3.5,
+    "Quad_Speed_Bump": 0.3,
+    "Quad_Tilling_Bump": 3000.0,
+    "HueShiftColor_Offset": 5.0,
+    "QuadRain_RangeMax_Bump": 0.4,
+    "QuadRain_RangeMin_Bump": 0.0,
+    "HeartDarkColor_Int_Layer1": 1.0,
+    "HeartDarkColor_Int_Layer2": 0.0,
+    "HeartDarkColor_Int_Layer3": 0.0,
+    "Heart_HighLightIntensity": 0.175,
+    "Heart_HighLightSmoothMax": 1.0,
+    "Heart_HighLightSmoothMin": 0.9,
+    "HighLight_NormalTilling": 1.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {},
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_TwoSided": true,
+      "TwoSided": true,
+      "bEnableSeparateTranslucency": true,
+      "bEnableAdaptiveTessellation": true,
+      "BlendMode": "BLEND_Masked",
+      "ShadingModel": "MSM_ToonCommon",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 200,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": false,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}
