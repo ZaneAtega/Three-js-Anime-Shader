@@ -3,12 +3,12 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 Note: Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
 <p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/f130fcb9-19da-4e39-a179-4a10cef8371f" /></p>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/52096ae7-c89f-4cd6-a943-caada67f7201" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/69fb2f06-3ba7-4a9f-8337-aaeb86b96758" /></p>
 <p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/1d1d01bc-e15c-4098-b6d7-9811f6119798" /></p>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/4a4dc203-7d4c-40b0-a34e-276d01249abd" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/7c6d5aec-5619-4779-bb50-157c5dee6dfb" /></p>
 <details>
 <summary>Clothing Toggles</summary>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/b20dd25f-268f-48e3-b528-56ac17df2406" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/4192e91b-58b4-4655-b41d-8771c3167bc2" /></p>
 </details>
 <details>
 <summary>Shorekeeper's Blue "Flaming" Butterfly</summary>
@@ -66,8 +66,7 @@ These links are just shortcuts. You can freely switch between characters and out
     - Blends WuWa's `OutlineColor` and `OutlineColorTint` with my Color Burn approach
     - Note: This is my own take, not derived from however WuWa does it
 - **12/19/26:** Hats and other headwear use screen-space ray marching to cast shadows
-- **12/20/26:** Anime face shadows using an SDF texture, mirroring UVs and blending between SDF.r and SDF.a based on the light direction relative to the head's right and forward axes
-    - Ears use the usual lighting calculation
+- **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between SDF.r and SDF.a based on the light direction relative to the head's right and forward axes
 - **Special Effects:** Fur, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage
