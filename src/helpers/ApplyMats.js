@@ -173,6 +173,10 @@ export const ApplyMats = instance => {
                 uniforms.faceSdf = { value: await loadTex(`${texPrefix}T_FemaleMFace_SDF.png`, false) };
                 uniforms.faceShadowWidth = { value: Math.max(scalars.SDFSmoothness ?? 0.025, scalars.ShadowWidth ?? 0.025) };
 
+                uniforms.headForward = { value: new THREE.Vector3() };
+                uniforms.headRight = { value: new THREE.Vector3() };
+
+                uniforms.earMask = { value: await loadTex(`${texPrefix}Face_EarMask.png`, false) };
                 uniforms.outlineMask = { value: instance.activeChar.isMmd ? await loadTex(`${texPrefix}Face_OutlineMask.png`, false) : null };
 
                 break;

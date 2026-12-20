@@ -7,7 +7,7 @@ TEXTURES_URL = "assets/models/textures/"
 
 TEXTURES = [
     "T_HairNoise_M",
-    "Face/Face_EyebrowsHET", "Face/Face_HET", "Face/Face_OutlineMask", "Face/T_FemaleMFace_SDF",
+    "Face/Face_EarMask", "Face/Face_EyebrowsHET", "Face/Face_HET", "Face/Face_OutlineMask", "Face/T_FemaleMFace_SDF",
     "Eyes/Eye_HET", "Eyes/T_HDMF_EM",
     "CharacterCubeMaps/T_MC_premake09_D"
 ]

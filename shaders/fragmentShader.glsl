@@ -96,7 +96,7 @@ uniform sampler2D outlineMask;
 uniform bool hasOutlineMask;
 #endif
 
-#if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
+#if defined(USE_SCREEN_SPACE_RIM) || defined(RAY_STEPS) || defined(IS_FACE)
 uniform highp sampler2D depthTex;
 uniform vec2 depthScreen;
 uniform vec3 depthCam;
@@ -109,7 +109,11 @@ uniform bool useUv4;
 #elif defined(IS_FACE)
 
 uniform sampler2D faceSdf;
+uniform sampler2D earMask;
 uniform float faceShadowWidth;
+
+uniform vec3 headRight;
+uniform vec3 headForward;
 
 uniform sampler2D bangsDepth;
 uniform float ssShadowOffset;
@@ -263,12 +267,12 @@ vec3 adjustSat(vec3 c, float sat) { return mix(vec3(dot(c, LUM)), c, sat); }
 float smootherstep(float e0, float e1, float x);
 float GTTonemap(float x);
 
-#if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
+#if defined(USE_SCREEN_SPACE_RIM) || defined(RAY_STEPS) || defined(IS_FACE)
 
 float linearizeDepth(float z);
 float linearizeDepth(sampler2D depth, vec2 uv);
 
-    #if defined(IS_FACE) || defined(RAY_STEPS)
+    #if defined(RAY_STEPS) || defined(IS_FACE)
 
 float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity);
 
@@ -422,20 +426,27 @@ void main() {
     float lightIntensity;
 #endif
 
-#if defined(IS_FACE) || defined(USE_SCREEN_SPACE_RIM)
+#if defined(IS_FACE) || defined(RAY_STEPS) || defined(USE_SCREEN_SPACE_RIM)
     vec2 screenUv = gl_FragCoord.xy / depthScreen;
 #endif
 
 #ifdef IS_FACE
-    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), normal));
-    float RdotL = dot(right.xy, lightDir.xy);
+    float RdotL = dot(headRight, lightDir);
+    RdotL = (RdotL < 0.0 ? -1.0 : 1.0) * max(abs(RdotL), 0.05); // The nose should always have some shadow on one side
 
-    vec2 sdfUv = vec2(mix(1.0 - vUv.x, vUv.x, step(0.0, RdotL)), vUv.y);
-    float faceShadow = texture2D(faceSdf, sdfUv).r;
+    vec2 headLightDir = vec2(RdotL, dot(headForward, lightDir));
+    headLightDir *= inversesqrt(max(dot(headLightDir, headLightDir), EPSILON));
+    float angle = acos(headLightDir.y) / PI * 2.0;
 
-    float angle = acos(RdotL) / PI * 2.0;
-    angle = mix(angle - 1.0, 1.0 - angle, step(0.0, RdotL));
-    lightIntensity *= smoothstep(angle - faceShadowWidth, angle + faceShadowWidth, faceShadow);
+    vec4 sdf = texture2D(faceSdf, vec2(RdotL >= 0.0 ? vUv.x : 1.0 - vUv.x, vUv.y));
+
+    float thresholdF = mix(-faceShadowWidth, 1.0 + faceShadowWidth, clamp(angle, 0.0, 1.0));
+    float thresholdB = mix(-faceShadowWidth, 1.0 + faceShadowWidth, clamp(angle - 1.0, 0.0, 1.0));
+
+    float sdfBlend = smoothstep(0.88, 1.12, angle);
+    float thr = mix(thresholdF, thresholdB, sdfBlend);
+    float faceLit = smoothstep(thr - faceShadowWidth, thr + faceShadowWidth, mix(sdf.r, sdf.a, sdfBlend));
+    lightIntensity = mix(faceLit, lightIntensity, texture2D(earMask, vUv).r);
 
     vec2 bangsDir = normalize(lightDir.xy * NdotL + vec2(0.0, 1.0) * 0.5); // artistic top-light contribution
     float ssShadowMask = screenSpaceShadow(bangsDir, bangsDepth, screenUv, eyeArea, lightIntensity);
@@ -647,7 +658,7 @@ void main() {
 
     color *= finalLighting;
 
-#if defined(IS_FACE) || defined(RAY_STEPS)
+#if defined(RAY_STEPS) || defined(IS_FACE)
     color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), ssShadowMask);
 #endif
 
@@ -730,7 +741,7 @@ float GTTonemap(float x) {
     return T_x * w0_x + L_x * w1_x + S_x * w2_x;
 }
 
-#if defined(USE_SCREEN_SPACE_RIM) || defined(IS_FACE)
+#if defined(USE_SCREEN_SPACE_RIM) || defined(RAY_STEPS) || defined(IS_FACE)
 
 // Convert a sampled depth-buffer value into view-space depth (distance from the camera)
 float linearizeDepth(float z) {
@@ -743,7 +754,7 @@ float linearizeDepth(sampler2D depth, vec2 uv) {
     return linearizeDepth(texture2D(depth, uv).r);
 }
 
-    #if defined(IS_FACE) || defined(RAY_STEPS)
+    #if defined(RAY_STEPS) || defined(IS_FACE)
 
         #ifdef RAY_STEPS
 
@@ -760,7 +771,7 @@ float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout floa
     float ssShadow = 1.0;
 
 #ifdef RAY_STEPS
-    vec2 rayOffset = dir * (maxRayDistance / depthScreen) * (2.0 / receiverZ);
+    vec2 rayOffset = dir * (maxRayDistance * 2.0 / (depthScreen * receiverZ));
     float occlusion = 0.0;
 
     for (int i = 0; i < RAY_STEPS; i++) {

@@ -37,7 +37,7 @@ These links are just shortcuts. You can freely switch between characters and out
 
 - **Nov. 9, 2025** (Initial commit):
     - Inverted Hull Outlines (see **12/17/26** for the current implementation)
-    - Anime face shadows using an SDF texture, switching between normal and mirrored UVs based on light direction
+    - SDF-Based Anime Face Shadows (see **12/20/26** for the current implementation)
     - Blinn-Phong Specular
     - Fresnel
     - Rim Lighting
@@ -66,6 +66,8 @@ These links are just shortcuts. You can freely switch between characters and out
     - Blends WuWa's `OutlineColor` and `OutlineColorTint` with my Color Burn approach
     - Note: This is my own take, not derived from however WuWa does it
 - **12/19/26:** Hats and other headwear use screen-space ray marching to cast shadows
+- **12/20/26:** Anime face shadows using an SDF texture, mirroring UVs and blending between SDF.r and SDF.a based on the light direction relative to the head's right and forward axes
+    - Ears use the usual lighting calculation
 - **Special Effects:** Fur, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage

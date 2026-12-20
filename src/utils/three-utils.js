@@ -206,13 +206,6 @@ function createProxyGeometry(mesh, step = 1, rotation = {}) {
     return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, visible: false }));
 }
 
-function updateTimeUniforms(t, mats, addlCond = false) {
-    if (addlCond || t === 0) return;
-
-    for (const mat of mats)
-        if (mat.uniforms?.time?.value) mat.uniforms.time.value = t;
-}
-
 const isFacingCam = (() => {
     const DEFAULT_FORWARD = [0, 1, 0];
 
@@ -225,6 +218,22 @@ const isFacingCam = (() => {
         .dot(fwd.fromArray(fwdAxis).applyQuaternion(mesh.getWorldQuaternion(quat)))
     ) > 0;
 })();
+
+function updateTimeUniforms(t, mats, addlCond = false) {
+    if (addlCond || t === 0) return;
+
+    for (const mat of mats)
+        if (mat.uniforms?.time?.value) mat.uniforms.time.value = t;
+}
+
+function updateHeadUniforms(headBone, mats) {
+    for (const mat of mats) {
+        if (!mat.uniforms?.headRight) continue;
+
+        mat.uniforms.headRight.value.set(0, 0, 1).transformDirection(headBone.matrixWorld);
+        mat.uniforms.headForward.value.set(0, 1, 0).transformDirection(headBone.matrixWorld);
+    }
+}
 
 function onWindowResize(cam, renderer, pixelRatio, renderTargets = [], composer = null) {
     const w = window.innerWidth, h = window.innerHeight;
@@ -246,6 +255,6 @@ export {
     loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
     loadTex, cloneWithRenderTargets, getColor,
     createProxyGeometry,
-    updateTimeUniforms, isFacingCam,
+    isFacingCam, updateTimeUniforms, updateHeadUniforms,
     onWindowResize
 };
