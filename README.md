@@ -66,7 +66,7 @@ These links are just shortcuts. You can freely switch between characters and out
     - Blends WuWa's `OutlineColor` and `OutlineColorTint` with my Color Burn approach
     - Note: This is my own take, not derived from however WuWa does it
 - **12/19/26:** Hats and other headwear use screen-space ray marching to cast shadows
-- **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between SDF.r and SDF.a based on the light direction relative to the head's right and forward axes
+- **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between the R and A channels based on the light direction relative to the head's right and forward axes
 - **Special Effects:** Fur, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage
