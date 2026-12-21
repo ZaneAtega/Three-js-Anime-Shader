@@ -309,7 +309,39 @@ export const chars = {
         bangsOutlineColorsBlend: 0.5,
 
         startAnim: "Thinking",
-        hairAnimSource: "body"
+        hairAnimSource: "body",
+
+        camOffset: { x: -12.25, y: 0, z: 0 },
+        controlsOffset: { x: -2, y: 1, z: 0 },
+        camDistMult: 0.975,
+
+        hitboxOffset: { x: 3, y: -1.5, z: 2.5 },
+
+        msg: "C'mon, tap me!",
+        voicelines: {
+            intro: [
+                "play_favor_word_aimisi_humanform_skill_skill01_01",
+                "play_favor_word_aimisi_humanform_skill_skill01_03",
+                "play_favor_word_aimisi_humanform_com_engage",
+                "play_favor_word_aimisi_sys_jointeam_03",
+                "play_favor_word_aimisi_humanform_skill_skill03_02",
+                "play_favor_word_aimisi_sys_gacha_02",
+                "play_favor_word_aimisi_sys_rankup04",
+                "play_favor_word_aimisi_sys_introduction",
+                "play_favor_word_aimisi_sys_rankup05"
+            ],
+            main: [
+                "play_favor_word_aimisi_humanform_skill_skill01_02",
+                "play_favor_word_aimisi_humanform_com_openbox_01",
+                "play_favor_word_aimisi_sys_dream",
+                "play_favor_word_aimisi_sys_gacha",
+                "play_favor_word_aimisi_sys_storyexp",
+                "play_favor_word_aimisi_sys_toplayer02",
+                "play_favor_word_aimisi_sys_foodhate",
+                "play_favor_word_aimisi_idle_idle03",
+                "play_favor_word_aimisi_sys_about_moning"
+            ]
+        }
     }
 };
 
