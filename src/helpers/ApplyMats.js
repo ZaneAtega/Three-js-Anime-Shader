@@ -457,6 +457,7 @@ export const ApplyMats = instance => {
 
                 switch (part) {
                     case "Bangs":
+                        defines.USE_TANGENT_BASIS = true;
                         defines.RAY_STEPS = cfg.RAY_STEPS;
                         Object.assign(uniforms, instance.activeChar.uniforms[part]);
 
@@ -476,16 +477,20 @@ export const ApplyMats = instance => {
                 break;
             case "Aemeath":
                 switch (part) {
+                    case "Bangs":
+                        // defines.USE_TANGENT_BASIS = true;
+                        uniforms.hairOffset.value = [0.17619, 0.869602, 1.623412];
+                        break;
                     case "Fx":
                         defines.IS_AEMEATH_FX = true;
                         defines.USE_TANGENT_BASIS = true;
+
                         uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
+                        uniforms.colorBlendMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/T_Heart_ColorBlendMask_FX.png`, false) };
 
                         texPrefix = texPrefix.replace(part, "");
                         // uniforms.fxAlpha = { value: await loadTex(`${texPrefix}Alpha_FX.png`, false) };
                         uniforms.idMap = { value: await loadTex(`${texPrefix}Heart_ID.png`, false) };
-
-                        // uniforms.colorBlendMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/T_Heart_ColorBlendMask_FX.png`, false) };
 
                         break;
                 }
@@ -587,19 +592,20 @@ export const ApplyMats = instance => {
         });
 
         if (defines.IS_BODY && part !== "Taiyangguan") {
+            defines.USE_TANGENT_BASIS = true;
             mat.transparent = !uniforms.useMainTexA.value;
             return mat;
         }
 
         switch (part) {
+            case "Eye":
+                defines.USE_TANGENT_BASIS = true;
+                break;
             case "Fur":
                 mat.side = THREE.DoubleSide;
                 mat.depthWrite = false;
             case "Tacet":
                 mat.transparent = true;
-            case "Face":
-            case "Taiyangguan":
-                delete defines.USE_TANGENT_BASIS;
                 break;
             case "BengdaiHair02":
                 mat.visible = false;
@@ -642,7 +648,6 @@ export const ApplyMats = instance => {
             }
 
             const defines = {};
-            defines.USE_TANGENT_BASIS = true;
 
             const uniforms = THREE.UniformsUtils.clone(cfg.DEFAULT_UNIFORMS);
             instance.paletteIndex = applyPaletteUniforms(cfg.PALETTES, instance.paletteIndex, uniforms);

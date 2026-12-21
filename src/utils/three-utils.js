@@ -226,14 +226,19 @@ function updateTimeUniforms(t, mats, addlCond = false) {
         if (mat.uniforms?.time?.value) mat.uniforms.time.value = t;
 }
 
-function updateHeadUniforms(headBone, mats) {
-    for (const mat of mats) {
-        if (!mat.uniforms?.headRight) continue;
+const updateHeadUniforms = (() => {
+    const DEFAULT_RIGHT = [0, 0, 1];
+    const DEFAULT_FORWARD = [0, 1, 0];
 
-        mat.uniforms.headRight.value.set(0, 0, 1).transformDirection(headBone.matrixWorld);
-        mat.uniforms.headForward.value.set(0, 1, 0).transformDirection(headBone.matrixWorld);
-    }
-}
+    return function(headBone, mats, right = DEFAULT_RIGHT, fwd = DEFAULT_FORWARD) {
+        for (const mat of mats) {
+            if (!mat.uniforms?.headRight) continue;
+
+            mat.uniforms.headRight.value.set(...right).transformDirection(headBone.matrixWorld);
+            mat.uniforms.headForward.value.set(...fwd).transformDirection(headBone.matrixWorld);
+        }
+    };
+})();
 
 function onWindowResize(cam, renderer, pixelRatio, renderTargets = [], composer = null) {
     const w = window.innerWidth, h = window.innerHeight;
