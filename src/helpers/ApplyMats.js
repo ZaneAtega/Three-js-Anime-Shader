@@ -487,13 +487,15 @@ export const ApplyMats = instance => {
                         uniforms.idMap = { value: await loadTex(`${texPrefix}Heart_ID.png`, false) };
 
                         uniforms.heartExposure = { value: 0.8 };
+                        uniforms.fxExposure = { value: 0.9 };
                         uniforms.enableFxColorGrading = { value: true };
 
                         break;
                     case "Item":
                         uniforms.hasEmission = { value: false };
+                    case "Up":
                     case "Down":
-                        uniforms.disableMetallic = { value: true };
+                        uniforms.useNrmA = { value: false };
                         break;
                 }
                 break;

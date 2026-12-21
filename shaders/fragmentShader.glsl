@@ -253,6 +253,7 @@ uniform float invSparkleTiling;
 #define PARALLAX_STEPS 16
 uniform sampler2D idMap;
 uniform bool enableFxColorGrading;
+uniform float fxExposure;
 uniform float heartExposure;
 
 #endif
@@ -332,30 +333,8 @@ void main() {
     ) * eyeHighlightColor;
 #endif
 #elif defined(IS_AEMEATH_FX)
-    float parallaxSteps = float(PARALLAX_STEPS);
-    float layerDepth = 1.0 / parallaxSteps;
-
-    vec3 viewDirTs = vec3(
-       dot(vViewDir, vTangent),
-       dot(vViewDir, vBitangent),
-       dot(vViewDir, vNormal)
-    );
-
-    vec2 d = (viewDirTs.xy / viewDirTs.z) * 0.9238 / (parallaxSteps * 10.0);
-    vec2 heartUv = vUv;
-    float h = 0.0;
-
-    for (int i = 0; i < PARALLAX_STEPS; i++) {
-        float belowSurface = step(h, texture2D(idMap, heartUv).b);
-        heartUv -= d * belowSurface;
-        h += layerDepth * belowSurface;
-    }
-
-    float currentDepth = texture2D(idMap, heartUv).b - h;
-    float prevDepth = texture2D(idMap, heartUv + d).b - (h - layerDepth);
-    heartUv = mix(heartUv, heartUv + d, currentDepth / (currentDepth - prevDepth));
-
-    vec4 baseTex = texture2D(base, heartUv);
+    #include <aemeath_fx>
+    return;
 #elif defined(IS_FUR)
     vec4 baseTex = texture2D(base, vUv2);
 #else
@@ -363,16 +342,6 @@ void main() {
 #endif
 
     vec3 baseColor = baseTex.rgb;
-
-#ifdef IS_AEMEATH_FX
-    if (enableFxColorGrading) {
-        float heartMask = step(0.625, vUv2.x) * (1.0 - step(0.95, vUv2.x)) * step(0.492, vUv2.y) * (1.0 - step(0.825, vUv2.y));
-        baseColor *= mix(1.0, heartExposure, heartMask);
-    }
-
-    gl_FragColor = vec4(baseColor, baseTex.a);
-    return;
-#endif
 
     if (baseTex.a < aCutoff) discard;
 
