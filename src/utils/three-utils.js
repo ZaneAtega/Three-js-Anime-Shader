@@ -50,7 +50,7 @@ function setupThree(instance, pixelRatio, insertTarget, camSettings, dirLightInt
     instance.scene = scene;
 }
 
-async function loadOrComputeTangents(url, mesh) {
+async function loadOrComputeTangents(url, mesh, uv = "uv") {
     const precomputed = await fetch(url)
         .then(r => r.ok && !r.headers.get("content-type")?.includes("text/html") ? r.arrayBuffer() : null)
         .catch(() => null);
@@ -60,7 +60,7 @@ async function loadOrComputeTangents(url, mesh) {
         return;
     }
 
-    mesh.geometry = computeMikkTSpaceTangents(mesh.geometry, MikkTSpace, "uv3", false);
+    mesh.geometry = computeMikkTSpaceTangents(mesh.geometry, MikkTSpace, uv, false);
 
     /*
     Object.assign(document.createElement("a"), {
@@ -157,9 +157,7 @@ function cloneWithRenderTargets(origMats, uniforms, textures, keep = true) {
     return mats;
 }
 
-const getColor = (c, fallback = [0.0, 0.0, 0.0], ignoreBlack = false) => (
-    c && !(ignoreBlack && [c.R, c.G, c.B].every(v => v === 0)) ? [c.R, c.G, c.B] : null
-) ?? fallback;
+const getColor = (c, fallback = [0.0, 0.0, 0.0]) => c ? [c.R, c.G, c.B] : fallback;
 
 function createProxyGeometry(mesh, step = 1, rotation = {}) {
     const positions = mesh.geometry.attributes.position;

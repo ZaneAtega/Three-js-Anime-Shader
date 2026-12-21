@@ -74,7 +74,6 @@ uniform float ssShadowSaturation;
 // Textures
 
 uniform sampler2D base;
-uniform bool isFur;
 uniform bool useMainTexA;
 uniform float aCutoff;
 uniform float gCutoff;
@@ -205,6 +204,9 @@ uniform vec3 rampSolid;
 uniform float rampSolidStrength;
 
 uniform sampler2D metallicMatCap;
+uniform bool disableMetallic;
+uniform bool useNormalsForMetallic;
+
 uniform sampler2D ftm;
 uniform bool hasFtm;
 
@@ -248,16 +250,16 @@ uniform float invSparkleTiling;
 #elif defined(IS_AEMEATH_FX)
 
 #define PARALLAX_STEPS 16
-
 uniform sampler2D idMap;
-// uniform sampler2D fxAlpha;
-// uniform sampler2D colorBlendMask;
+uniform bool enableFxColorGrading;
+uniform float heartExposure;
 
 #endif
 
 varying vec2 vUv;
+#if defined(IS_FUR) || defined(IS_AEMEATH_FX)
 varying vec2 vUv2;
-#ifdef IS_TACET
+#elif defined(IS_TACET)
 varying vec2 vUv4;
 #endif
 
@@ -323,9 +325,10 @@ void main() {
     vec4 baseTex = texture2D(base, eyeUv);
 
 #ifdef USE_EYE_HIGHLIGHTS
-    float eyeHighlight = texture2D(eyeHighlight, vUv)[useMmdEyeHighlights ? 3 : 0];
-    float eyeHighlight2 = useMmdEyeHighlights ? 0.0 : texture2D(eyeHighlight2, vUv).r;
-    vec3 eyeHighlights = (eyeHighlight + eyeHighlight2) * eyeHighlightColor;
+    vec3 eyeHighlights = (
+        texture2D(eyeHighlight, vUv)[useMmdEyeHighlights ? 3 : 0] +
+        (useMmdEyeHighlights ? 0.0 : texture2D(eyeHighlight2, vUv).r)
+    ) * eyeHighlightColor;
 #endif
 #elif defined(IS_AEMEATH_FX)
     float parallaxSteps = float(PARALLAX_STEPS);
@@ -336,8 +339,8 @@ void main() {
        dot(vViewDir, vBitangent),
        dot(vViewDir, vNormal)
     );
-
     vec2 d = (viewDirTs.xy / viewDirTs.z) * 0.9238 / (parallaxSteps * 10.0);
+
     vec2 heartUv = vUv;
     float h = 0.0;
 
@@ -352,11 +355,23 @@ void main() {
     heartUv = mix(heartUv, heartUv + d, currentDepth / (currentDepth - prevDepth));
 
     vec4 baseTex = texture2D(base, heartUv);
+#elif defined(IS_FUR)
+    vec4 baseTex = texture2D(base, vUv2);
 #else
-    vec4 baseTex = texture2D(base, isFur ? vUv2 : vUv);
+    vec4 baseTex = texture2D(base, vUv);
 #endif
 
     vec3 baseColor = baseTex.rgb;
+
+#ifdef IS_AEMEATH_FX
+    if (enableFxColorGrading) {
+        float heartMask = step(0.625, vUv2.x) * (1.0 - step(0.95, vUv2.x)) * step(0.492, vUv2.y) * (1.0 - step(0.825, vUv2.y));
+        baseColor *= mix(1.0, heartExposure, heartMask);
+    }
+
+    gl_FragColor = vec4(baseColor, baseTex.a);
+    return;
+#endif
 
     if (baseTex.a < aCutoff) discard;
 
@@ -419,7 +434,10 @@ void main() {
         normal = normalize(tbn * tangentNormal);
 #endif
 
-        metalness = max(nrm.b * step(0.5, nrm.b), useNrmA ? invNrmA * step(0.425, invNrmA) : 0.0);
+#ifdef IS_BODY
+        if (!disableMetallic)
+            metalness = max(nrm.b * step(0.5, nrm.b), useNrmA ? invNrmA * step(0.425, invNrmA) : 0.0);
+#endif
     }
 
     float NdotV = dot(normal, vViewDir);
@@ -437,12 +455,7 @@ void main() {
     if (shouldGlowRed)
         milkwayTex += vec3(1.0, 0.0, 0.18) * (facing * facing * 0.81636);
 
-    if (isDeniaChest) {
-        #include <blackhole_fragment>
-        return;
-    }
-
-    if (texture2D(milkwayMask, vUv).g > 0.5) {
+    if (isDeniaChest || texture2D(milkwayMask, vUv).g > 0.5) {
         gl_FragColor = vec4(baseColor + milkwayTex, 1.0);
         return;
     }
@@ -590,19 +603,29 @@ void main() {
 
 #ifdef IS_BODY
     float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
-    metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
+
+    if (!disableMetallic)
+        metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
 
     if (metalness > 0.0) {
-        vec3 r = normalize(
-            reflect(vViewDir, normal) +
-            reflect(lightDir, normal) * NdotL
-        );
-        float m = 2.0 * sqrt(
-            r.x * r.x +
-            r.y * r.y +
-            (r.z + 1.0) * (r.z + 1.0)
-        );
-        vec4 mc = texture2D(metallicMatCap, r.xy / m + 0.5);
+        vec2 mcUv;
+
+        if (useNormalsForMetallic) {
+            mcUv = normal.xy * 0.5 + 0.5;
+        } else {
+            vec3 r = normalize(
+                reflect(vViewDir, normal) +
+                reflect(lightDir, normal) * NdotL
+            );
+            float m = 2.0 * sqrt(
+                r.x * r.x +
+                r.y * r.y +
+                (r.z + 1.0) * (r.z + 1.0)
+            );
+            mcUv = r.xy / m + 0.5;
+        }
+
+        vec4 mc = texture2D(metallicMatCap, mcUv);
 
         float ramp = 1.07 + smootherstep(0.3, 1.0, mc.a) * (-2.58 - 1.07) - shadow;
         float metalSpec = mix(ramp * nrm.a, 1.5, step(0.99, ramp) * invNrmA);
@@ -718,13 +741,9 @@ void main() {
 
 #ifdef IS_HAIR
     color = adjustSat(color, hairSaturation);
-#else
-    if (isFur) {
-        float rim = 1.0 - abs(NdotV); // double-sided
-        rim = pow(rim, 3.25);
-        gl_FragColor = vec4(color, baseTex.r * rim);
-        return;
-    }
+#elif defined(IS_FUR)
+    gl_FragColor = vec4(color, baseTex.r * pow(1.0 - abs(NdotV), 3.25));
+    return;
 #endif
 
 #ifdef HAS_DENIA_FX

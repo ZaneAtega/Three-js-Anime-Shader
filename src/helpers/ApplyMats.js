@@ -262,8 +262,7 @@ export const ApplyMats = instance => {
 
                 break;
             case "Fur":
-                // defines.USE_UV2 = true;
-                uniforms.isFur = { value: true };
+                defines.IS_FUR = true;
                 uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Fur_M.png`) };
                 break;
             case "Tacet":
@@ -276,6 +275,7 @@ export const ApplyMats = instance => {
             case "Down":
             case "Cloth":
             case "Alpha":
+            case "Item":
             case "Body":
                 defines.IS_BODY = true;
 
@@ -486,12 +486,20 @@ export const ApplyMats = instance => {
                         defines.USE_TANGENT_BASIS = true;
 
                         uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
-                        uniforms.colorBlendMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/T_Heart_ColorBlendMask_FX.png`, false) };
+                        // uniforms.colorBlendMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/T_Heart_ColorBlendMask_FX.png`, false) };
 
                         texPrefix = texPrefix.replace(part, "");
                         // uniforms.fxAlpha = { value: await loadTex(`${texPrefix}Alpha_FX.png`, false) };
                         uniforms.idMap = { value: await loadTex(`${texPrefix}Heart_ID.png`, false) };
 
+                        uniforms.heartExposure = { value: 0.8 };
+                        uniforms.enableFxColorGrading = { value: true };
+
+                        break;
+                    case "Item":
+                        uniforms.hasEmission = { value: false };
+                    case "Down":
+                        uniforms.disableMetallic = { value: true };
                         break;
                 }
                 break;
@@ -501,6 +509,9 @@ export const ApplyMats = instance => {
         uniforms.hasSkinSubsurfaceColor = { value: uniforms.skinSubsurfaceColor?.value.some(v => v > 0) };
 
         uniforms.hasOutlineMask = { value: !!uniforms.outlineMask?.value };
+
+        if (uniforms.disableMetallic.value)
+            uniforms.metallicMatCap.value = null;
     }
 
     async function applyUniformsBasedOnDefines(part, matData, defines, uniforms) {
@@ -606,6 +617,9 @@ export const ApplyMats = instance => {
                 mat.depthWrite = false;
             case "Tacet":
                 mat.transparent = true;
+                break;
+            case "Fx":
+                if (defines.IS_AEMEATH_FX) mat.transparent = true;
                 break;
             case "BengdaiHair02":
                 mat.visible = false;

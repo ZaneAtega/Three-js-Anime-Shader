@@ -21,6 +21,7 @@ Note: Assets are downloaded on the first visit. Once cached, pages load in just 
 
 ## Characters
 These links are just shortcuts. You can freely switch between characters and outfits anytime.
+- [Aemeath](https://zaneatega.github.io/Three-js-Anime-Shader?char=aemeath)
 - [Augusta](https://zaneatega.github.io/Three-js-Anime-Shader?char=augusta)
 - [Denia](https://zaneatega.github.io/Three-js-Anime-Shader?char=denia)
     - [Default Outfit](https://zaneatega.github.io/Three-js-Anime-Shader?char=denia)
@@ -84,6 +85,6 @@ Just show me what you're making with it! (credits appreciated)
     - Helped me figure out how some textures are meant to be used
 - [Phoebe Face Lab](https://phoebe-face-lab.vercel.app/) - See-Through Bangs
 - [Jonn](https://wheresjonn.gumroad.com/) - Went over his shader in Blender to get a general idea of how Denia's arms and legs worked
-- [丁不是三分仪](https://space.bilibili.com/354628303/) - I referenced their [Aemeath Blender project](https://www.aplaybox.com/details/model/rkhv9hm79ei0) to recreate Aemeath's heart effect
+- [丁不是三分仪](https://www.aplaybox.com/details/model/rkhv9hm79ei0) - I used their Aemeath Blender project as a reference for the heart's Parallax Occlusion Mapping
 - Claude - Shorekeeper's Butterfly: I gave it the game's textures and JSON material configurations, and it used those to figure out how the effect worked and put together a standalone demo. Impressive. Very nice. I was left with the comparatively boring job of creating the system for adding and managing character props.
 - Game Assets: HoyoToon, sentination1999, encore.moe, & startorch.academy - Saved me quite a bit of time compared to digging through game files in FModel

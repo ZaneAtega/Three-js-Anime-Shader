@@ -48,9 +48,12 @@ export const config = {
 
         aCutoff: { value: 0.0 },
         gCutoff: { value: 0.0 },
-        isFur: { value: false },
+
         hasNrm: { value: false },
-        useNrmA: { value: true }
+        useNrmA: { value: true },
+
+        disableMetallic: { value: false },
+        useNormalsForMetallic: { value: false }
     },
 
     PALETTES: [ // JaredNyts

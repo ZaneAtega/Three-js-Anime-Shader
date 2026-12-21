@@ -45,17 +45,15 @@ async function _configureOutlineMats(mats, texPrefix, bangsOlColorsBlend, outlin
         mat.uniforms.minOutlineWidth = { value: scalars.MinWidth ?? 0.0 };
         if (mat.uniforms.outlineWidth.value) widths.push(mat.uniforms.outlineWidth.value);
 
-        const outlineColorTint = getColor(colors.OutlineColorTint, null); // [0.2, 0.2, 0.2]
-        const outlineColor = switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint, true);
-
-        mat.uniforms.hasOutlineColor = { value: !!outlineColor };
-        mat.uniforms.outlineColor = { value: outlineColor ?? [0.0, 0.0, 0.0] };
+        const outlineColorTint = getColor(colors.OutlineColorTint); // [0.2, 0.2, 0.2]
+        mat.uniforms.outlineColor = { value: switches.UseMainTex ? outlineColorTint : getColor(colors.OutlineColor, outlineColorTint) };
+        mat.uniforms.hasOutlineColor = { value: mat.uniforms.outlineColor.value.some(v => v > 0) };
         mat.uniforms.useOutlineColorAsTint = { value: switches.UseMainTex };
 
         if (mat.name.includes("Bangs") && bangsOlColorsBlend !== null) {
             mat.defines.USE_COLOR_BURN_OUTLINES = true;
             mat.uniforms.outlineColorsBlend = { value: bangsOlColorsBlend };
-        } else if (!outlineColor || mat.uniforms.outlineColorsBlend.value) {
+        } else if (!mat.uniforms.hasOutlineColor.value || mat.uniforms.outlineColorsBlend.value) {
             mat.defines.USE_COLOR_BURN_OUTLINES = true;
         }
     }

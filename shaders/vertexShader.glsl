@@ -16,8 +16,9 @@ vec3 getMorph2(const in int baseIndex, const in int morphTargetIndex, const in i
 }
 
 varying vec2 vUv;
+#if defined(IS_FUR) || defined(IS_AEMEATH_FX)
 varying vec2 vUv2;
-#ifdef IS_TACET
+#elif defined(IS_TACET)
 attribute vec2 uv4;
 varying vec2 vUv4;
 #endif
@@ -53,8 +54,9 @@ uniform float minOutlineWidth;
 
 void main() {
 	vUv = uv;
+#if defined(IS_FUR) || defined(IS_AEMEATH_FX)
 	vUv2 = uv2;
-#ifdef IS_TACET
+#elif defined(IS_TACET)
 	vUv4 = uv4;
 #endif
 
