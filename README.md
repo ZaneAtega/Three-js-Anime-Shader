@@ -3,7 +3,7 @@ I wanted an anime-style shader that runs on the web but couldn't find one anywhe
 Note: Assets are downloaded on the first visit. Once cached, pages load in just 1–2 seconds on PC.
 
 <p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/f130fcb9-19da-4e39-a179-4a10cef8371f" /></p>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/69fb2f06-3ba7-4a9f-8337-aaeb86b96758" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/bbe37d8e-e136-4959-802f-5cad2b658180" /></p>
 <p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/1d1d01bc-e15c-4098-b6d7-9811f6119798" /></p>
 <p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/7c6d5aec-5619-4779-bb50-157c5dee6dfb" /></p>
 <details>
@@ -47,7 +47,7 @@ These links are just shortcuts. You can freely switch between characters and out
 - **05/29/26:** Stylized metallic matcap lookup using combined view and light reflection vectors instead of view-space normals
 - **11/11/26:**
     - **Shadows:** A smoothstep over half-Lambert, where the main texture's alpha enforces baked occlusion and multiplies in solid shadows, with `SolidShadowProcess` controlling how much alpha is needed to reach full shadow and `SolidShadowWidth` controlling the transition.
-    - **Hair Shading:** A smoothstep over half-Lambert, where WuWa's `ShadowProcess` and `ShadowWidth` set position and transition width, with HM.g and shadow offset parameters shifting the shadow edge.
+    - **Hair Shading:** A smoothstep over half-Lambert with tilted normals, where WuWa's `ShadowProcess` and `ShadowWidth` set position and transition width, with HM.g and shadow offset parameters shifting the shadow edge.
     - **Hair Highlights:** Three bands positioned by HN.g and shifted by camera pitch and grazing angle, with colors from a ramp.
         - Masking: HM.r or HM.b and rim, with strength blending from `HighlightColorIntensity` in light and `_Dark` in shadow
         - `ScaleArea` makes the bands wider and softer or narrower and sharper depending on viewing angle, never going below `Scale`.
