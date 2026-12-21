@@ -12,7 +12,7 @@ uniform vec3 lightTint;
 uniform vec3 rimTint;
 uniform vec3 ambientTint;
 uniform vec3 shadowTint;
-uniform float tintStrength;
+uniform vec3 middleTint;
 uniform bool isWarmPalette;
 
 uniform float specularExp;
@@ -22,6 +22,7 @@ uniform float exposure;
 uniform float invGamma;
 uniform float saturation;
 uniform float hairSaturation;
+uniform bool enableColorGrading;
 
 #ifdef USE_SCREEN_SPACE_RIM
 
@@ -339,8 +340,8 @@ void main() {
        dot(vViewDir, vBitangent),
        dot(vViewDir, vNormal)
     );
-    vec2 d = (viewDirTs.xy / viewDirTs.z) * 0.9238 / (parallaxSteps * 10.0);
 
+    vec2 d = (viewDirTs.xy / viewDirTs.z) * 0.9238 / (parallaxSteps * 10.0);
     vec2 heartUv = vUv;
     float h = 0.0;
 
@@ -580,11 +581,8 @@ void main() {
     if (hasRamp)
 #endif
     shadow = 1.0 - lightIntensity;
-
     shadow -= min(rimIntensity, 1.0);
-    vec3 shadowTint = adjustSat(shadowTint, tintStrength);
 
-    vec3 lightTint = adjustSat(lightTint, tintStrength);
     vec3 lightColor = directionalLights[0].color * lightTint;
     vec3 directionalLight = lightIntensity * lightColor;
 
@@ -650,10 +648,10 @@ void main() {
     rimIntensity = smoothstep(rimThreshold - 0.01, rimThreshold + 0.01, rimIntensity);
 #endif
 
-    vec3 rim = rimIntensity * directionalLights[0].color * adjustSat(rimTint, tintStrength);
+    vec3 rim = rimIntensity * directionalLights[0].color * rimTint;
 
     vec3 finalLighting = directionalLight + specular + rim;
-    finalLighting += ambientLightColor * adjustSat(ambientTint, tintStrength);
+    finalLighting += ambientLightColor * ambientTint;
     finalLighting *= mix(vec3(1.0), shadowTint, shadow);
 
 #if defined(IS_OUTLINE) && defined(USE_COLOR_BURN_OUTLINES)
@@ -710,7 +708,6 @@ void main() {
     if (hasSubsurfaceColor || hasSkinSubsurfaceColor) {
         float skin = hasFtm ? step(ftmG, 0.0) : hasId ? texture2D(idMap, vUv).r : 0.0;
         float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - metalness;
-        vec3 middleTint = isWarmPalette ? (lightTint + shadowTint) * 0.5 : vec3(1.0);
 
         if (hasSubsurfaceColor)
             color = mix(baseColor, subsurfaceColor * middleTint, clamp(sss - skin, 0.0, 1.0));
@@ -733,15 +730,21 @@ void main() {
     color += eyeHighlights;
 #endif
 
-    // Color Grading
-    color *= exposure;
-    color = vec3(GTTonemap(color.r), GTTonemap(color.g), GTTonemap(color.b));
-    color = pow(color, vec3(invGamma));
-    color = adjustSat(color, saturation);
+    if (enableColorGrading)
+        color *= exposure;
 
+    color = vec3(GTTonemap(color.r), GTTonemap(color.g), GTTonemap(color.b));
+
+    if (enableColorGrading) {
+        color = pow(color, vec3(invGamma));
+
+        if (saturation != 1.0) color = adjustSat(color, saturation);
 #ifdef IS_HAIR
-    color = adjustSat(color, hairSaturation);
-#elif defined(IS_FUR)
+        if (hairSaturation != 1.0) color = adjustSat(color, hairSaturation);
+#endif
+    }
+
+#ifdef IS_FUR
     gl_FragColor = vec4(color, baseTex.r * pow(1.0 - abs(NdotV), 3.25));
     return;
 #endif
@@ -831,12 +834,13 @@ float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout floa
     float ssShadow = 1.0;
 
 #ifdef RAY_STEPS
+    float raySteps = float(RAY_STEPS);
     vec2 rayOffset = dir * (maxRayDistance * 2.0 / (depthScreen * receiverZ));
     float occlusion = 0.0;
 
     for (int i = 0; i < RAY_STEPS; i++) {
         // Sample more densely near the pixel to capture finer details that evenly spaced samples might miss
-        float s = (float(i) + 0.5) / float(RAY_STEPS);
+        float s = (float(i) + 0.5) / raySteps;
         float t = s * s;
         vec2 suv = uv + rayOffset * t;
         if (any(lessThan(suv, vec2(0.0))) || any(greaterThan(suv, vec2(1.0)))) break;

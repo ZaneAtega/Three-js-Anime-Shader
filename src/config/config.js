@@ -1,4 +1,5 @@
-import { Vector2, Vector3, MathUtils } from "three";
+import { Vector2, Vector3, MathUtils, Color } from "three";
+import { adjustSat } from "../utils/three-utils.js";
 
 export const config = {
     SHADERS_PATH: "./shaders/",
@@ -44,16 +45,13 @@ export const config = {
         outlineMaxBrightness: { value: 0.25 }, // 0.35 // Adjust this before light influence
         outlineColorsBlend: { value: 0.5 }, 
 
-        morphTextureStride: { value: 1 },
-
         aCutoff: { value: 0.0 },
         gCutoff: { value: 0.0 },
-
         hasNrm: { value: false },
         useNrmA: { value: true },
-
         disableMetallic: { value: false },
-        useNormalsForMetallic: { value: false }
+        useNormalsForMetallic: { value: false },
+        enableColorGrading: { value: true }
     },
 
     PALETTES: [ // JaredNyts
@@ -110,3 +108,15 @@ export const config = {
 };
 
 config.FOV_FACTOR = Math.tan(MathUtils.degToRad(50) / 2) / Math.tan(MathUtils.degToRad(config.FOV) / 2);
+
+for (const p of config.PALETTES) {
+    for (const [key, value] of Object.entries(p))
+        if (typeof value === "number" && key !== "tintStrength")
+            p[key] = { value: adjustSat(value, p.tintStrength) };
+
+    p.middleTint = { value: new Color().copy(p.lightTint.value).add(p.shadowTint.value).multiplyScalar(0.5) };
+    delete p.tintStrength;
+
+    p.isWarmPalette = { value: !p.isCool };
+    delete p.isCool;
+}

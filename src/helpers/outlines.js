@@ -16,6 +16,7 @@ function setOutlineBaseDistance(cam, mesh, camDistMult, uniforms) {
     viewPos.applyMatrix4(cam.matrixWorldInverse);
 
     uniforms.outlineBaseDistance = { value: -viewPos.z * cfg.OUTLINE_DISTANCE_MULT };
+    uniforms.outlineInvBaseDistance = { value: 1.0 / uniforms.outlineBaseDistance.value };
 }
 
 async function _configureOutlineMats(mats, texPrefix, bangsOlColorsBlend, outlineMesh, cachedMats, charOrOutfit) {

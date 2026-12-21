@@ -105,6 +105,15 @@ const playVoiceline = (() => {
     };
 })();
 
+function setColorGrading(mats, enable) {
+    for (const mat of mats) {
+        mat.uniforms.enableColorGrading.value = enable;
+
+        if (mat.uniforms.enableFxColorGrading)
+            mat.uniforms.enableFxColorGrading.value = enable;
+    }
+}
+
 async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls) {
     const { folder, texPrefix, parts: newParts } = skin;
     instance.skin = { folder, texPrefix };
@@ -203,15 +212,6 @@ async function switchMat(instance) {
 function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
     if (!meshMats[0].uniforms) return;
 
-    palette = {
-        lightTint: { value: new THREE.Color(palette.lightTint) },
-        rimTint: { value: new THREE.Color(palette.rimTint) },
-        ambientTint: { value: new THREE.Color(palette.ambientTint) },
-        shadowTint: { value: new THREE.Color(palette.shadowTint) },
-        tintStrength: { value: palette.tintStrength },
-        isWarmPalette: { value: !palette.isCool }
-    };
-
     for (const i in meshMats) {
         Object.assign(meshMats[i].uniforms, palette);
         if (outlineMats[i]?.uniforms) Object.assign(outlineMats[i].uniforms, palette);
@@ -221,5 +221,5 @@ function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
 
 export {
     onModelReady, postprocessing, afterModelVisible,
-    playVoiceline, handleTextureOnlyOutfits, switchMat, updatePalette
+    playVoiceline, setColorGrading, handleTextureOnlyOutfits, switchMat, updatePalette
 };

@@ -2,8 +2,6 @@
 #include <skinning_pars_vertex>
 #include <morphtarget_pars_vertex>
 
-uniform int morphTextureStride; // geometry.morphAttributes - position: 1, normal: 2, color: 3
-
 vec3 getMorph2(const in int baseIndex, const in int morphTargetIndex, const in int offset) {
 	int texelIndex = baseIndex + offset;
 	int width = int(morphTargetsTextureSize.x);
@@ -46,6 +44,8 @@ attribute vec3 color;
 	#endif
 
 uniform float outlineBaseDistance;
+uniform float outlineInvBaseDistance;
+
 uniform float outlineWidth;
 uniform float outlineWidthMult;
 uniform float minOutlineWidth;
@@ -62,7 +62,7 @@ void main() {
 
 	#include <beginnormal_vertex>
 
-	int morphBaseIndex = gl_VertexID * int(morphTextureStride);
+	int morphBaseIndex = gl_VertexID; // morphTextureStride // geometry.morphAttributes - position: 1, normal: 2, color: 3
 
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphnormal_vertex
 		if (morphTargetInfluences[i] > 0.0) objectNormal += getMorph2(morphBaseIndex, i, 1) * morphTargetInfluences[i];
@@ -98,7 +98,7 @@ void main() {
 	float colorG = color.g;
 #endif
 
-	float distScale = 1.0 + abs(-vViewPos.z / outlineBaseDistance - 1.0);
+	float distScale = 1.0 + abs(-vViewPos.z * outlineInvBaseDistance - 1.0);
 	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
 	vec2 outlineDir = vNormal.xy * inversesqrt(dot(vNormal.xy, vNormal.xy) + EPSILON);

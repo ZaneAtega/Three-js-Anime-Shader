@@ -124,6 +124,17 @@ function loadTex(url, colorSpace = THREE.SRGBColorSpace, flipY = true) {
     });
 }
 
+function adjustSat(hex, sat) {
+    const c = new THREE.Color(hex); // sRGB -> linear
+    const lum = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+
+    return c.setRGB(
+        lum + (c.r - lum) * sat,
+        lum + (c.g - lum) * sat,
+        lum + (c.b - lum) * sat
+    );
+}
+
 function cloneWithRenderTargets(origMats, uniforms, textures, keep = true) {
     const texUniforms = Object.keys(textures);
     const mats = [];
@@ -256,7 +267,7 @@ function onWindowResize(cam, renderer, pixelRatio, renderTargets = [], composer 
 export {
     HIDDEN_MAT, setupThree,
     loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
-    loadTex, cloneWithRenderTargets, getColor,
+    loadTex, adjustSat, cloneWithRenderTargets, getColor,
     createProxyGeometry,
     isFacingCam, updateTimeUniforms, updateHeadUniforms,
     onWindowResize

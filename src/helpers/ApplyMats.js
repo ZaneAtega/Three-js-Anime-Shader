@@ -91,20 +91,14 @@ export const ApplyMats = instance => {
         ]);
     }
 
-    function applyPaletteUniforms(palettes, paletteIndex, uniforms) {
-        if (paletteIndex === undefined) {
+    function applyPaletteUniforms(palettes, idx, uniforms) {
+        if (idx === undefined) {
             const hr = new Date().getHours();
-            paletteIndex = (hr > 6 && hr < 18) ? 2 : 3;
+            idx = (hr > 6 && hr < 18) ? 2 : 3;
         }
-        const palette = palettes[paletteIndex];
 
-        for (const tint of ["light", "rim", "ambient", "shadow"])
-            uniforms[`${tint}Tint`] = { value: new THREE.Color(palette[`${tint}Tint`]) };
-
-        uniforms.tintStrength = { value: palette.tintStrength };
-        uniforms.isWarmPalette = { value: !palette.isCool };
-
-        return paletteIndex;
+        Object.assign(uniforms, palettes[idx]);
+        return idx;
     };
 
     function setBandUniforms(uniforms, scalars) {
@@ -664,7 +658,7 @@ export const ApplyMats = instance => {
             const defines = {};
 
             const uniforms = THREE.UniformsUtils.clone(cfg.DEFAULT_UNIFORMS);
-            instance.paletteIndex = applyPaletteUniforms(cfg.PALETTES, instance.paletteIndex, uniforms);
+            instance.paletteIdx = applyPaletteUniforms(cfg.PALETTES, instance.paletteIdx, uniforms);
             uniforms.base = { value: await loadTex(`${texPrefix}_D.png`) };
 
             if (instance.activeChar.repeatWrapping.includes(part))
