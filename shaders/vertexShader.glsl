@@ -25,7 +25,7 @@ varying vec4 vViewPos;
 varying vec3 vViewDir;
 
 varying vec3 vNormal;
-#if defined(USE_TANGENT_BASIS)
+#ifdef USE_TANGENT_BASIS
 attribute vec4 tangent;
 varying vec3 vTangent;
 varying vec3 vBitangent;
@@ -65,13 +65,13 @@ void main() {
 	int morphBaseIndex = gl_VertexID; // morphTextureStride // geometry.morphAttributes - position: 1, normal: 2, color: 3
 
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphnormal_vertex
-		if (morphTargetInfluences[i] > 0.0) objectNormal += getMorph2(morphBaseIndex, i, 1) * morphTargetInfluences[i];
+		if (morphTargetInfluences[i] != 0.0) objectNormal += getMorph2(morphBaseIndex, i, 1) * morphTargetInfluences[i];
 	}
 
 	#include <begin_vertex>
 
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphtarget_vertex
-		if (morphTargetInfluences[i] > 0.0) transformed += getMorph2(morphBaseIndex, i, 0) * morphTargetInfluences[i];
+		if (morphTargetInfluences[i] != 0.0) transformed += getMorph2(morphBaseIndex, i, 0) * morphTargetInfluences[i];
 	}
 
 	#include <skinbase_vertex>
@@ -80,13 +80,13 @@ void main() {
 
 	vNormal = normalize(normalMatrix * objectNormal);
 
-#if defined(USE_TANGENT_BASIS)
+#ifdef USE_TANGENT_BASIS
 	vec3 objectTangent = tangent.xyz;
 #ifdef USE_SKINNING
 	objectTangent = (skinMatrix * vec4(objectTangent, 0.0)).xyz;
 #endif
-	vec3 T = normalize(normalMatrix * objectTangent);
-	T = normalize(T - vNormal * dot(vNormal, T)); // re-orthogonalize against the skinned normal
+	vec3 T = normalize(mat3(modelViewMatrix) * objectTangent);
+	T = normalize(T - vNormal * dot(vNormal, T)); // re-orthogonalize
 	vTangent = T;
 	vBitangent = normalize(cross(vNormal, T) * tangent.w);
 #endif

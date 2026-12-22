@@ -12,16 +12,13 @@ uniform vec3 lightTint;
 uniform vec3 rimTint;
 uniform vec3 ambientTint;
 uniform vec3 shadowTint;
-uniform vec3 middleTint;
 uniform bool isWarmPalette;
 
 uniform float specularExp;
-uniform float metallicBrightness;
 
 uniform float exposure;
 uniform float invGamma;
 uniform float saturation;
-uniform float hairSaturation;
 uniform bool enableColorGrading;
 
 #ifdef USE_SCREEN_SPACE_RIM
@@ -56,7 +53,19 @@ uniform float outlineColorsBlend;
 
 #endif
 
-#if defined(RAY_STEPS) || defined(IS_FACE)
+#ifdef IS_BODY
+
+uniform vec3 middleTint;
+uniform float metallicBrightness;
+
+#elif defined(IS_HAIR)
+
+uniform float hairSaturation;
+
+#elif defined(IS_FACE) || defined(RAY_STEPS)
+
+uniform float ssShadowBrightness;
+uniform float ssShadowSaturation;
 
     #ifdef RAY_STEPS
 
@@ -66,9 +75,6 @@ uniform float rmEdge;
 uniform float rmWidth;
 
     #endif
-
-uniform float ssShadowBrightness;
-uniform float ssShadowSaturation;
 
 #endif
 
@@ -81,10 +87,11 @@ uniform float gCutoff;
 
 uniform sampler2D nrm;
 uniform bool hasNrm;
-uniform bool useNrmA;
 
-uniform vec3 emissionColor;
 uniform bool hasEmission;
+uniform vec3 emissionColor;
+uniform float emissionStrength;
+uniform float emissionScale;
 
 #ifdef HAS_VISIBILITY_MASK
 uniform sampler2D visibilityMask;
@@ -103,9 +110,7 @@ uniform vec3 depthCam;
 #endif
 
 #ifdef IS_TACET
-
 uniform bool useUv4;
-
 #elif defined(IS_FACE)
 
 uniform sampler2D faceSdf;
@@ -141,28 +146,26 @@ uniform bool useMmdEyeHighlights;
 uniform sampler2D eyeHet;
     #endif
 
-#else
+#elif defined(IS_HAIR) || defined(IS_BODY)
 
 uniform sampler2D ramp;
 uniform bool hasRamp;
 
-#endif
+    #ifdef IS_HAIR
 
-#ifdef IS_HAIR
-
-    #ifdef IS_BANGS
+        #ifdef IS_BANGS
 
 uniform sampler2D eyesOverlay;
 uniform float eyeVisibility;
 
-        #ifdef RAY_STEPS
+            #ifdef RAY_STEPS
 
 uniform sampler2D upDepth;
 uniform float maxRayDistance;
 
-        #endif
+            #endif
 
-    #endif
+        #endif
 
 uniform sampler2D hairHm;
 uniform bool disableHairHighlights;
@@ -199,13 +202,13 @@ uniform vec3 bandBright;
 
 uniform float bandAdd;
 
-#elif defined(IS_BODY)
+    #elif defined(IS_BODY)
 
 uniform vec3 rampSolid;
 uniform float rampSolidStrength;
 
 uniform sampler2D metallicMatCap;
-uniform bool disableMetallic;
+uniform bool useNrmA;
 uniform bool useNormalsForMetallic;
 
 uniform sampler2D ftm;
@@ -219,6 +222,14 @@ uniform bool hasSubsurfaceColor;
 
 uniform vec3 skinSubsurfaceColor;
 uniform bool hasSkinSubsurfaceColor;
+
+    #endif
+
+#elif defined(IS_AEMEATH_FX)
+
+#define PARALLAX_STEPS 16
+uniform sampler2D idMap;
+uniform float heartExposure;
 
 #endif
 
@@ -248,14 +259,6 @@ uniform float invSparkleTiling;
 
     #endif
 
-#elif defined(IS_AEMEATH_FX)
-
-#define PARALLAX_STEPS 16
-uniform sampler2D idMap;
-uniform bool enableFxColorGrading;
-uniform float fxExposure;
-uniform float heartExposure;
-
 #endif
 
 varying vec2 vUv;
@@ -266,7 +269,7 @@ varying vec2 vUv4;
 #endif
 
 varying vec3 vNormal;
-#if defined(USE_TANGENT_BASIS)
+#ifdef USE_TANGENT_BASIS
 varying vec3 vTangent;
 varying vec3 vBitangent;
 #endif
@@ -350,6 +353,16 @@ void main() {
         if (dot(gDiff, gDiff) < gCutoff * gCutoff) discard;
     }
 
+    if (hasEmission && baseTex.a >= 0.8) {
+        vec3 em = baseColor * emissionColor * emissionStrength;
+
+        if (enableColorGrading)
+            em *= emissionScale;
+
+        gl_FragColor = vec4(em, 1.0); 
+        return;
+    }
+
 #ifdef IS_OUTLINE
     if (hasOutlineMask && texture2D(outlineMask, vUv).r == 0.0) discard;
 
@@ -393,7 +406,10 @@ void main() {
 
     vec4 nrm = hasNrm ? texture2D(nrm, vUv) : vec4(0.5, 0.5, 0.0, 0.0);
     float invNrmA = 1.0 - nrm.a;
+
+#ifdef IS_BODY
     float metalness = 0.0;
+#endif
 
     if (hasNrm) {
 #ifdef USE_TANGENT_BASIS
@@ -405,8 +421,7 @@ void main() {
 #endif
 
 #ifdef IS_BODY
-        if (!disableMetallic)
-            metalness = max(nrm.b * step(0.5, nrm.b), useNrmA ? invNrmA * step(0.425, invNrmA) : 0.0);
+        metalness = max(nrm.b * step(0.5, nrm.b), useNrmA ? invNrmA * step(0.425, invNrmA) : 0.0);
 #endif
     }
 
@@ -570,9 +585,7 @@ void main() {
 
 #ifdef IS_BODY
     float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
-
-    if (!disableMetallic)
-        metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
+    metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
 
     if (metalness > 0.0) {
         vec2 mcUv;
@@ -692,9 +705,6 @@ void main() {
     color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), ssShadowMask);
 #endif
 
-    if (hasEmission)
-        color *= mix(vec3(1.0), emissionColor * 1.1, step(0.8, baseTex.a) * 0.97);
-
 #if defined(IS_EYE) && defined(USE_EYE_HIGHLIGHTS)
     color += eyeHighlights;
 #endif
@@ -766,7 +776,7 @@ const float S0 = 0.532; // m + l0;
 float GTTonemap(float x) {
     float S_x = P - (P - S1) * exp(-C2 * (x - S0) * invP);
     float L_x = m + a * (x - m);
-    float w2_x = step(m + l, x);
+    float w2_x = step(S0, x);
     float w0_x = 1.0 - smoothstep(0.0, m, x);
     float w1_x = 1.0 - w0_x - w2_x;
     float T_x = m * pow(x * invM, c) + b;

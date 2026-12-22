@@ -105,14 +105,7 @@ const playVoiceline = (() => {
     };
 })();
 
-function setColorGrading(mats, enable) {
-    for (const mat of mats) {
-        mat.uniforms.enableColorGrading.value = enable;
-
-        if (mat.uniforms.enableFxColorGrading)
-            mat.uniforms.enableFxColorGrading.value = enable;
-    }
-}
+const setColorGrading = (mats, enable) => mats.forEach(mat => mat.uniforms.enableColorGrading.value = enable);
 
 async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls) {
     const { folder, texPrefix, parts: newParts } = skin;

@@ -47,9 +47,9 @@ export const config = {
 
         aCutoff: { value: 0.0 },
         gCutoff: { value: 0.0 },
+        emissionScale: { value: 0.9 },
         hasNrm: { value: false },
         useNrmA: { value: true },
-        disableMetallic: { value: false },
         useNormalsForMetallic: { value: false },
         enableColorGrading: { value: true }
     },
@@ -114,8 +114,8 @@ for (const p of config.PALETTES) {
         if (typeof value === "number" && key !== "tintStrength")
             p[key] = { value: adjustSat(value, p.tintStrength) };
 
-    p.middleTint = { value: new Color().copy(p.lightTint.value).add(p.shadowTint.value).multiplyScalar(0.5) };
     delete p.tintStrength;
+    p.middleTint = { value: new Color().copy(p.lightTint.value).add(p.shadowTint.value).multiplyScalar(0.5) };
 
     p.isWarmPalette = { value: !p.isCool };
     delete p.isCool;

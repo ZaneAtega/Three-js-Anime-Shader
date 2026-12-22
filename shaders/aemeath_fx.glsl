@@ -24,18 +24,15 @@ heartUv = mix(heartUv, heartUv + d, currentDepth / (currentDepth - prevDepth));
 vec4 baseTex = texture2D(base, heartUv);
 vec3 aemeathFx = baseTex.rgb;
 vec3 heart = aemeathFx;
-if (enableFxColorGrading) heart *= heartExposure;
 
-vec3 pane = mix(
-    heart,
-    vec3(0.4, 0.93, 1.0), // glass color
-    clamp(0.12 + pow(1.0 - clamp(viewDirTs.z, 0.0, 1.0), 2.0) * 0.2, 0.0, 1.0) // extra at grazing angles
-); 
+if (enableColorGrading) {
+    heart *= heartExposure;
+    aemeathFx *= emissionScale;
+}
 
-vec2 across = vec2(0.819, 0.574);
-float sheen = dot(vUv, across) * 20.0 + dot(viewDirTs.xy, across) * 2.5;
-pane = mix(pane, vec3(1.0), smoothstep(0.2, 1.0, sin(sheen)) * 0.12);
-heart = mix(heart, pane, 0.7);
+float g = 1.0 - max(dot(vec3(0.0, 0.0, 1.0), viewDirTs), 0.0);
+float g2 = g * g;
+float F = 0.04 + 0.96 * (g2 * g2 * g);
+heart = mix(heart, vec3(1.0), F);
 
-float heartMask = step(0.625, vUv2.x) * (1.0 - step(0.95, vUv2.x)) * step(0.492, vUv2.y) * (1.0 - step(0.825, vUv2.y));
-gl_FragColor = vec4(mix(aemeathFx * fxExposure, heart, heartMask), baseTex.a);
+gl_FragColor = vec4(mix(aemeathFx, heart, step(0.5, vUv2.x)), baseTex.a);

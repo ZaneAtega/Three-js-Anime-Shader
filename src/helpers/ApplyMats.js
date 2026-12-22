@@ -45,6 +45,7 @@ export const ApplyMats = instance => {
                             break;
                         case "Denia":
                         case "Denia_2":
+                        case "Aemeath":
                             urls.push(`${texPrefix}_FTM.png`);
                             shouldHaveFtm = true;
                         default:
@@ -279,6 +280,7 @@ export const ApplyMats = instance => {
                         break;
                     case "Denia":
                     case "Denia_2":
+                    case "Aemeath":
                         uniforms.ftm = { value: await loadTex(`${texPrefix}_FTM.png`, false) };
                     default:
                         uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
@@ -487,12 +489,11 @@ export const ApplyMats = instance => {
                         uniforms.idMap = { value: await loadTex(`${texPrefix}Heart_ID.png`, false) };
 
                         uniforms.heartExposure = { value: 0.8 };
-                        uniforms.fxExposure = { value: 0.9 };
                         uniforms.enableFxColorGrading = { value: true };
 
                         break;
                     case "Item":
-                        uniforms.hasEmission = { value: false };
+                        uniforms.emissionColor.value = [1, 1, 1];
                     case "Up":
                     case "Down":
                         uniforms.useNrmA = { value: false };
@@ -503,11 +504,7 @@ export const ApplyMats = instance => {
 
         uniforms.hasSubsurfaceColor = { value: uniforms.subsurfaceColor?.value.some(v => v > 0) };
         uniforms.hasSkinSubsurfaceColor = { value: uniforms.skinSubsurfaceColor?.value.some(v => v > 0) };
-
         uniforms.hasOutlineMask = { value: !!uniforms.outlineMask?.value };
-
-        if (uniforms.disableMetallic.value)
-            uniforms.metallicMatCap.value = null;
     }
 
     async function applyUniformsBasedOnDefines(part, matData, defines, uniforms) {
@@ -670,8 +667,10 @@ export const ApplyMats = instance => {
 
             const emissionColor = colors.EmissionColor;
 
-            if (emissionColor && uniforms.useMainTexA.value && emissionColor.R + emissionColor.G + emissionColor.B > 0)
+            if (emissionColor && uniforms.useMainTexA.value && emissionColor.R + emissionColor.G + emissionColor.B > 0) {
                 uniforms.emissionColor = { value: [emissionColor.R, emissionColor.G, emissionColor.B] };
+                uniforms.emissionStrength = { value: scalars.EmissionStrength ?? 1.0 };
+            }
 
             uniforms.hasEmission = { value: !!uniforms.emissionColor?.value };
 
