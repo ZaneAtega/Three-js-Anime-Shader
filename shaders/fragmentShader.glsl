@@ -408,6 +408,7 @@ void main() {
     float invNrmA = 1.0 - nrm.a;
 
 #ifdef IS_BODY
+    float allMetalness = 0.0;
     float metalness = 0.0;
 #endif
 
@@ -421,7 +422,10 @@ void main() {
 #endif
 
 #ifdef IS_BODY
-        metalness = max(nrm.b * step(0.5, nrm.b), useNrmA ? invNrmA * step(0.425, invNrmA) : 0.0);
+        float metalnessB = nrm.b * step(0.5, nrm.b);
+        float metalnessA = invNrmA * step(0.425, invNrmA);
+        allMetalness = max(metalnessB, metalnessA);
+        metalness = useNrmA ? allMetalness : metalnessB;
 #endif
     }
 
@@ -586,8 +590,9 @@ void main() {
 #ifdef IS_BODY
     float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
     metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
+    allMetalness = max(allMetalness, metalness);
 
-    if (metalness > 0.0) {
+    if (allMetalness > 0.0) {
         vec2 mcUv;
 
         if (useNormalsForMetallic) {
@@ -610,12 +615,12 @@ void main() {
         float ramp = 1.07 + smootherstep(0.3, 1.0, mc.a) * (-2.58 - 1.07) - shadow;
         float metalSpec = mix(ramp * nrm.a, 1.5, step(0.99, ramp) * invNrmA);
         metalSpec *= mix(1.0, 0.2, shadow);
-        spec = mix(spec, metalSpec, metalness);
+        spec = mix(spec, metalSpec, allMetalness);
 
         baseColor = mix(baseColor, baseColor * adjustSat(mc.rgb, 0.0).r, metalness);
         baseColor *= 1.0 + metalness * metallicBrightness;
 
-        vec3 F0 = mix(vec3(0.04), baseColor, metalness);
+        vec3 F0 = mix(vec3(0.04), baseColor, allMetalness);
         vec3 F = F0 + (1.0 - F0) * schlickFactor;
         specular *= spec * F;
     } else {
@@ -689,7 +694,7 @@ void main() {
 #elif defined(IS_BODY)
     if (hasSubsurfaceColor || hasSkinSubsurfaceColor) {
         float skin = hasFtm ? step(ftmG, 0.0) : hasId ? texture2D(idMap, vUv).r : 0.0;
-        float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - metalness;
+        float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - allMetalness;
 
         if (hasSubsurfaceColor)
             color = mix(baseColor, subsurfaceColor * middleTint, clamp(sss - skin, 0.0, 1.0));
