@@ -251,10 +251,11 @@ export const ApplyMats = instance => {
                 break;
             case "Taiyangguan":
                 uniforms.metallicBrightness = { value: 3.0 };
+            case "Alpha":
+                uniforms.useMainTexA = { value: false };
             case "Up":
             case "Down":
             case "Cloth":
-            case "Alpha":
             case "Item":
             case "Body":
                 defines.IS_BODY = true;
@@ -307,6 +308,7 @@ export const ApplyMats = instance => {
                 uniforms.metallicBrightness.value = 1.4;
 
                 switch (part) {
+
                     case "Tacet":
                         delete defines.IS_TACET;
                         break;
@@ -429,7 +431,7 @@ export const ApplyMats = instance => {
                 }
                 break;
             case "Shorekeeper":
-                uniforms.useNrmA = { value: false };
+                if (defines.IS_BODY) uniforms.useNrmA = { value: false };
 
                 switch (part) {
                     case "Bangs":
@@ -480,12 +482,11 @@ export const ApplyMats = instance => {
                 }
                 break;
             case "Anna":
-                if (defines.IS_BODY) {
+                if (defines.IS_BODY)
                     uniforms.useNrmA = { value: false };
-                    uniforms.useMainTexA = { value: part !== "Alpha" };
-                } else if (part === "Bangs") {
+                else if (part === "Bangs")
                     uniforms.disableThirdBand.value = true;
-                }
+
                 break;
         }
 

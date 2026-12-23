@@ -390,9 +390,7 @@ for (let [char, cfg] of Object.entries(chars)) {
     chars[char] = cfg;
 }
 
-for (const char of Object.values(chars)) {
-    for (const [parent, keys] of Object.entries(char.addlInherit)) {
+for (const char of Object.values(chars))
+    for (const [parent, keys] of Object.entries(char.addlInherit))
         for (const key of keys)
             char[key] = chars[parent][key];
-    }
-}

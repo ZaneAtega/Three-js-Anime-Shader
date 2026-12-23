@@ -7,7 +7,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { CopyShader } from "three/addons/shaders/CopyShader.js";
 
 import { config as cfg } from "../config/config.js";
-import { attachProps, setPropsVisibility } from "./prop-system.js";
+import { attachProps, setPropsColorGrading, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { createProxyGeometry, cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
 import { chars } from "../config/chars.js";
@@ -17,16 +17,21 @@ import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 async function onModelReady(instance) {
     await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
 
+    if (instance.bloomPass) {
+        setColorGrading([instance.mesh.material, instance.outlineMesh.material, instance.eyeOverlayMesh.material], instance.bloomPass.enabled);
+        setPropsColorGrading(instance.bloomPass.enabled);
+    }
+
     instance.mesh.visible = true;
     instance.outlineMesh.visible = instance.eyeOverlayMesh.visible = !instance.useThreeMat;
     if (instance.hitbox) instance.hitbox.visible = !instance.useThreemat;
 
-    instance.canvas.style.backgroundColor = instance.activeChar.bg;
+    instance.isSmthLoading = false;
 
     if (instance.isFullyVisible && !instance.useThreeMat)
         instance.MouseDownActions.requestVoiceline(true, "intro");
 
-    instance.isSmthLoading = false;
+    instance.canvas.style.backgroundColor = instance.activeChar.bg;
 }
 
 function postprocessing(instance) {
@@ -107,7 +112,10 @@ const playVoiceline = (() => {
     };
 })();
 
-const setColorGrading = (mats, enable) => mats.forEach(mat => mat.uniforms.enableColorGrading.value = enable);
+const setColorGrading = (matGroups, enable) => matGroups.forEach(group => {
+    for (const mat of group)
+        if (mat.uniforms) mat.uniforms.enableColorGrading.value = enable;
+});
 
 async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls) {
     const { folder, texPrefix, parts: newParts } = skin;
