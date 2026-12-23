@@ -337,7 +337,7 @@ void main() {
 
 #ifdef IS_BODY
     vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
-    if (ftm.r < 0.5) discard;
+    if (useMainTexA && ftm.r < 0.5) discard;
 #endif
 
     if (hasEmission && baseTex.a >= 0.8) {
@@ -738,7 +738,7 @@ void main() {
 #endif
 
 #ifdef IS_BODY
-    gl_FragColor = vec4(color, useMainTexA ? 1.0 : baseTex.a);
+    gl_FragColor = vec4(color, useMainTexA ? 1.0 : (hasFtm ? ftm.r : baseTex.a));
 #else
     gl_FragColor = vec4(color, 1.0);
 #endif

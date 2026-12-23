@@ -334,6 +334,7 @@ export const ApplyMats = instance => {
                         uniforms.useVisibilityMask = { value: false };
                         uniforms.outlineMask = { value: await loadTex(`${texPrefix}_OutlineMask.png`, false) };
                         uniforms.sparkleTiling = { value: 8.0 };
+                        uniforms.useMainTexA = { value: false };
                         break;
                     case "Hair":
                         defines.HAS_DENIA_FX = true;
@@ -583,9 +584,8 @@ export const ApplyMats = instance => {
 
         if (defines.IS_BODY && part !== "Taiyangguan") {
             defines.USE_TANGENT_BASIS = true;
-            mat.transparent = !uniforms.useMainTexA.value;
 
-            if (instance.charOrOutfit === "Anna" && part === "Alpha")
+            if (mat.transparent = !uniforms.useMainTexA.value)
                 mat.side = THREE.DoubleSide;
 
             return mat;
