@@ -5,10 +5,10 @@ Note: Assets are downloaded on the first visit. Once cached, pages load in just 
 <p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/f130fcb9-19da-4e39-a179-4a10cef8371f" /></p>
 <p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/bbe37d8e-e136-4959-802f-5cad2b658180" /></p>
 <p align="center"><img width="882" height="496" alt="" src="https://github.com/user-attachments/assets/1d1d01bc-e15c-4098-b6d7-9811f6119798" /></p>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/7c6d5aec-5619-4779-bb50-157c5dee6dfb" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/b3c0a442-f0d2-4413-adcc-02201e57c9e7" /></p>
 <details>
 <summary>Clothing Toggles</summary>
-<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/4192e91b-58b4-4655-b41d-8771c3167bc2" /></p>
+<p align="center"><img width="882" height="496" alt="Anime-Style Shading of 3D Models (Three.js / GLSL)" src="https://github.com/user-attachments/assets/b69c2b48-67ce-4981-bf3c-b047fc601fab" /></p>
 </details>
 <details>
 <summary>Shorekeeper's Blue "Flaming" Butterfly</summary>
