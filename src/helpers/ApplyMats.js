@@ -38,21 +38,14 @@ export const ApplyMats = instance => {
                 case "Cloth":
                 case "Alpha":
                 case "Body":
-                    let shouldHaveFtm = false;
+                    if (instance.activeChar.isMmd) break;
 
-                    switch (instance.charOrOutfit) {
-                        case "Denia_3":
-                            break;
-                        case "Denia":
-                        case "Denia_2":
-                        case "Aemeath":
-                            urls.push(`${texPrefix}_FTM.png`);
-                            shouldHaveFtm = true;
-                        default:
-                            urls.push(`${texPrefix}_N.png`);
+                    urls.push(`${texPrefix}_N.png`);
+
+                    if (instance.activeChar.hasFtm) {
+                        urls.push(`${texPrefix}_FTM.png`);
+                        urls.push(`${texPrefix}_ID.png`);
                     }
-
-                    if (!shouldHaveFtm) urls.push(`${texPrefix}_ID.png`);
 
                     break;
             }
@@ -270,20 +263,14 @@ export const ApplyMats = instance => {
                 uniforms.useNrmA = { value: true };
                 uniforms.useNormalsForMetallic = { value: false };
 
-                switch (instance.charOrOutfit) {
-                    case "Denia_3":
-                    case "Denia_4":
-                        break;
-                    case "Denia":
-                    case "Denia_2":
-                    case "Aemeath":
-                        uniforms.ftm = { value: await loadTex(`${texPrefix}_FTM.png`, false) };
-                    default:
-                        uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
-                }
+                if (!instance.activeChar.isMmd)
+                    uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
 
-                uniforms.hasFtm = { value: !!uniforms.ftm?.value };
+                if (instance.activeChar.hasFtm)
+                    uniforms.ftm = { value: await loadTex(`${texPrefix}_FTM.png`, false) };
+
                 uniforms.hasNrm = { value: !!uniforms.nrm?.value };
+                uniforms.hasFtm = { value: !!uniforms.ftm?.value };
 
                 if (uniforms.hasNrm.value) {
                     uniforms.metallicMatCap = {
@@ -325,6 +312,7 @@ export const ApplyMats = instance => {
                         delete defines.IS_TACET;
                         break;
                 }
+
                 break;
             case "Galbrena":
                 switch (part) {
@@ -470,7 +458,6 @@ export const ApplyMats = instance => {
             case "Aemeath":
                 switch (part) {
                     case "Bangs":
-                        // defines.USE_TANGENT_BASIS = true;
                         uniforms.hairOffset.value = [0.17619, 0.869602, 1.623412];
                         break;
                     case "Fx":

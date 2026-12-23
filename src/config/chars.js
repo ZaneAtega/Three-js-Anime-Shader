@@ -7,6 +7,7 @@ const defaults = { // -Z Forward, Y Up
 
     repeatWrapping: [],
     customToggleLayers: false,
+    hasFtm: false,
     useEyeHighlights: true,
     useOldEyebrowsHet: false,
     skins: [],
@@ -99,6 +100,7 @@ export const chars = {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Fur", "Eye"],
         customToggleLayers: true,
         texPrefix: "T_R2T1DaniyaMd10011",
+        hasFtm: true,
         eyeHighlight: "hi1",
 
         outlineHairBurnStrength: 0.7,
@@ -305,6 +307,7 @@ export const chars = {
     Aemeath: {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Fx", "Item", "Eye"],
         texPrefix: "T_R2T1AimisiMd10011",
+        hasFtm: true,
         eyeHighlight: "eye_highlight",
         bangsOutlineColorsBlend: 0.5,
 
@@ -359,10 +362,12 @@ for (let [char, cfg] of Object.entries(chars)) {
     for (const [name, skin] of Object.entries(cfg.skins))
         cfg.skins[name] = { folder: name, ...skin };
 
-    if (cfg.isMmd)
+    if (cfg.isMmd) {
+        cfg.hasFtm = false;
         [cfg.headRotAxis, cfg.headRotAxisUpDown, cfg.headForward] = ["y", "x", "z"];
-    else
+    } else {
         cfg.headForward = ["x", "y", "z"].find(axis => axis !== cfg.headRotAxis && axis !== cfg.headRotAxisUpDown);
+    }
 
     cfg.headOffsetY = headOffsetY ? MathUtils.degToRad(headOffsetY) : 0;
 

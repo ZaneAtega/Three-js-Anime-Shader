@@ -284,15 +284,10 @@ float linearizeDepth(float z);
 float linearizeDepth(sampler2D depth, vec2 uv);
 
     #if defined(RAY_STEPS) || defined(IS_FACE)
-
 float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity);
-
         #ifdef RAY_STEPS
-
 float ssOcclusion(float d);
-
         #endif
-
     #endif
 
 #endif
