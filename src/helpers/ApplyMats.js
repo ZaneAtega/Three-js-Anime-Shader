@@ -209,19 +209,11 @@ export const ApplyMats = instance => {
             case "Hair":
                 defines.IS_HAIR = true;
 
+                uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
                 uniforms.disableHairHighlights = { value: false };
                 uniforms.outlineBurnStrength = { value: instance.activeChar.outlineHairBurnStrength };
 
-                uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
-                texPrefix = texPrefix.replace(part, "");
-
-                if (part !== "Bangs") {
-                    uniforms.hasRamp = { value: false };
-                    break;
-                }
-
-                uniforms.ramp = { value: await loadTex(`${texPrefix}_Skin.png`, THREE.SRGBColorSpace, false) };
-                uniforms.hasRamp = { value: !!uniforms.ramp.value };
+                uniforms.hasRamp = { value: part === "Bangs" };
                 if (!uniforms.hasRamp.value) break;
 
                 uniforms.hairShadow = { value: [
@@ -242,6 +234,7 @@ export const ApplyMats = instance => {
                 ]};
 
                 uniforms.hasBands = { value: false };
+                texPrefix = texPrefix.replace(part, "");
 
                 for (const [band, path] of Object.entries({
                     bandUv: `${texPrefix}Bangs_HN.png`,
@@ -273,6 +266,9 @@ export const ApplyMats = instance => {
             case "Item":
             case "Body":
                 defines.IS_BODY = true;
+
+                uniforms.useNrmA = { value: true };
+                uniforms.useNormalsForMetallic = { value: false };
 
                 switch (instance.charOrOutfit) {
                     case "Denia_3":

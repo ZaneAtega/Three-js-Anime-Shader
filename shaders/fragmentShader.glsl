@@ -21,6 +21,13 @@ uniform float invGamma;
 uniform float saturation;
 uniform bool enableColorGrading;
 
+#ifdef IS_BODY
+uniform vec3 middleTint;
+uniform float metallicBrightness;
+#elif defined(IS_HAIR)
+uniform float hairSaturation;
+#endif
+
 #ifdef USE_SCREEN_SPACE_RIM
 
 uniform float rimWidth;
@@ -53,16 +60,7 @@ uniform float outlineColorsBlend;
 
 #endif
 
-#ifdef IS_BODY
-
-uniform vec3 middleTint;
-uniform float metallicBrightness;
-
-#elif defined(IS_HAIR)
-
-uniform float hairSaturation;
-
-#elif defined(IS_FACE) || defined(RAY_STEPS)
+#if defined(RAY_STEPS) || defined(IS_FACE)
 
 uniform float ssShadowBrightness;
 uniform float ssShadowSaturation;
@@ -146,28 +144,25 @@ uniform bool useMmdEyeHighlights;
 uniform sampler2D eyeHet;
     #endif
 
-#elif defined(IS_HAIR) || defined(IS_BODY)
+#elif defined(IS_HAIR) 
 
-uniform sampler2D ramp;
-uniform bool hasRamp;
-
-    #ifdef IS_HAIR
-
-        #ifdef IS_BANGS
+    #ifdef IS_BANGS
 
 uniform sampler2D eyesOverlay;
 uniform float eyeVisibility;
 
-            #ifdef RAY_STEPS
+        #ifdef RAY_STEPS
 
 uniform sampler2D upDepth;
 uniform float maxRayDistance;
 
-            #endif
-
         #endif
 
+    #endif
+
 uniform sampler2D hairHm;
+
+uniform bool hasRamp;
 uniform bool disableHairHighlights;
 
 uniform vec3 hairShadow;
@@ -202,7 +197,7 @@ uniform vec3 bandBright;
 
 uniform float bandAdd;
 
-    #elif defined(IS_BODY)
+#elif defined(IS_BODY)
 
 uniform vec3 rampSolid;
 uniform float rampSolidStrength;
@@ -222,8 +217,6 @@ uniform bool hasSubsurfaceColor;
 
 uniform vec3 skinSubsurfaceColor;
 uniform bool hasSkinSubsurfaceColor;
-
-    #endif
 
 #elif defined(IS_AEMEATH_FX)
 

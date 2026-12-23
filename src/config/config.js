@@ -49,8 +49,6 @@ export const config = {
         gCutoff: { value: 0.0 },
         emissionScale: { value: 0.9 },
         hasNrm: { value: false },
-        useNrmA: { value: true },
-        useNormalsForMetallic: { value: false },
         enableColorGrading: { value: true }
     },
 
