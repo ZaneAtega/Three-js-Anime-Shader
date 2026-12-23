@@ -11,6 +11,7 @@ const defaults = { // -Z Forward, Y Up
     useEyeHighlights: true,
     useOldEyebrowsHet: false,
     skins: [],
+    bg: null,
 
     outlineHairBurnStrength: 0.0,
     bangsOutlineColorsBlend: 0.0,
@@ -345,6 +346,15 @@ export const chars = {
                 "play_favor_word_aimisi_sys_about_moning"
             ]
         }
+    },
+    Anna: {
+        "parts": ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye", "Alpha", "Tacet"],
+        "texPrefix": "T_R2T1AnnaMd10011",
+        "hasFtm": true,
+        eyeHighlight: "eyehi",
+
+        "startAnim": "Complain",
+        "hairAnimSource": "body"
     }
 };
 

@@ -1,0 +1,53 @@
+{
+  "BlendMode": 1,
+  "ShadingModel": 0,
+  "Textures": {
+    "Mask": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Eye_HET'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Eye_HET.0"
+    },
+    "T_R2T1AnnaMd10011Eye_HET": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Eye_HET'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Eye_HET.0"
+    }
+  },
+  "Colors": {
+    "ParallaxOffset": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "000000"
+    }
+  },
+  "Scalars": {
+    "ParallaxHeight": 0.15,
+    "ParallaxScale": 0.8,
+    "EyeScale": 0.8,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseParallax": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bEnableAdaptiveTessellation": true,
+      "BlendMode": "BLEND_Masked",
+      "ShadingModel": "MSM_ToonCommon",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 190,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bDisableCastDynamicShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true
+    }
+  },
+  "HasTopDiffuse": false,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

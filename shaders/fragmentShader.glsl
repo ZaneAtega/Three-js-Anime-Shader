@@ -81,7 +81,6 @@ uniform float rmWidth;
 uniform sampler2D base;
 uniform bool useMainTexA;
 uniform float aCutoff;
-uniform float gCutoff;
 
 uniform sampler2D nrm;
 uniform bool hasNrm;
@@ -173,6 +172,7 @@ uniform sampler2D bandUv;
 uniform sampler2D bandNoise;
 uniform sampler2D bandRamp;
 uniform bool hasBands;
+uniform bool disableThirdBand;
 
 uniform vec3 bandFlow;
 uniform vec3 bandEdge;
@@ -333,13 +333,12 @@ void main() {
 #endif
 
     vec3 baseColor = baseTex.rgb;
-
     if (baseTex.a < aCutoff) discard;
 
-    if (gCutoff > 0.0) {
-        vec3 gDiff = baseColor - vec3(0.0, 1.0, 0.0);
-        if (dot(gDiff, gDiff) < gCutoff * gCutoff) discard;
-    }
+#ifdef IS_BODY
+    vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
+    if (ftm.r < 0.5) discard;
+#endif
 
     if (hasEmission && baseTex.a >= 0.8) {
         vec3 em = baseColor * emissionColor * emissionStrength;
@@ -576,8 +575,7 @@ void main() {
     vec3 specular = lightColor;
 
 #ifdef IS_BODY
-    float ftmG = hasFtm ? texture2D(ftm, vUv).g : 0.0;
-    metalness = max(metalness, smootherstep(0.7, 1.0, ftmG));
+    metalness = max(metalness, smootherstep(0.7, 1.0, ftm.g));
     allMetalness = max(allMetalness, metalness);
 
     if (allMetalness > 0.0) {
@@ -673,7 +671,9 @@ void main() {
 
         color = hairBand(baseColor, texture2D(bandRamp, vec2(u.x, 0.125)).rgb, masks.x, light.x);
         color = hairBand(color, texture2D(bandRamp, vec2(u.y, 0.375)).rgb, masks.y, light.y);
-        color = hairBand(color, texture2D(bandRamp, vec2(u.z, 0.625)).rgb, masks.z, light.z);
+
+        if (!disableThirdBand)
+            color = hairBand(color, texture2D(bandRamp, vec2(u.z, 0.625)).rgb, masks.z, light.z);
     } else if (!disableHairHighlights) {
         // Highlight Old, but its colour is hand-picked per character in the blend:
         // a fixed near-white turns dark hair into plastic, so the sheen follows the hair colour instead
@@ -681,7 +681,7 @@ void main() {
     }
 #elif defined(IS_BODY)
     if (hasSubsurfaceColor || hasSkinSubsurfaceColor) {
-        float skin = hasFtm ? step(ftmG, 0.0) : hasId ? texture2D(idMap, vUv).r : 0.0;
+        float skin = hasFtm ? step(ftm.g, 0.0) : hasId ? texture2D(idMap, vUv).r : 0.0;
         float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - allMetalness;
 
         if (hasSubsurfaceColor)

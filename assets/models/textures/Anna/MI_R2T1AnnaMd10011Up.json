@@ -1,0 +1,376 @@
+{
+  "BlendMode": 1,
+  "ShadingModel": 0,
+  "Textures": {
+    "MainTex": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_MC_premake16_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/CharacterCubeMaps/T_MC_premake16_D.1"
+    },
+    "T_R2T1AnnaMd10011Up01_D": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_D.1"
+    },
+    "MaskTex": null,
+    "None": null,
+    "TypeMask": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_FTM'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_FTM.0"
+    },
+    "T_R2T1AnnaMd10011Up01_FTM": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_FTM'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_FTM.0"
+    },
+    "RegionIDTex": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_RGID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_RGID.0"
+    },
+    "T_R2T1AnnaMd10011Up01_RGID": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_RGID'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_RGID.0"
+    },
+    "Ramp": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011_Skin'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011_Skin.0"
+    },
+    "T_R2T1AnnaMd10011_Skin": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011_Skin'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011_Skin.0"
+    },
+    "PM_Normals": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_N.1"
+    },
+    "Normal_Roughness_Metallic": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up01_N'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up01_N.1"
+    },
+    "MatCapTex": {
+      "ObjectName": "Texture2D'T_MC_premake16_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/CharacterCubeMaps/T_MC_premake16_D.1"
+    },
+    "T_MC_premake16_D": {
+      "ObjectName": "Texture2D'T_MC_premake16_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/CommonTexture/CharacterCubeMaps/T_MC_premake16_D.1"
+    },
+    "R_Noise_A_Mask": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Down_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Down_FX.0"
+    },
+    "T_R2T1AnnaMd10011Down_FX": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Down_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Down_FX.0"
+    },
+    "Second_RGB": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Down01_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Down01_FX.0"
+    },
+    "T_R2T1AnnaMd10011Down01_FX": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Down01_FX'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Down01_FX.0"
+    }
+  },
+  "Colors": {
+    "SkinColor": {
+      "R": 0.975,
+      "G": 0.954517,
+      "B": 0.905361,
+      "A": 1.0,
+      "Hex": "FDFAF5"
+    },
+    "SkinSubsurfaceColor": {
+      "R": 0.752941,
+      "G": 0.662745,
+      "B": 0.607843,
+      "A": 1.0,
+      "Hex": "E1D5CD"
+    },
+    "SubsurfaceColor": {
+      "R": 0.302083,
+      "G": 0.277902,
+      "B": 0.396875,
+      "A": 0.0,
+      "Hex": "9590A9"
+    },
+    "Damage_Dirty_ColorTint": {
+      "R": 0.155208,
+      "G": 0.141955,
+      "B": 0.139474,
+      "A": 1.0,
+      "Hex": "6E6968"
+    },
+    "Damage_Dirty_SkinColorTint": {
+      "R": 0.359375,
+      "G": 0.24877,
+      "B": 0.230226,
+      "A": 1.0,
+      "Hex": "A28984"
+    },
+    "Damage_Skin_ColorTint": {
+      "R": 1.0,
+      "G": 0.714713,
+      "B": 0.746617,
+      "A": 1.0,
+      "Hex": "FFDCE1"
+    },
+    "PBRSpecularColor": {
+      "R": 0.958284,
+      "G": 0.675797,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FBD7FF"
+    },
+    "Sparkle_UV_Switch": {
+      "R": 1.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FF0000"
+    },
+    "HueShiftValue": {
+      "R": 0.481212,
+      "G": 0.491593,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "B9BAFF"
+    },
+    "SparkleColor": {
+      "R": 1.0,
+      "G": 1.0,
+      "B": 1.0,
+      "A": 1.0,
+      "Hex": "FFFFFF"
+    },
+    "0_FresnelColor": {
+      "R": 0.566667,
+      "G": 0.550139,
+      "B": 0.564282,
+      "A": 0.0,
+      "Hex": "C7C4C6"
+    },
+    "1_FresnelColor": {
+      "R": 0.633333,
+      "G": 0.604911,
+      "B": 0.615239,
+      "A": 0.0,
+      "Hex": "D1CCCE"
+    },
+    "Noise_UVSwitch": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 1.0,
+      "A": 0.0,
+      "Hex": "0000FF"
+    },
+    "NoiseUV": {
+      "R": 0.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "000000"
+    },
+    "SecondTex_UVSwitch": {
+      "R": 1.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FF0000"
+    },
+    "Second_UV": {
+      "R": 15.0,
+      "G": 10.0,
+      "B": 0.1,
+      "A": 0.1,
+      "Hex": "19FFFF59"
+    },
+    "Second_ColorTint": {
+      "R": 1.0,
+      "G": 0.0,
+      "B": 0.0,
+      "A": 1.0,
+      "Hex": "FF0000"
+    },
+    "Second_Refine": {
+      "R": 5.0,
+      "G": 3.0,
+      "B": 0.0,
+      "A": 0.0,
+      "Hex": "FFFF00"
+    },
+    "SkinBaseColor": {
+      "R": 0.96,
+      "G": 0.875294,
+      "B": 0.771429,
+      "A": 1.0,
+      "Hex": "FBF1E4"
+    },
+    "SkinBaseColorNight": {
+      "R": 0.960784,
+      "G": 0.941177,
+      "B": 0.85,
+      "A": 1.0,
+      "Hex": "FBF9EE"
+    }
+  },
+  "Scalars": {
+    "SkinBlendFactor": 1.0,
+    "SolidShadowSaturation": 1.0,
+    "SolidShadowView": 1.0,
+    "CurveRamp": 2.0,
+    "RampIndex": 0.5,
+    "0_RampID": 2.0,
+    "0_RampInt": 0.5,
+    "1_RampID": 2.0,
+    "1_RampInt": 0.5,
+    "2_RampID": 2.0,
+    "2_RampInt": 0.5,
+    "3_RampID": 3.0,
+    "3_RampInt": 0.5,
+    "4_RampID": 0.0,
+    "4_RampInt": 0.2,
+    "RampInt": 0.3,
+    "SkinMax": 4.0,
+    "SkinMin": 4.0,
+    "ShadowWidthUseID": 1.0,
+    "0_ShadowWidth": 0.3,
+    "1_ShadowWidth": 0.2,
+    "2_ShadowWidth": 0.1,
+    "3_ShadowWidth": 0.2,
+    "4_ShadowWidth": 0.2,
+    "ShadowWidth": 1.0,
+    "SolidShadowWidth": 0.8,
+    "SolidShadowStrength": 0.1,
+    "SolidShadowProcess": 0.9,
+    "ShadowProcess": 0.55,
+    "DamageIntensity": 0.0,
+    "Damage_Dirty_Intensity": 1.0,
+    "Damage_Skin_Intensity": 0.5,
+    "PBRRateIntensity": 1.0,
+    "EdgeEnvBRDFIntensity": 0.5,
+    "SpecularPower": 2.0,
+    "MetalSpecularPower": 8.0,
+    "0_Metallic": 0.0,
+    "0_Roughness": 0.0,
+    "0_Spec_Int": 1.0,
+    "0_Spec_Smooth": 1.0,
+    "0_Spec_Width": 0.5,
+    "1_Metallic": 0.0,
+    "1_Roughness": 0.0,
+    "1_Spec_Int": 1.0,
+    "1_Spec_Smooth": 1.0,
+    "1_Spec_Width": 0.9,
+    "2_Metallic": 0.0,
+    "2_Roughness": 0.0,
+    "2_Spec_Int": 1.0,
+    "2_Spec_Smooth": 1.0,
+    "2_Spec_Width": 0.9,
+    "3_Metallic": 0.0,
+    "3_Roughness": 0.0,
+    "3_Spec_Int": 1.0,
+    "3_Spec_Smooth": 1.0,
+    "3_Spec_Width": 0.5,
+    "4_Roughness": 0.0,
+    "4_Spec_Int": 5.0,
+    "NonMetallicMatCapInt": 1.0,
+    "MetalMatCapInt": 5.0,
+    "MetalMatCapBack": 4.0,
+    "UseTexNormal": 1.0,
+    "ExtraMatcapMax": 2.0,
+    "ExtraMatcapMin": 0.0,
+    "MatcapMaxMip": 5.0,
+    "AnisotropyMax": 0.0,
+    "AnisotropyMin": 0.0,
+    "PBRAnisotropyU": 0.0,
+    "PBRAnisotropyV": 0.0,
+    "UsePixelTangent": 5.0,
+    "DualSpecBackIntensity": 3.0,
+    "SparkleMax": 1.0,
+    "SparkleMin": 1.0,
+    "SparkleTiling": 7.0,
+    "SparkleColorful": 0.0,
+    "SparkleIntensity": 1.0,
+    "SparkleIntensityMax": 2.0,
+    "SparkleStrength(FOV)": 80.0,
+    "step": 0.1,
+    "SparkleTimeSpeed": 0.0,
+    "SparkleRangeMode": 1.0,
+    "SparkleRange": 0.4,
+    "SparkleSoft": 0.5,
+    "SparkleBaseLuminance": 0.0,
+    "FFT_SparkIntensity": 0.5,
+    "FFT_SparkThreshold": 0.2,
+    "UseSparkleFOVStrength": 0.0,
+    "FresnelMax": 1.0,
+    "FresnelMin": 1.0,
+    "FresnelIntensity": 1.0,
+    "0_FresnelRangeMax": 0.5,
+    "0_FresnelRangeMin": 0.1,
+    "0_FresnelRangePower": 1.0,
+    "UseFresnel1": 0.5,
+    "1_FresnelRangeMax": 0.2,
+    "1_FresnelRangeMin": 0.1,
+    "1_FresnelRangePower": 1.0,
+    "UseUVGradient_DYN": 1.0,
+    "UvGradientProcess": 0.26,
+    "BaseSphereLightInt": 0.3,
+    "ShdaowSphereLightInt": 0.8,
+    "ShowSphereLightMask": 0.0,
+    "NoiseStrength": 1.0,
+    "FresnelRim_RimRange": 5.0,
+    "FresnelRim_Smooth": 0.333333,
+    "Second_BumpHeight": 0.5,
+    "Second_BumpHeightRadio": 0.2,
+    "UVGradientSkinInt": 0.95,
+    "LightOffset_Pitch": -20.0,
+    "UseLightOffset_Yaw_DYN": 1.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseToonMask": true,
+    "UseMainTexA": true,
+    "UseTypeMask": true,
+    "UseRegionID": true,
+    "DebugID": false,
+    "UseBlendParameter": true,
+    "UseRampColor": true,
+    "UseOnlySkinRampColor": true,
+    "UseRampIDMask": true,
+    "UseNormalMap": true,
+    "UsePBR": true,
+    "UsePBR_inPC": false,
+    "UseDoubleSpecular": true,
+    "UseMatCap": true,
+    "Use_SkinPBR_Wet": true,
+    "UseSparkle": true,
+    "UseSparkle_OnlyInPC": true,
+    "UseFresnel": true,
+    "UseUVGradient": true,
+    "UseEffectMaterial": true,
+    "UseSecond": true,
+    "UseBumpOffset": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bOverride_BlendMode": true,
+      "bEnableAdaptiveTessellation": true,
+      "BlendMode": "BLEND_Masked",
+      "ShadingModel": "MSM_ToonCommon",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 180,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true
+    }
+  },
+  "HasTopDiffuse": true,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

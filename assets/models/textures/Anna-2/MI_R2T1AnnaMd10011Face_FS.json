@@ -1,0 +1,39 @@
+{
+  "BlendMode": 0,
+  "ShadingModel": 0,
+  "Textures": {},
+  "Colors": {
+    "PositionOffset": {
+      "R": -0.171429,
+      "G": -0.019595,
+      "B": -0.261905,
+      "A": 0.0,
+      "Hex": "000000"
+    }
+  },
+  "Scalars": {
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {},
+  "Properties": {
+    "BasePropertyOverrides": {
+      "bEnableSeparateTranslucency": true,
+      "bEnableAdaptiveTessellation": true,
+      "ShadingModel": "MSM_ToonFace",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 190,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bUsedWithSkeletalMesh": true,
+      "bSupportsUBInstancing": true,
+      "bUsedWithMorphTargets": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": false,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": true
+}

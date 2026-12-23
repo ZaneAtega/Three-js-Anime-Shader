@@ -1,0 +1,49 @@
+{
+  "BlendMode": 0,
+  "ShadingModel": 0,
+  "Textures": {},
+  "Colors": {
+    "OutlineColor": {
+      "R": 0.125001,
+      "G": 0.053676,
+      "B": 0.042411,
+      "A": 1.0,
+      "Hex": "63413A"
+    }
+  },
+  "Scalars": {
+    "OutlineWidth": 0.12,
+    "InnerOutlineMulti": 600.0,
+    "InnerOutlineOffset": 0.5,
+    "OutlineClipWidth": 1.2,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseCurvature": false,
+    "UseVertexColorB_InnerOutline": true,
+    "UseVertexGreen_OutlineWidth": true,
+    "UseClipSpaceOutline": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bEnableAdaptiveTessellation": true,
+      "ShadingModel": "MSM_ToonOutline",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 250,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bDisableCastDynamicShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bIsBackFace": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": false,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": true
+}

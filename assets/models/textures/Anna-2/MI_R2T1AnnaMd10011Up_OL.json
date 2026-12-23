@@ -1,0 +1,68 @@
+{
+  "BlendMode": 0,
+  "ShadingModel": 0,
+  "Textures": {
+    "MainTex": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up02_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up02_D.1"
+    },
+    "PM_Diffuse": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up02_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up02_D.1"
+    },
+    "T_R2T1AnnaMd10011Up02_D": {
+      "ObjectName": "Texture2D'T_R2T1AnnaMd10011Up02_D'",
+      "ObjectPath": "Client/Content/Aki/Character/Role/FemaleXL/Anna/R2T1AnnaMd10011/Model/T_R2T1AnnaMd10011Up02_D.1"
+    }
+  },
+  "Colors": {
+    "OutlineColor": {
+      "R": 0.0625,
+      "G": 0.0625,
+      "B": 0.0625,
+      "A": 1.0,
+      "Hex": "464646"
+    },
+    "OutlineColorTint": {
+      "R": 0.3625,
+      "G": 0.314737,
+      "B": 0.358762,
+      "A": 0.0,
+      "Hex": "A298A2"
+    }
+  },
+  "Scalars": {
+    "MinWidth": 0.03,
+    "OutlineWidth": 0.12,
+    "OutlineClipWidth": 1.5,
+    "OutlineHoldDistance": 2.0,
+    "RefractionDepthBias": 0.0
+  },
+  "Switches": {
+    "UseMainTex": true,
+    "UseVertexColorB_InnerOutline": true,
+    "UseVertexGreen_OutlineWidth": true
+  },
+  "Properties": {
+    "bHasStaticPermutationResource": true,
+    "BasePropertyOverrides": {
+      "bEnableAdaptiveTessellation": true,
+      "ShadingModel": "MSM_ToonOutline",
+      "OpacityMaskClipValue": 0.3333,
+      "RenderQueue": 250,
+      "bCastRayTracedShadows": true,
+      "bIsOnlyForSkeletalMesh": true,
+      "bDisableCastDynamicShadows": true,
+      "bUsedWithSkeletalMesh": true,
+      "bUsedWithMorphTargets": true,
+      "bIsBackFace": true,
+      "bUseFullPrecision": true
+    }
+  },
+  "HasTopDiffuse": true,
+  "HasTopNormals": false,
+  "HasTopSpecularMasks": false,
+  "HasTopEmissive": false,
+  "IsTranslucent": false,
+  "IsNull": false
+}

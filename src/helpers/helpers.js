@@ -21,6 +21,8 @@ async function onModelReady(instance) {
     instance.outlineMesh.visible = instance.eyeOverlayMesh.visible = !instance.useThreeMat;
     if (instance.hitbox) instance.hitbox.visible = !instance.useThreemat;
 
+    instance.canvas.style.backgroundColor = instance.activeChar.bg;
+
     if (instance.isFullyVisible && !instance.useThreeMat)
         instance.MouseDownActions.requestVoiceline(true, "intro");
 

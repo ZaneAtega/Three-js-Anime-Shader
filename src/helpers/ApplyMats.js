@@ -20,15 +20,11 @@ export const ApplyMats = instance => {
 
             switch (part) {
                 case "Bangs":
+                    urls.push(`${texPrefix}_HN.png`);
                 case "Hair":
                     urls.push(`${texPrefix}_HM.png`);
-                    texPrefix = texPrefix.replace(part, "");
-
-                    urls.push(`${texPrefix}_Skin.png`, THREE.SRGBColorSpace, false);
-
-                    urls.push(`${texPrefix}Bangs_HN.png`);
-                    urls.push(`${texPrefix}Hair_HR.png`);
-
+                    urls.push(`${texPrefix}_HR.png`);
+                    urls.push(`${texPrefix.replace(part, "")}_Skin.png`, THREE.SRGBColorSpace, false);
                     break;
                 case "Fur":
                     urls.push(`${cfg.TEXTURES_PATH}T_Fur_M.png`);
@@ -128,6 +124,7 @@ export const ApplyMats = instance => {
         uniforms.bandBright = { value: getBandVector("HighlightColorIntensity", 1.0) };
 
         uniforms.bandAdd = { value: scalars.UseAdd ?? 0.0 };
+        uniforms.disableThirdBand = { value: false };
     }
 
     const getAvgColor = (a, b) => {
@@ -227,16 +224,18 @@ export const ApplyMats = instance => {
                 ]};
 
                 uniforms.hasBands = { value: false };
-                texPrefix = texPrefix.replace(part, "");
 
-                for (const [band, path] of Object.entries({
-                    bandUv: `${texPrefix}Bangs_HN.png`,
-                    bandNoise: `${cfg.TEXTURES_PATH}T_HairNoise_M.png`,
-                    bandRamp: `${texPrefix}Hair_HR.png`
-                })) {
-                    uniforms[band] = { value: await loadTex(path, false, band !== "bandRamp") };
-                    if (!uniforms[band].value) return;
-                }
+                uniforms.bandUv = { value: await loadTex(`${texPrefix}_HN.png`, false, true) };
+                if (!uniforms.bandUv.value) break;
+
+                uniforms.bandNoise = { value: await loadTex(`${cfg.TEXTURES_PATH}T_HairNoise_M.png`, false, true) };
+                if (!uniforms.bandNoise.value) break;
+
+                uniforms.bandRamp = {
+                    value: await loadTex(`${texPrefix}_HR.png`, false, false) ||
+                           await loadTex(`${texPrefix.replace("Bangs", "Hair")}_HR.png`, false, false)
+                };
+                if (!uniforms.bandRamp.value) break;
 
                 uniforms.hasBands.value = true;
                 setBandUniforms(uniforms, scalars);
@@ -328,9 +327,6 @@ export const ApplyMats = instance => {
                 break;
             case "Denia":
                 switch (part) {
-                    case "Up":
-                        uniforms.gCutoff = { value: 0.55 }; // 0.825
-                        break;
                     case "Cloth":
                         defines.HAS_VISIBILITY_MASK = true;
                         defines.HAS_MILKWAY = true;
@@ -363,7 +359,6 @@ export const ApplyMats = instance => {
                         break;
                     case "Up":
                         defines.HAS_MILKWAY = true;
-                        uniforms.gCutoff = { value: 0.55 };
                         uniforms.time = { value: 0.0 };
                         uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.shouldGlowRed = { value: true };
@@ -483,6 +478,14 @@ export const ApplyMats = instance => {
                         break;
                 }
                 break;
+            case "Anna":
+                if (defines.IS_BODY) {
+                    uniforms.useNrmA = { value: false };
+                    uniforms.useMainTexA = { value: part !== "Alpha" };
+                } else if (part === "Bangs") {
+                    uniforms.disableThirdBand.value = true;
+                }
+                break;
         }
 
         uniforms.hasSubsurfaceColor = { value: uniforms.subsurfaceColor?.value.some(v => v > 0) };
@@ -581,6 +584,10 @@ export const ApplyMats = instance => {
         if (defines.IS_BODY && part !== "Taiyangguan") {
             defines.USE_TANGENT_BASIS = true;
             mat.transparent = !uniforms.useMainTexA.value;
+
+            if (instance.charOrOutfit === "Anna" && part === "Alpha")
+                mat.side = THREE.DoubleSide;
+
             return mat;
         }
 

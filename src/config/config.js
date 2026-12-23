@@ -46,7 +46,6 @@ export const config = {
         outlineColorsBlend: { value: 0.5 }, 
 
         aCutoff: { value: 0.0 },
-        gCutoff: { value: 0.0 },
         emissionScale: { value: 0.9 },
         hasNrm: { value: false },
         enableColorGrading: { value: true }
