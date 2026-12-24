@@ -9,9 +9,7 @@ import { CopyShader } from "three/addons/shaders/CopyShader.js";
 import { config as cfg } from "../config/config.js";
 import { attachProps, setPropsColorGrading, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
-import { createProxyGeometry, cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
-import { chars } from "../config/chars.js";
-import { NO_OUTLINES } from "./outlines.js";
+import { createProxyGeometry } from "../utils/three-utils.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 
 async function onModelReady(instance) {
@@ -117,70 +115,6 @@ const setColorGrading = (matGroups, enable) => matGroups.forEach(group => {
         if (mat.uniforms) mat.uniforms.enableColorGrading.value = enable;
 });
 
-async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls) {
-    const { folder, texPrefix, parts: newParts } = skin;
-    instance.skin = { folder, texPrefix };
-
-    for (const mesh in cacheKeys)
-        cacheKeys[mesh] = [`${folder}${cacheKeys[mesh]}`, `${instance.charOrOutfit}${cacheKeys[mesh]}`];
-
-    if (instance.cachedMats[cacheKeys.mesh[0]]) {
-        for (const mesh in cacheKeys)
-            instance[mesh].material = instance.cachedMats[cacheKeys[mesh][0]];
-
-        return;
-    }
-
-    loadingEl.classList.add(loadingCls);
-    const mats = {};
-
-    for (const mesh in cacheKeys) {
-        mats[mesh] = cloneWithRenderTargets(
-            instance.cachedMats[cacheKeys[mesh][1]] || [],
-            ["depthTex", "eyesOverlay"],
-            instance.renderTargetLookup,
-            mesh !== "eyeOverlayMesh"
-        );
-    }
-
-    for (const [i, part] of instance.activeChar.parts.entries()) {
-        if (!newParts.includes(part)) continue;
-
-        mats.mesh[i].uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}${folder}/${texPrefix}${part}_D.png`) };
-
-        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part))
-            mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
-    }
-
-    for (const mesh in cacheKeys) {
-        instance[mesh].material = mats[mesh];
-        instance.cachedMats[cacheKeys[mesh][0]] = mats[mesh];
-    }
-}
-
-async function handleTextureOnlyOutfits(instance, current, outfit, loadingEl, loadingCls) {
-    if (/_\d+$/.test(current) || /_\d+$/.test(outfit)) return false;
-
-    const cacheKeys = {
-        "mesh": instance.useThreeMat,
-        "outlineMesh": "Outlines",
-        "eyeOverlayMesh": "EyeOverlay"
-    };
-
-    if (/-\d+$/.test(outfit)) {
-        await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys, loadingEl, loadingCls);
-        loadingEl.classList.remove(loadingCls);
-    } else {
-        instance.skin = { folder: instance.charOrOutfit, texPrefix: instance.activeChar.texPrefix };
-
-        for (const mesh in cacheKeys)
-            instance[mesh].material =  instance.cachedMats[`${instance.charOrOutfit}${cacheKeys[mesh]}`];
-    }
-
-    instance.MouseDownActions.requestVoiceline(true, "");
-    return true;
-}
-
 async function switchMat(instance) {
     const { useThreeMat, dirLight, ambientLight, outlineMesh, eyeOverlayMesh, inf, dict } = instance;
     document.body.classList.toggle("use-three-mat");
@@ -224,5 +158,5 @@ function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
 
 export {
     onModelReady, postprocessing, afterModelVisible,
-    playVoiceline, setColorGrading, handleTextureOnlyOutfits, switchMat, updatePalette
+    playVoiceline, setColorGrading, switchMat, updatePalette
 };

@@ -260,6 +260,7 @@ export const ApplyMats = instance => {
             case "Body":
                 defines.IS_BODY = true;
 
+                uniforms.disableTransparency = { value: false };
                 uniforms.useNrmA = { value: true };
                 uniforms.useNormalsForMetallic = { value: false };
 
@@ -301,7 +302,7 @@ export const ApplyMats = instance => {
     }
 
     async function applyCharDefinesUniforms(part, texPrefix, defines, uniforms) {
-        // const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
+        const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
         switch (instance.charOrOutfit) {
             case "Iuno":
@@ -482,10 +483,22 @@ export const ApplyMats = instance => {
                 }
                 break;
             case "Anna":
-                if (defines.IS_BODY)
+                if (defines.IS_BODY) {
                     uniforms.useNrmA = { value: false };
-                else if (part === "Bangs")
-                    uniforms.disableThirdBand.value = true;
+                    uniforms.disableTransparency = { value: true };
+                }
+
+                switch (part) {
+                    case "Bangs":
+                        uniforms.disableThirdBand.value = true;
+                        break;
+                    case "Up":
+                        uniforms.disableTransparency.value = false;
+                        break;
+                    case "Down":
+                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}09_D.png`) };
+                        break;
+                }
 
                 break;
         }

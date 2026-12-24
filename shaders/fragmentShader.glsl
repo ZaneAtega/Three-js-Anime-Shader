@@ -199,15 +199,16 @@ uniform float bandAdd;
 
 #elif defined(IS_BODY)
 
+uniform sampler2D ftm;
+uniform bool hasFtm;
+uniform bool disableTransparency;
+
 uniform vec3 rampSolid;
 uniform float rampSolidStrength;
 
 uniform sampler2D metallicMatCap;
 uniform bool useNrmA;
 uniform bool useNormalsForMetallic;
-
-uniform sampler2D ftm;
-uniform bool hasFtm;
 
 uniform sampler2D idMap;
 uniform bool hasId;
@@ -337,7 +338,7 @@ void main() {
 
 #ifdef IS_BODY
     vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
-    if (useMainTexA && ftm.r < 0.5) discard;
+    if (!disableTransparency && useMainTexA && ftm.r < 0.5) discard;
 #endif
 
     if (hasEmission && baseTex.a >= 0.8) {

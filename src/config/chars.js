@@ -348,13 +348,14 @@ export const chars = {
         }
     },
     Anna: {
-        "parts": ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye", "Alpha", "Tacet"],
-        "texPrefix": "T_R2T1AnnaMd10011",
-        "hasFtm": true,
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye", "Alpha", "Tacet"],
+        texPrefix: "T_R2T1AnnaMd10011",
+        hasFtm: true,
         eyeHighlight: "eyehi",
+        skins: { "Anna-2": { texPrefix: "T_R2T1AnnaMd10011", parts: ["Up", "Hair", "Down", "Cloth", "Bangs", "Alpha"] } },
 
-        "startAnim": "Complain",
-        "hairAnimSource": "body"
+        startAnim: "Complain",
+        hairAnimSource: "body"
     }
 };
 
