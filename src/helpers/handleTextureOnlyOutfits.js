@@ -3,6 +3,23 @@ import { config as cfg } from "../config/config.js";
 import { cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
 import { NO_OUTLINES } from "./outlines.js";
 
+const uniformsTextures = { base: "D", nrm: "N", ftm: "FTM", idMap: "ID" };
+
+async function _warmCache(parts, texPrefix) {
+    const urls = [];
+
+    for (const part of parts)
+        for (const suffix of Object.values(uniformsTextures))
+            urls.push(`${texPrefix}${part}_${suffix}.png`);
+
+    await Promise.all(urls.map(url => new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = img.onerror = resolve;
+        img.src = url;
+    })));
+}
+
 async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls) {
     let { folder, texPrefix, parts: newParts } = skin;
     instance.skin = { folder, texPrefix };
@@ -30,21 +47,27 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
         );
     }
 
+    await _warmCache(newParts, texPrefix);
+
     for (const [i, part] of instance.activeChar.parts.entries()) {
         if (!newParts.includes(part)) continue;
 
         const mat = mats.mesh[i];
-        mat.uniforms.base = { value: await loadTex(`${texPrefix}${part}_D.png`) };
-        await _applyTextureOnlyOutfitUniforms(folder, part, mat, texPrefix);
+        const outlineMat = !NO_OUTLINES.includes(part) ? mats.outlineMesh[i] : null;
+        const eyeOverlayUniforms = mats.eyeOverlayMesh[i]?.uniforms;
 
-        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part)) {
-            mats.outlineMesh[i].uniforms.base = mat.uniforms.base;
-            mats.outlineMesh[i].visible = mat.visible;
+        if (await _applyTextureOnlyOutfitUniforms(folder, part, mat, texPrefix)) {
+            if (outlineMat) outlineMat.visible = mat.visible;
+            if (eyeOverlayUniforms) mats.eyeOverlayMesh[i].visible = mat.visible;
+            continue;
         }
 
-        if (mats.eyeOverlayMesh[i]?.uniforms) {
-            mats.eyeOverlayMesh[i].uniforms.base = mat.uniforms.base;
-            mats.eyeOverlayMesh[i].visible = mat.visible;
+        for (const [u, tex] of Object.entries(uniformsTextures)) {
+            if (!mat.uniforms[u]?.value) continue;
+
+            mat.uniforms[u].value = await loadTex(`${texPrefix}${part}_${tex}.png`);
+            if (outlineMat) outlineMat.uniforms[u].value = mat.uniforms[u].value;
+            if (eyeOverlayUniforms) eyeOverlayUniforms[u].value = mat.uniforms[u].value;
         }
     }
 
@@ -92,16 +115,15 @@ async function _applyTextureOnlyOutfitUniforms(outfit, part, mat, texPrefix) {
         case "Anna-2":
             switch (part) {
                 case "Up":
-                    uniforms.hasSubsurfaceColor.value = false;
-                    break;
                 case "Down":
-                    uniforms.hasSkinSubsurfaceColor.value = false;
+                case "Cloth":
+                    uniforms.hasSubsurfaceColor.value = false;
                     break;
                 case "Tacet":
                 case "Hat":
                 case "HatAlpha":
                     mat.visible = false;
-                    break;
+                    return true;
             }
             break;
     }

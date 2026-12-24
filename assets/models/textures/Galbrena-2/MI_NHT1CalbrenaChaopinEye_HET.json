@@ -1,0 +1,50 @@
+{
+  "Textures": {
+    "Mask": "Client/Content/Aki/Character/Role/FemaleM/Nvzhu/R2T1PlayerFemaleMd20011/Model/T_R2T1PlayerFemaleMd20011Eye_HET.T_R2T1PlayerFemaleMd20011Eye_HET",
+    "T_R2T1PlayerFemaleMd20011Eye_HET": "Client/Content/Aki/Character/Role/FemaleM/Nvzhu/R2T1PlayerFemaleMd20011/Model/T_R2T1PlayerFemaleMd20011Eye_HET.T_R2T1PlayerFemaleMd20011Eye_HET"
+  },
+  "Parameters": {
+    "BlendMode": 1,
+    "ShadingModel": 0,
+    "Colors": {
+      "ParallaxOffset": {
+        "R": 0.25,
+        "G": 0.0,
+        "B": 0.2,
+        "A": 0.0,
+        "Hex": "89007C"
+      }
+    },
+    "Scalars": {
+      "ParallaxHeight": 0.2,
+      "ParallaxScale": 0.8,
+      "EyeScale": 0.8,
+      "RefractionDepthBias": 0.0
+    },
+    "Switches": {
+      "UseParallax": true
+    },
+    "Properties": {
+      "bHasStaticPermutationResource": true,
+      "BasePropertyOverrides": {
+        "bOverride_TwoSided": true,
+        "BlendMode": "BLEND_Masked",
+        "ShadingModel": "MSM_ToonCommon",
+        "OpacityMaskClipValue": 0.3333,
+        "bOverride_RenderQueue": true,
+        "RenderQueue": 190,
+        "bCastRayTracedShadows": true,
+        "bIsOnlyForSkeletalMesh": true,
+        "bDisableCastDynamicShadows": true,
+        "bUsedWithSkeletalMesh": true,
+        "bUsedWithMorphTargets": true
+      }
+    },
+    "HasTopDiffuse": false,
+    "HasTopNormals": false,
+    "HasTopSpecularMasks": false,
+    "HasTopEmissive": false,
+    "IsTranslucent": false,
+    "IsNull": false
+  }
+}

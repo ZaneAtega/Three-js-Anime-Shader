@@ -22,7 +22,7 @@ Note: Assets are downloaded on the first visit. Once cached, pages load in just 
 ## Characters
 These links are just shortcuts. You can freely switch between characters and outfits anytime.
 - [Aemeath](https://zaneatega.github.io/Three-js-Anime-Shader?char=aemeath)
-- [Anna](https://zaneatega.github.io/Three-js-Anime-Shader?char=anna) (WIP)
+- [Anna](https://zaneatega.github.io/Three-js-Anime-Shader?char=anna)
     - [Default Outfit](https://zaneatega.github.io/Three-js-Anime-Shader?char=anna)
     - Eclipse Phantom
 - [Augusta](https://zaneatega.github.io/Three-js-Anime-Shader?char=augusta)
