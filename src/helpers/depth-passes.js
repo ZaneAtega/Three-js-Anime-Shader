@@ -205,7 +205,7 @@ function _applyDepthMatsHat(charOrOutfit, mesh) {
         return true;
     }
 
-    const mats = _createMaskedDepthMats(mesh, mat => !mat.name.includes("Up"));
+    const mats = _createMaskedDepthMats(mesh, mat => !mat.name.includes("Up") && mat.name !== "Hat");
     mesh.material = mats;
     _cachedMats[key] = [...mats];
     return true;

@@ -348,14 +348,37 @@ export const chars = {
         }
     },
     Anna: {
-        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye", "Alpha", "Tacet"],
+        parts: ["Bangs", "Hair", "Face", "Up", "Down", "Cloth", "Eye", "Alpha", "Tacet", "Hat", "HatAlpha"],
+        toggleableLayers: [ { parts: ["Hat", "HatAlpha"], toggleClothing: false } ],
         texPrefix: "T_R2T1AnnaMd10011",
         hasFtm: true,
         eyeHighlight: "eyehi",
-        skins: { "Anna-2": { texPrefix: "T_R2T1AnnaMd10011", parts: ["Up", "Hair", "Down", "Cloth", "Bangs", "Alpha"] } },
+        bangsOutlineColorsBlend: null,
+        skins: {
+            "Anna-2": {
+                texPrefix: "T_R2T1AnnaMd10011",
+                parts: ["Up", "Hair", "Down", "Cloth", "Bangs", "Alpha", "Tacet", "Hat", "HatAlpha"]
+            }
+        },
 
         startAnim: "Complain",
-        hairAnimSource: "body"
+        hairAnimSource: "body",
+        camDistMult: 0.85,
+        camOffset: { x: -0.25, y: 0, z: 0 },
+        hitboxOffset: { x: 0.75, y: -1.75, z: -2.5 },
+
+        msg: "Don't be shy, tap me~",
+        voicelines: {
+            intro: [
+                "ja_vo_anna_sys_introduction_word",
+                "ja_vo_anna_sys_jointeam_01_word",
+                "ja_vo_anna_sys_jointeam_02_word",
+                "ja_vo_anna_sys_jointeam_03_word_02"
+            ],
+            main: [
+                // "ja_vo_anna_sys_jointeam_03_word"
+            ]
+        }
     }
 };
 

@@ -252,12 +252,15 @@ export const ApplyMats = instance => {
             case "Taiyangguan":
                 uniforms.metallicBrightness = { value: 3.0 };
             case "Alpha":
+            case "HatAlpha":
                 uniforms.useMainTexA = { value: false };
+                texPrefix = texPrefix.replace("HatAlpha", "Hat");
             case "Up":
             case "Down":
             case "Cloth":
             case "Item":
             case "Body":
+            case "Hat":
                 defines.IS_BODY = true;
 
                 uniforms.disableTransparency = { value: false };
@@ -484,19 +487,18 @@ export const ApplyMats = instance => {
                 break;
             case "Anna":
                 if (defines.IS_BODY) {
-                    uniforms.useNrmA = { value: false };
                     uniforms.disableTransparency = { value: true };
+                    uniforms.useNrmA = { value: false };
+                    uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}09_D.png`) };
                 }
 
                 switch (part) {
                     case "Bangs":
+                        defines.USE_TANGENT_BASIS = true;
                         uniforms.disableThirdBand.value = true;
                         break;
                     case "Up":
                         uniforms.disableTransparency.value = false;
-                        break;
-                    case "Down":
-                        uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}09_D.png`) };
                         break;
                 }
 

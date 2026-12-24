@@ -33,14 +33,19 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
     for (const [i, part] of instance.activeChar.parts.entries()) {
         if (!newParts.includes(part)) continue;
 
-        mats.mesh[i].uniforms.base = { value: await loadTex(`${texPrefix}${part}_D.png`) };
-        await _applyTextureOnlyOutfitUniforms(folder, part, mats.mesh[i].uniforms, texPrefix);
+        const mat = mats.mesh[i];
+        mat.uniforms.base = { value: await loadTex(`${texPrefix}${part}_D.png`) };
+        await _applyTextureOnlyOutfitUniforms(folder, part, mat, texPrefix);
 
-        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part))
-            mats.outlineMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
+        if (mats.outlineMesh[i] && !NO_OUTLINES.includes(part)) {
+            mats.outlineMesh[i].uniforms.base = mat.uniforms.base;
+            mats.outlineMesh[i].visible = mat.visible;
+        }
 
-        if (mats.eyeOverlayMesh[i]?.uniforms)
-            mats.eyeOverlayMesh[i].uniforms.base = mats.mesh[i].uniforms.base;
+        if (mats.eyeOverlayMesh[i]?.uniforms) {
+            mats.eyeOverlayMesh[i].uniforms.base = mat.uniforms.base;
+            mats.eyeOverlayMesh[i].visible = mat.visible;
+        }
     }
 
     for (const mesh in cacheKeys) {
@@ -59,8 +64,10 @@ export async function handleTextureOnlyOutfits(instance, current, outfit, loadin
     };
 
     if (/-\d+$/.test(outfit)) {
-        await _switchTextures(instance, chars[instance.charOrOutfit].skins[outfit], cacheKeys, loadingEl, loadingCls);
+        const skin = chars[instance.charOrOutfit].skins[outfit];
+        await _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls);
         loadingEl.classList.remove(loadingCls);
+        document.body.setAttribute("data-skin", skin.folder);
     } else {
         instance.skin = { folder: instance.charOrOutfit, texPrefix: instance.activeChar.texPrefix };
 
@@ -70,13 +77,17 @@ export async function handleTextureOnlyOutfits(instance, current, outfit, loadin
             for (const mat of instance[mesh].material)
                 if (mat.uniforms) mat.uniforms.enableColorGrading.value = instance.bloomPass.enabled;
         }
+
+        document.body.setAttribute("data-skin", instance.charOrOutfit);
     }
 
     instance.MouseDownActions.requestVoiceline(true, "");
     return true;
 }
 
-async function _applyTextureOnlyOutfitUniforms(outfit, part, uniforms, texPrefix) {
+async function _applyTextureOnlyOutfitUniforms(outfit, part, mat, texPrefix) {
+    const uniforms = mat.uniforms;
+
     switch (outfit) {
         case "Anna-2":
             switch (part) {
@@ -85,6 +96,11 @@ async function _applyTextureOnlyOutfitUniforms(outfit, part, uniforms, texPrefix
                     break;
                 case "Down":
                     uniforms.hasSkinSubsurfaceColor.value = false;
+                    break;
+                case "Tacet":
+                case "Hat":
+                case "HatAlpha":
+                    mat.visible = false;
                     break;
             }
             break;
