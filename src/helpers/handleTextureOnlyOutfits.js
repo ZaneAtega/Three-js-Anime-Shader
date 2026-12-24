@@ -2,6 +2,7 @@ import { chars } from "../config/chars.js";
 import { config as cfg } from "../config/config.js";
 import { cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
 import { NO_OUTLINES } from "./outlines.js";
+import { updatePalette } from "./helpers.js";
 
 const uniformsTextures = { base: "D", nrm: "N", ftm: "FTM", idMap: "ID" };
 
@@ -103,6 +104,13 @@ export async function handleTextureOnlyOutfits(instance, current, outfit, loadin
 
         document.body.setAttribute("data-skin", instance.charOrOutfit);
     }
+
+    updatePalette(
+        cfg.PALETTES[instance.paletteIdx],
+        instance.mesh.material,
+        instance.outlineMesh.material,
+        instance.eyeOverlayMesh.material
+    );
 
     instance.MouseDownActions.requestVoiceline(true, "");
     return true;
