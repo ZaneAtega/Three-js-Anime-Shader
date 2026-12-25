@@ -51,6 +51,13 @@ export const config = {
         enableColorGrading: { value: true }
     },
 
+    BODY_UNIFORMS: {
+        disableFtmDiscard: { value: false },
+        useAllMetalness: { value: true },
+        useAllMetalnessForFx: { value: true },
+        useNormalsForMetallic: { value: false }
+    },
+
     PALETTES: [ // JaredNyts
         { // Sunrise
             lightTint: 0xFFF3F4,

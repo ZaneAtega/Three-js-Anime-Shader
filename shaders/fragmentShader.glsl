@@ -201,13 +201,14 @@ uniform float bandAdd;
 
 uniform sampler2D ftm;
 uniform bool hasFtm;
-uniform bool disableTransparency;
+uniform bool disableFtmDiscard;
 
 uniform vec3 rampSolid;
 uniform float rampSolidStrength;
 
 uniform sampler2D metallicMatCap;
-uniform bool useNrmA;
+uniform bool useAllMetalness;
+uniform bool useAllMetalnessForFx;
 uniform bool useNormalsForMetallic;
 
 uniform sampler2D idMap;
@@ -338,7 +339,7 @@ void main() {
 
 #ifdef IS_BODY
     vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
-    if (!disableTransparency && useMainTexA && ftm.r < 0.5) discard;
+    if (hasFtm && !disableFtmDiscard && useMainTexA && ftm.r < 0.5) discard;
 #endif
 
     if (hasEmission && baseTex.a >= 0.8) {
@@ -396,7 +397,7 @@ void main() {
     float invNrmA = 1.0 - nrm.a;
 
 #ifdef IS_BODY
-    float allMetalness = 0.0;
+    float fxMetalness = 0.0;
     float metalness = 0.0;
 #endif
 
@@ -412,8 +413,8 @@ void main() {
 #ifdef IS_BODY
         float metalnessB = nrm.b * step(0.5, nrm.b);
         float metalnessA = invNrmA * step(0.425, invNrmA);
-        allMetalness = max(metalnessB, metalnessA);
-        metalness = useNrmA ? allMetalness : metalnessB;
+        fxMetalness = useAllMetalnessForFx ? max(metalnessB, metalnessA) : metalnessB;
+        metalness = useAllMetalness ? max(metalnessB, metalnessA) : metalnessB;
 #endif
     }
 
@@ -451,7 +452,6 @@ void main() {
     float shadow;
     float lightIntensity;
 #endif
-
 
 #if defined(IS_FACE) || defined(RAY_STEPS) || defined(USE_SCREEN_SPACE_RIM)
     vec2 screenUv = gl_FragCoord.xy / depthScreen;
@@ -577,9 +577,9 @@ void main() {
 
 #ifdef IS_BODY
     metalness = max(metalness, smootherstep(0.7, 1.0, ftm.g));
-    allMetalness = max(allMetalness, metalness);
+    fxMetalness = max(fxMetalness, metalness);
 
-    if (allMetalness > 0.0) {
+    if (metalness > 0.0 || fxMetalness > 0.0) {
         vec2 mcUv;
 
         if (useNormalsForMetallic) {
@@ -602,12 +602,12 @@ void main() {
         float ramp = 1.07 + smootherstep(0.3, 1.0, mc.a) * (-2.58 - 1.07) - shadow;
         float metalSpec = mix(ramp * nrm.a, 1.5, step(0.99, ramp) * invNrmA);
         metalSpec *= mix(1.0, 0.2, shadow);
-        spec = mix(spec, metalSpec, allMetalness);
+        spec = mix(spec, metalSpec, fxMetalness);
 
         baseColor = mix(baseColor, baseColor * adjustSat(mc.rgb, 0.0).r, metalness);
         baseColor *= 1.0 + metalness * metallicBrightness;
 
-        vec3 F0 = mix(vec3(0.04), baseColor, allMetalness);
+        vec3 F0 = mix(vec3(0.04), baseColor, fxMetalness);
         vec3 F = F0 + (1.0 - F0) * schlickFactor;
         specular *= spec * F;
     } else {
@@ -683,7 +683,7 @@ void main() {
 #elif defined(IS_BODY)
     if (hasSubsurfaceColor || hasSkinSubsurfaceColor) {
         float skin = hasFtm ? step(ftm.g, 0.0) : hasId ? texture2D(idMap, vUv).r : 0.0;
-        float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - allMetalness;
+        float sss = (smootherstep(0.25, 0.0, halfNdotL) - baseShadow) * 3.0 - aoShadow - fxMetalness;
 
         if (hasSubsurfaceColor)
             color = mix(baseColor, subsurfaceColor * middleTint, clamp(sss - skin, 0.0, 1.0));

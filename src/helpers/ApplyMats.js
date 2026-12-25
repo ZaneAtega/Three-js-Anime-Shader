@@ -142,7 +142,7 @@ export const ApplyMats = instance => {
             case "Face":
                 defines.IS_FACE = true;
 
-                Object.assign(uniforms, cfg.BANGS_SHADOW_UNIFORMS);
+                Object.assign(uniforms, THREE.UniformsUtils.clone(cfg.BANGS_SHADOW_UNIFORMS));
                 uniforms.bangsDepth = { value: null };
 
                 uniforms.faceHet = { value: await loadTex(`${texPrefix}_HET.png`, false) };
@@ -262,10 +262,7 @@ export const ApplyMats = instance => {
             case "Body":
             case "Hat":
                 defines.IS_BODY = true;
-
-                uniforms.disableTransparency = { value: false };
-                uniforms.useNrmA = { value: true };
-                uniforms.useNormalsForMetallic = { value: false };
+                Object.assign(uniforms, THREE.UniformsUtils.clone(cfg.BODY_UNIFORMS));
 
                 if (!instance.activeChar.isMmd)
                     uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
@@ -360,7 +357,7 @@ export const ApplyMats = instance => {
                 switch (part) {
                     case "Fx":
                         defines.HAS_MILKWAY = true;
-                        uniforms.aCutoff = { value: 0.8 };
+                        uniforms.aCutoff.value = 0.8;
                         uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.isDeniaChest = { value: true };
                         break;
@@ -401,7 +398,7 @@ export const ApplyMats = instance => {
                         break;
                     case "Fx":
                         defines.HAS_MILKWAY = true;
-                        uniforms.aCutoff = { value: 0.8 };
+                        uniforms.aCutoff.value = 0.8;
                         uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.isDeniaChest = { value: true };
                         break;
@@ -435,7 +432,10 @@ export const ApplyMats = instance => {
                 }
                 break;
             case "Shorekeeper":
-                if (defines.IS_BODY) uniforms.useNrmA = { value: false };
+                if (defines.IS_BODY) {
+                    uniforms.useAllMetalness.value = false;
+                    uniforms.useAllMetalnessForFx.value = false;
+                }
 
                 switch (part) {
                     case "Bangs":
@@ -481,14 +481,14 @@ export const ApplyMats = instance => {
                         uniforms.emissionColor.value = [1, 1, 1];
                     case "Up":
                     case "Down":
-                        uniforms.useNrmA = { value: false };
+                        uniforms.useAllMetalness.value = false;
                         break;
                 }
                 break;
             case "Anna":
                 if (defines.IS_BODY) {
-                    uniforms.disableTransparency = { value: true };
-                    uniforms.useNrmA = { value: false };
+                    uniforms.disableFtmDiscard.value = true;
+                    uniforms.useAllMetalness.value = false;
                     uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}09_D.png`) };
                 }
 
@@ -498,7 +498,9 @@ export const ApplyMats = instance => {
                         uniforms.disableThirdBand.value = true;
                         break;
                     case "Up":
-                        uniforms.disableTransparency.value = false;
+                        uniforms.disableFtmDiscard.value = false;
+                    case "Down":
+                        uniforms.useAllMetalnessForFx.value = false;
                         break;
                 }
 
