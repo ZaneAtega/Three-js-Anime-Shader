@@ -4,7 +4,7 @@ import { cloneWithRenderTargets, loadTex } from "../utils/three-utils.js";
 import { NO_OUTLINES } from "./outlines.js";
 import { updatePalette } from "./helpers.js";
 
-const uniformsTextures = { base: "D", ftm: "FTM", idMap: "ID" };
+const uniformsTextures = { base: "D", nrm: "N", ftm: "FTM", idMap: "ID" };
 
 async function _warmCache(parts, texPrefix) {
     const urls = [];
@@ -66,7 +66,8 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
         for (const [u, suffix] of Object.entries(uniformsTextures)) {
             if (!mat.uniforms[u]?.value) continue;
 
-            const tex = await loadTex(`${texPrefix}${part}_${suffix}.png`);
+            const path = `${texPrefix}${part}_${suffix}.png`;
+            const tex = u === "base" ? await loadTex(path) : await loadTex(path, false);
             if (!tex) continue;
 
             mat.uniforms[u].value = tex;
