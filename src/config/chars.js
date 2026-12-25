@@ -354,8 +354,8 @@ export const chars = {
         bangsOutlineColorsBlend: null,
         hatShadow: {
             maxRayDistance: { value: 800.0 },
-            ssShadowBrightness: { value: 0.667 },
-            ssShadowSaturation: { value: 1.667 }
+            ssShadowBrightness: { value: 0.7 },
+            ssShadowSaturation: { value: 1.0 }
         },
         skins: {
             "Anna-2": {
