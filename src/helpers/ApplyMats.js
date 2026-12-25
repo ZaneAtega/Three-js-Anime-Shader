@@ -502,9 +502,6 @@ export const ApplyMats = instance => {
                     case "Bangs":
                         defines.USE_TANGENT_BASIS = true;
                         uniforms.disableThirdBand.value = true;
-                    case "Hair":
-                    case "Face":
-                        setupHatShadow(part, defines, uniforms);
                         break;
                     case "Up":
                         uniforms.disableFtmDiscard.value = false;

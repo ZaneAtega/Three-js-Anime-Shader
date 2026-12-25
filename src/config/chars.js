@@ -237,7 +237,6 @@ export const chars = {
         texPrefix: "T_R2T1ShouanrenMd10011",
         eyeHighlight: "highlight",
         useOldEyebrowsHet: true,
-
         hatShadow: {
             maxRayDistance: { value: 700.0 },
             ssShadowBrightness: { value: 0.8 },
@@ -352,11 +351,6 @@ export const chars = {
         hasFtm: true,
         eyeHighlight: "eyehi",
         bangsOutlineColorsBlend: null,
-        hatShadow: {
-            maxRayDistance: { value: 800.0 },
-            ssShadowBrightness: { value: 0.7 },
-            ssShadowSaturation: { value: 1.0 }
-        },
         skins: {
             "Anna-2": {
                 texPrefix: "T_R2T1AnnaMd10011",
