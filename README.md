@@ -69,7 +69,9 @@ These links are just shortcuts. You can freely switch between characters and out
     - Width: `OutlineWidth`, `MinWidth`, vertex color G channel, distance scaling
     - Blends WuWa's `OutlineColor` and `OutlineColorTint` with my Color Burn approach
     - Note: This is my own take, not derived from however WuWa does it
-- **12/19/26:** Hats and other headwear use screen-space ray marching to cast shadows
+- **12/19/26:**
+    - Hats and other headwear use screen-space ray marching to cast shadows
+    - Multiple shadow contributions accumulate to produce deeper shadows where they overlap (e.g., face, bangs, and hat shadows)
 - **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between the R and A channels based on the light direction relative to the head's right and forward axes
 - **Special Effects:** Aemeath's Heart, Denia's Arms and Legs, Denia's Hair Sparkles, Fur, Shorekeeper's Blue "Flaming" Butterfly
 

@@ -34,8 +34,6 @@ export const config = {
         depthCam: { value: new Vector3() },
 
         // Screen-Space Ray Marching
-        rmGap: { value: [0.5, 6.0] },
-        rmSoft: { value: [0.05, 0.3] },
         rmEdge: { value: 0.5 },
         rmWidth: { value: 0.03 },
 

@@ -301,6 +301,17 @@ export const ApplyMats = instance => {
         }
     }
 
+    function setupHatShadow(part, defines, uniforms) {
+        defines.RAY_STEPS = cfg.RAY_STEPS;
+
+        const hatShadow = instance.activeChar.hatShadow;
+        if (part === "Face") uniforms.maxRayDistance = hatShadow.maxRayDistance;
+        else Object.assign(uniforms, hatShadow);
+
+        if (!instance.upDepthTarget) setupDepthTarget(instance, "upDepthTarget");
+        uniforms.upDepth = { value: instance.upDepthTarget.depthTexture };
+    }
+
     async function applyCharDefinesUniforms(part, texPrefix, defines, uniforms) {
         const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
@@ -440,12 +451,7 @@ export const ApplyMats = instance => {
                 switch (part) {
                     case "Bangs":
                         defines.USE_TANGENT_BASIS = true;
-                        defines.RAY_STEPS = cfg.RAY_STEPS;
-                        Object.assign(uniforms, instance.activeChar.uniforms[part]);
-
-                        if (!instance.upDepthTarget) setupDepthTarget(instance, "upDepthTarget");
-                        uniforms.upDepth = { value: instance.upDepthTarget.depthTexture };
-
+                        setupHatShadow(part, defines, uniforms);
                         break;
                     case "Up":
                         defines.HAS_VISIBILITY_MASK = true;
@@ -496,6 +502,9 @@ export const ApplyMats = instance => {
                     case "Bangs":
                         defines.USE_TANGENT_BASIS = true;
                         uniforms.disableThirdBand.value = true;
+                    case "Hair":
+                    case "Face":
+                        setupHatShadow(part, defines, uniforms);
                         break;
                     case "Up":
                         uniforms.disableFtmDiscard.value = false;

@@ -62,16 +62,13 @@ uniform float outlineColorsBlend;
 
 #if defined(RAY_STEPS) || defined(IS_FACE)
 
+uniform float ssShadowOffset;
 uniform float ssShadowBrightness;
 uniform float ssShadowSaturation;
 
     #ifdef RAY_STEPS
-
-uniform vec2 rmGap;
-uniform vec2 rmSoft;
 uniform float rmEdge;
 uniform float rmWidth;
-
     #endif
 
 #endif
@@ -101,9 +98,16 @@ uniform bool hasOutlineMask;
 #endif
 
 #if defined(USE_SCREEN_SPACE_RIM) || defined(RAY_STEPS) || defined(IS_FACE)
+
 uniform highp sampler2D depthTex;
 uniform vec2 depthScreen;
 uniform vec3 depthCam;
+
+    #ifdef RAY_STEPS
+uniform sampler2D upDepth;
+uniform float maxRayDistance;
+    #endif
+
 #endif
 
 #ifdef IS_TACET
@@ -118,7 +122,6 @@ uniform vec3 headRight;
 uniform vec3 headForward;
 
 uniform sampler2D bangsDepth;
-uniform float ssShadowOffset;
 
 uniform sampler2D faceHet;
     #if !defined(SEE_THROUGH_BANGS) || defined(IS_EYE_OVERLAY)
@@ -146,17 +149,8 @@ uniform sampler2D eyeHet;
 #elif defined(IS_HAIR) 
 
     #ifdef IS_BANGS
-
 uniform sampler2D eyesOverlay;
 uniform float eyeVisibility;
-
-        #ifdef RAY_STEPS
-
-uniform sampler2D upDepth;
-uniform float maxRayDistance;
-
-        #endif
-
     #endif
 
 uniform sampler2D hairHm;
@@ -286,7 +280,7 @@ float linearizeDepth(float z);
 float linearizeDepth(sampler2D depth, vec2 uv);
 
     #if defined(RAY_STEPS) || defined(IS_FACE)
-float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity);
+float screenSpaceShadow(bool rayMarch, vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity);
         #ifdef RAY_STEPS
 float ssOcclusion(float d);
         #endif
@@ -476,7 +470,7 @@ void main() {
     lightIntensity = mix(faceLit, lightIntensity, texture2D(earMask, vUv).r);
 
     vec2 bangsDir = normalize(lightDir.xy * NdotL + vec2(0.0, 1.0) * 0.5); // artistic top-light contribution
-    float ssShadowMask = screenSpaceShadow(bangsDir, bangsDepth, screenUv, eyeArea, lightIntensity);
+    float bangsShadowMask = screenSpaceShadow(false, bangsDir, bangsDepth, screenUv, eyeArea, lightIntensity);
 #elif defined(IS_HAIR)
     vec3 hm = texture2D(hairHm, vUv).rgb;
 
@@ -516,14 +510,15 @@ void main() {
     } else {
         lightIntensity = 1.0 - shadow;
     }
-#ifdef RAY_STEPS
-    float ssShadowMask = screenSpaceShadow(vec2(0.0, 1.0), upDepth, screenUv, 0.0, lightIntensity);
-#endif
 #elif defined(IS_BODY)
     if (useMainTexA) {
         float solid = (min(min(baseTex.a, 0.5) * 2.0 / rampSolid.y, 1.0) - (0.5 - rampSolid.z * 0.5)) / rampSolid.z;
         lightIntensity *= mix(1.0, clamp(solid, 0.0, 1.0), rampSolidStrength);
     }
+#endif
+
+#ifdef RAY_STEPS
+    float hatShadowMask = screenSpaceShadow(true, vec2(0.0, 1.0), upDepth, screenUv, 0.0, lightIntensity);
 #endif
 
     float rimIntensity = 0.0;
@@ -695,8 +690,11 @@ void main() {
 
     color *= finalLighting;
 
-#if defined(RAY_STEPS) || defined(IS_FACE)
-    color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), ssShadowMask);
+#ifdef IS_FACE
+    color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), bangsShadowMask);
+#endif
+#ifdef RAY_STEPS
+    color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), hatShadowMask);
 #endif
 
 #if defined(IS_EYE) && defined(USE_EYE_HIGHLIGHTS)
@@ -792,45 +790,36 @@ float linearizeDepth(sampler2D depth, vec2 uv) {
 
     #if defined(RAY_STEPS) || defined(IS_FACE)
 
-        #ifdef RAY_STEPS
-
-float ssOcclusion(float d) {
-    float hit  = smoothstep(rmGap.x, rmGap.x + rmSoft.x, d);
-    float thin = 1.0 - smoothstep(rmGap.y, rmGap.y + rmSoft.y, d);
-    return hit * thin; // positive when the sample is closer to the camera
-}
-
-        #endif
-
-float screenSpaceShadow(vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity) {
+float screenSpaceShadow(bool rayMarch, vec2 dir, sampler2D tex, vec2 uv, float mask, inout float lightIntensity) {
     float receiverZ = linearizeDepth(gl_FragCoord.z);
     float ssShadow = 1.0;
 
 #ifdef RAY_STEPS
-    float raySteps = float(RAY_STEPS);
-    vec2 rayOffset = dir * (maxRayDistance * 2.0 / (depthScreen * receiverZ));
-    float occlusion = 0.0;
+    if (rayMarch) {
+        float raySteps = float(RAY_STEPS);
+        vec2 rayOffset = dir * (maxRayDistance * 2.0 / (depthScreen * receiverZ));
+        float occlusion = 0.0;
 
-    for (int i = 0; i < RAY_STEPS; i++) {
-        // Sample more densely near the pixel to capture finer details that evenly spaced samples might miss
-        float s = (float(i) + 0.5) / raySteps;
-        float t = s * s;
-        vec2 suv = uv + rayOffset * t;
-        if (any(lessThan(suv, vec2(0.0))) || any(greaterThan(suv, vec2(1.0)))) break;
+        for (int i = 0; i < RAY_STEPS; i++) {
+            float t = (float(i) + 0.5) / raySteps;
+            vec2 suv = uv + rayOffset * t;
+            if (any(lessThan(suv, vec2(0.0))) || any(greaterThan(suv, vec2(1.0)))) break;
 
-        float depthRaw = texture2D(tex, suv).r;
-        if (depthRaw == 1.0) continue;
+            float depthRaw = texture2D(tex, suv).r;
+            if (depthRaw == 1.0) continue;
 
-        float hit = ssOcclusion(receiverZ - linearizeDepth(depthRaw));
-        occlusion = max(occlusion, hit);
-        if (occlusion >= 1.0 - rmEdge + rmWidth) break;
-    }
+            occlusion = max(occlusion, step(0.001, receiverZ - linearizeDepth(depthRaw)));
+            if (occlusion >= 1.0 - rmEdge + rmWidth) break;
+        }
 
-    ssShadow = smoothstep(rmEdge - rmWidth, rmEdge + rmWidth, 1.0 - occlusion);
-#else
+        ssShadow = smoothstep(rmEdge - rmWidth, rmEdge + rmWidth, 1.0 - occlusion);
+    } else {
+#endif
     vec2 uvOffset = dir * (ssShadowOffset / depthScreen) * (2.0 / receiverZ);
     float depthRaw = texture2D(tex, uv + uvOffset).r;
     if (depthRaw != 1.0) ssShadow = linearizeDepth(depthRaw) - receiverZ + 1.0;
+#ifdef RAY_STEPS
+    }
 #endif
 
     ssShadow = clamp(ssShadow + mask, 0.0, 1.0);
