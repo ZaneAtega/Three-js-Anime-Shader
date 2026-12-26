@@ -8,8 +8,7 @@ varying vec2 vUv3;
 
 varying vec3 vNormal;
 varying vec3 vViewPos;
-
-varying vec4 vScreen;
+varying vec2 vScreenUv;
 
 void main() {
     vUv0 = uv;
@@ -30,5 +29,8 @@ void main() {
     vNormal = normalize(transformedNormal);
 
     gl_Position = projectionMatrix * mvPosition;
-    vScreen = vec4(gl_Position.xy, gl_Position.w, projectionMatrix[1][1] / projectionMatrix[0][0]);
+
+    vec2 ndc = gl_Position.xy / gl_Position.w;
+    float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
+    vScreenUv = vec2(ndc.x * 0.5 * aspect + 0.5, ndc.y * 0.5 + 0.5);
 }

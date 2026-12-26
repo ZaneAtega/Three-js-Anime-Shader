@@ -21,8 +21,10 @@ attribute vec2 uv4;
 varying vec2 vUv4;
 #endif
 
-varying vec4 vViewPos;
 varying vec3 vViewDir;
+#if defined(USE_SCREEN_SPACE_RIM) || defined(HAS_DENIA_FX)
+varying float vViewPosZ;
+#endif
 
 varying vec3 vNormal;
 #ifdef USE_TANGENT_BASIS
@@ -32,7 +34,7 @@ varying vec3 vBitangent;
 #endif
 
 #ifdef IS_BANGS
-varying vec4 vClipPos;
+varying vec2 vClipUv;
 #endif
 
 #ifdef IS_OUTLINE
@@ -91,23 +93,26 @@ void main() {
 	vBitangent = normalize(cross(vNormal, T) * tangent.w);
 #endif
 
-	vViewPos = modelViewMatrix * vec4(transformed, 1.0);
+	vec4 viewPos = modelViewMatrix * vec4(transformed, 1.0);
+#if defined(USE_SCREEN_SPACE_RIM) || defined(HAS_DENIA_FX)
+	vViewPosZ = viewPos.z;
+#endif
 
 #ifdef IS_OUTLINE
 #ifndef OVERRIDE_VERTEX_COLORS
 	float colorG = color.g;
 #endif
 
-	float distScale = 1.0 + abs(-vViewPos.z * outlineInvBaseDistance - 1.0);
-	if (-vViewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
+	float distScale = 1.0 + abs(-viewPos.z * outlineInvBaseDistance - 1.0);
+	if (-viewPos.z > outlineBaseDistance) distScale = min(distScale, 2.0);
 
 	vec2 outlineDir = vNormal.xy * inversesqrt(dot(vNormal.xy, vNormal.xy) + EPSILON);
-	vViewPos.xy += outlineDir * max(outlineWidth * colorG * outlineWidthMult, minOutlineWidth) * distScale;
+	viewPos.xy += outlineDir * max(outlineWidth * colorG * outlineWidthMult, minOutlineWidth) * distScale;
 #endif
 
-	vViewDir = normalize(-vViewPos.xyz);
-	gl_Position = projectionMatrix * vViewPos;
+	vViewDir = normalize(-viewPos.xyz);
+	gl_Position = projectionMatrix * viewPos;
 #ifdef IS_BANGS
-	vClipPos = gl_Position;
+	vClipUv = 0.5 + 0.5 * gl_Position.xy / gl_Position.w;
 #endif
 }

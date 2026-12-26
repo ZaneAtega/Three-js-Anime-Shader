@@ -67,6 +67,7 @@ uniform float ssShadowBrightness;
 uniform float ssShadowSaturation;
 
     #ifdef RAY_STEPS
+uniform float invRaySteps;
 uniform float rmEdge;
 uniform float rmWidth;
     #endif
@@ -216,8 +217,9 @@ uniform bool hasSkinSubsurfaceColor;
 
 #elif defined(IS_AEMEATH_FX)
 
-#define PARALLAX_STEPS 16
 uniform sampler2D idMap;
+uniform float parallaxScale;
+uniform float layerDepth;
 uniform float heartExposure;
 
 #endif
@@ -263,11 +265,13 @@ varying vec3 vTangent;
 varying vec3 vBitangent;
 #endif
 
-varying vec4 vViewPos;
 varying vec3 vViewDir;
+#if defined(USE_SCREEN_SPACE_RIM) || defined(HAS_DENIA_FX)
+varying float vViewPosZ;
+#endif
 
 #ifdef IS_BANGS
-varying vec4 vClipPos;
+varying vec2 vClipUv;
 #endif
 
 vec3 adjustSat(vec3 c, float sat) { return mix(vec3(dot(c, LUM)), c, sat); }
@@ -380,8 +384,7 @@ void main() {
     gl_FragColor = vec4(baseColor * eyeVisibility, eyeVisibility);
     return;
 #elif defined(IS_BANGS)
-    vec2 clipUv = 0.5 + 0.5 * vClipPos.xy / vClipPos.w;
-    vec4 eyes = texture2D(eyesOverlay, clipUv);
+    vec4 eyes = texture2D(eyesOverlay, vClipUv);
     baseColor = baseColor * (1.0 - eyeVisibility * eyes.a) + eyeVisibility * eyes.rgb;
 #endif
 
@@ -457,7 +460,7 @@ void main() {
 
     vec2 headLightDir = vec2(RdotL, dot(headForward, lightDir));
     headLightDir *= inversesqrt(max(dot(headLightDir, headLightDir), EPSILON));
-    float angle = acos(headLightDir.y) / PI * 2.0;
+    float angle = acos(headLightDir.y) * 0.63662; // 2.0 / PI
 
     vec4 sdf = texture2D(faceSdf, vec2(RdotL >= 0.0 ? vUv.x : 1.0 - vUv.x, vUv.y));
 
@@ -524,9 +527,9 @@ void main() {
     float rimIntensity = 0.0;
 
 #ifdef USE_SCREEN_SPACE_RIM
-    float cm = -vViewPos.z * 100.0;
+    float cm = -vViewPosZ * 100.0;
 
-    float nearFade = (3000.0 - min(cm, 3000.0)) / 3000.0; // Reduces rim width as the camera moves farther away
+    float nearFade = (3000.0 - min(cm, 3000.0)) * 0.00033333333; // Reduces rim width as the camera moves farther away
     nearFade *= nearFade;
     nearFade *= nearFade;
     nearFade *= nearFade;
@@ -536,7 +539,7 @@ void main() {
     float reach = ((NdotL + 1.0) * 0.00375 + 0.0075) * max(facing - 0.2, 0.0) * (backlightFactor + 1.0) * (near + 1.0);
 
     vec2 rimDir = normal.xy * inversesqrt(dot(normal.xy, normal.xy) + EPSILON) * vec2(1.0, 0.5) * (rimWidth * reach);
-    float gap = (linearizeDepth(depthTex, screenUv + rimDir) - -vViewPos.z);
+    float gap = (linearizeDepth(depthTex, screenUv + rimDir) - -vViewPosZ);
 
     if (ssRimLightThreshold == 0.0) {
         rimIntensity = gap;
@@ -560,7 +563,7 @@ void main() {
     // Specular (Blinn-Phong)
     float NdotH = max(dot(normal, normalize(lightDir + vViewDir)), 0.0);
     float spec = pow(NdotH, specularExp) * (invNrmA + 0.03) * lightIntensity;
-    spec = (-0.3 + clamp((spec - 0.01) / 0.51, 0.0, 1.0) * 5.52) * 0.1; // Suppress weak highlights, boost stronger ones
+    spec = (-0.3 + clamp((spec - 0.01) * 1.96078, 0.0, 1.0) * 5.52) * 0.1; // Suppress weak highlights, boost stronger ones
     spec *= invNrmA + 1.0;
 
     // Fresnel terms
@@ -729,7 +732,7 @@ void main() {
     } else {
         float stars = texture2D(fx, starUv).r * texture2D(fx, vUv).a;
 
-        vec2 sparkleUv = vViewDir.xy * abs(vViewPos.z) * invSparkleTiling + timeUvOffset;
+        vec2 sparkleUv = vViewDir.xy * abs(vViewPosZ) * invSparkleTiling + timeUvOffset;
         sparkleUv = mix(sparkleUv, starUvAnimated, 0.75);
 
         color += pow(texture2D(sparkle, sparkleUv).r, 0.2) * step(0.15, stars);
@@ -796,12 +799,11 @@ float screenSpaceShadow(bool rayMarch, vec2 dir, sampler2D tex, vec2 uv, float m
 
 #ifdef RAY_STEPS
     if (rayMarch) {
-        float raySteps = float(RAY_STEPS);
         vec2 rayOffset = dir * (maxRayDistance * 2.0 / (depthScreen * receiverZ));
         float occlusion = 0.0;
 
         for (int i = 0; i < RAY_STEPS; i++) {
-            float t = (float(i) + 0.5) / raySteps;
+            float t = (float(i) + 0.5) * invRaySteps;
             vec2 suv = uv + rayOffset * t;
             if (any(lessThan(suv, vec2(0.0))) || any(greaterThan(suv, vec2(1.0)))) break;
 

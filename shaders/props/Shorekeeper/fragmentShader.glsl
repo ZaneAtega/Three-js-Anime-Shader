@@ -80,8 +80,7 @@ varying vec2 vUv3;
 
 varying vec3 vNormal;
 varying vec3 vViewPos;
-
-varying vec4 vScreen;
+varying vec2 vScreenUv;
 
 vec2 selectUV(vec4 sw);
 vec2 xformUV(vec2 uv, vec4 p, vec2 offset) { return uv * p.xy + offset + p.zw * time; } // *_UV = (tileU, tileV, scrollU, scrollV)
@@ -91,9 +90,6 @@ vec3 refine(vec3 c, vec4 r);
 vec3 shoulder(vec3 c);
 
 void main() {
-    vec2 ndc = vScreen.xy / vScreen.z;
-    vec2 screenUV = vec2(ndc.x * 0.5 * vScreen.w + 0.5, ndc.y * 0.5 + 0.5);
-
     // N, V, back-face handling
     vec3 N = normalize(vNormal);
     if (!gl_FrontFacing) N = -N;
@@ -103,7 +99,7 @@ void main() {
     // Shared scrolling noise (distorts Base / Mask / Dissolve UVs)
     float nC = 0.0;
 #ifdef USE_NOISE
-    vec2 nUV = mix(selectUV(Noise_UVSwitch), screenUV, Noise_bScreenUV);
+    vec2 nUV = mix(selectUV(Noise_UVSwitch), vScreenUv, Noise_bScreenUV);
     nUV = nUV * Noise_UV.xy + Noise_UV.zw * time;
     nC = (texture2D(Noise, nUV).r + Noise_Offset) * Noise_Strength * uNoiseWarp;
 #endif
@@ -117,7 +113,7 @@ void main() {
 
     // Second (layered color texture)
 #ifdef USE_SECOND
-    vec2 sUV = mix(selectUV(Second_UVSwitch), screenUV, Second_bScreenUV);
+    vec2 sUV = mix(selectUV(Second_UVSwitch), vScreenUv, Second_bScreenUV);
     sUV = rotUV(xformUV(sUV, Second_UV, vec2(0.0)), Second_Rotation);
 #ifdef SECOND_AS_TINT
     // Glow layer: T_Color_140013 is a flat color ramp that tints the pattern
@@ -222,6 +218,6 @@ vec3 refine(vec3 c, vec4 r) {
 // Soft shoulder: hot channels roll off toward 1.25 instead of hard-clipping,
 // so a cyan core stays cyan-white rather than flattening to pure white.
 vec3 shoulder(vec3 c) {
-    vec3 hi = 0.75 + 0.5 * (1.0 - exp(-(max(c, 0.75) - 0.75) / 0.5));
+    vec3 hi = 0.75 + 0.5 * (1.0 - exp(-(max(c, 0.75) - 0.75) * 2.0));
     return mix(c, hi, step(0.75, c));
 }

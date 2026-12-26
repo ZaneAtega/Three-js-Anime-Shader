@@ -1,13 +1,10 @@
-float parallaxSteps = float(PARALLAX_STEPS);
-float layerDepth = 1.0 / parallaxSteps;
-
 vec3 viewDirTs = vec3(
    dot(vViewDir, vTangent),
    dot(vViewDir, vBitangent),
    dot(vViewDir, vNormal)
 );
 
-vec2 d = (viewDirTs.xy / viewDirTs.z) * 0.9238 / (parallaxSteps * 10.0);
+vec2 d = (viewDirTs.xy / viewDirTs.z) * parallaxScale;
 vec2 heartUv = vUv;
 float h = 0.0;
 

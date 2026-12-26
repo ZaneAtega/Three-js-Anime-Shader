@@ -200,11 +200,9 @@ export const ApplyMats = instance => {
                 defines.IS_HAIR = true;
 
                 uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
+                uniforms.hasRamp = { value: true };
                 uniforms.disableHairHighlights = { value: false };
                 uniforms.outlineBurnStrength = { value: instance.activeChar.outlineHairBurnStrength };
-
-                uniforms.hasRamp = { value: part === "Bangs" };
-                if (!uniforms.hasRamp.value) break;
 
                 uniforms.hairShadow = { value: [
                     scalars.ShadowProcess ?? 0.7,
@@ -303,6 +301,7 @@ export const ApplyMats = instance => {
 
     function setupHatShadow(part, defines, uniforms) {
         defines.RAY_STEPS = cfg.RAY_STEPS;
+        uniforms.invRaySteps = { value: 1.0 / cfg.RAY_STEPS };
 
         const hatShadow = instance.activeChar.hatShadow;
         if (part === "Face") uniforms.maxRayDistance = hatShadow.maxRayDistance;
@@ -315,12 +314,14 @@ export const ApplyMats = instance => {
     async function applyCharDefinesUniforms(part, texPrefix, defines, uniforms) {
         const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
+        if (instance.charOrOutfit.startsWith("Denia") && part === "Hair")
+            uniforms.hasRamp.value = false;
+
         switch (instance.charOrOutfit) {
             case "Iuno":
                 uniforms.metallicBrightness.value = 1.4;
 
                 switch (part) {
-
                     case "Tacet":
                         delete defines.IS_TACET;
                         break;
@@ -453,6 +454,9 @@ export const ApplyMats = instance => {
                         defines.USE_TANGENT_BASIS = true;
                         setupHatShadow(part, defines, uniforms);
                         break;
+                    case "Hair":
+                        uniforms.hasRamp.value = false;
+                        break;
                     case "Up":
                         defines.HAS_VISIBILITY_MASK = true;
                         uniforms.visibilityMask = {
@@ -468,11 +472,19 @@ export const ApplyMats = instance => {
                     case "Bangs":
                         uniforms.hairOffset.value = [0.17619, 0.869602, 1.623412];
                         break;
+                    case "Hair":
+                        uniforms.hasRamp.value = false;
+                        break;
                     case "Fx":
                         defines.IS_AEMEATH_FX = true;
                         defines.USE_TANGENT_BASIS = true;
 
-                        uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
+                        const steps = 16;
+                        defines.PARALLAX_STEPS = steps;
+                        uniforms.parallaxScale = { value: 0.9238 / (steps * 10.0) };
+                        uniforms.layerDepth = { value: 1.0 / steps };
+
+                        // uniforms.nrm = { value: await loadTex(`${texPrefix}_N.png`, false) };
                         // uniforms.colorBlendMask = { value: await loadTex(`${cfg.TEXTURES_PATH}${instance.skin.folder}/T_Heart_ColorBlendMask_FX.png`, false) };
 
                         texPrefix = texPrefix.replace(part, "");
