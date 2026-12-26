@@ -124,7 +124,45 @@ export const ApplyMats = instance => {
         uniforms.bandBright = { value: getBandVector("HighlightColorIntensity", 1.0) };
 
         uniforms.bandAdd = { value: scalars.UseAdd ?? 0.0 };
-        uniforms.disableThirdBand = { value: false };
+
+        if (!uniforms.disableThirdBand)
+            uniforms.disableThirdBand = { value: false };
+    }
+
+    async function setHairShadowUniforms(uniforms, scalars, texPrefix) {
+        uniforms.hairShadow = { value: [
+            scalars.ShadowProcess ?? 0.7,
+            scalars.ShadowWidth ?? 0.05,
+            scalars.SolidShadow_RampPosition ?? 0.4
+        ]};
+
+        uniforms.hairOffset = { value: uniforms.hairOffset?.value || [
+            scalars.MaskShadowOffsetStrength ?? 0.0,
+            scalars.ShadowOffsetAdjustFactor ?? 1.0,
+            scalars.ShadowOffsetPower ?? 1.0
+        ]};
+
+        uniforms.hairSolid = { value: [
+            scalars.SolidShadowProcess ?? 0.5,
+            scalars.SolidShadowWidth ?? 0.8
+        ]};
+
+        uniforms.hasBands = { value: false };
+
+        uniforms.bandUv = { value: await loadTex(`${texPrefix}_HN.png`, false, true) };
+        if (!uniforms.bandUv.value) return;
+
+        uniforms.bandNoise = { value: await loadTex(`${cfg.TEXTURES_PATH}T_HairNoise_M.png`, false, true) };
+        if (!uniforms.bandNoise.value) return;
+
+        uniforms.bandRamp = {
+            value: await loadTex(`${texPrefix}_HR.png`, false, false) ||
+                   await loadTex(`${texPrefix.replace("Bangs", "Hair")}_HR.png`, false, false)
+        };
+        if (!uniforms.bandRamp.value) return;
+
+        uniforms.hasBands.value = true;
+        setBandUniforms(uniforms, scalars);
     }
 
     const getAvgColor = (a, b) => {
@@ -198,46 +236,10 @@ export const ApplyMats = instance => {
                 }
             case "Hair":
                 defines.IS_HAIR = true;
-
                 uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
                 uniforms.hasRamp = { value: true };
                 uniforms.disableHairHighlights = { value: false };
                 uniforms.outlineBurnStrength = { value: instance.activeChar.outlineHairBurnStrength };
-
-                uniforms.hairShadow = { value: [
-                    scalars.ShadowProcess ?? 0.7,
-                    scalars.ShadowWidth ?? 0.05,
-                    scalars.SolidShadow_RampPosition ?? 0.4
-                ]};
-
-                uniforms.hairOffset = { value: [
-                    scalars.MaskShadowOffsetStrength ?? 0.0,
-                    scalars.ShadowOffsetAdjustFactor ?? 1.0,
-                    scalars.ShadowOffsetPower ?? 1.0
-                ]};
-
-                uniforms.hairSolid = { value: [
-                    scalars.SolidShadowProcess ?? 0.5,
-                    scalars.SolidShadowWidth ?? 0.8
-                ]};
-
-                uniforms.hasBands = { value: false };
-
-                uniforms.bandUv = { value: await loadTex(`${texPrefix}_HN.png`, false, true) };
-                if (!uniforms.bandUv.value) break;
-
-                uniforms.bandNoise = { value: await loadTex(`${cfg.TEXTURES_PATH}T_HairNoise_M.png`, false, true) };
-                if (!uniforms.bandNoise.value) break;
-
-                uniforms.bandRamp = {
-                    value: await loadTex(`${texPrefix}_HR.png`, false, false) ||
-                           await loadTex(`${texPrefix.replace("Bangs", "Hair")}_HR.png`, false, false)
-                };
-                if (!uniforms.bandRamp.value) break;
-
-                uniforms.hasBands.value = true;
-                setBandUniforms(uniforms, scalars);
-
                 break;
             case "Fur":
                 defines.IS_FUR = true;
@@ -311,7 +313,8 @@ export const ApplyMats = instance => {
         uniforms.upDepth = { value: instance.upDepthTarget.depthTexture };
     }
 
-    async function applyCharDefinesUniforms(part, texPrefix, defines, uniforms) {
+    async function applyCharDefinesUniforms(part, texPrefix, matData, defines, uniforms) {
+        const { Scalars: scalars = {} } = matData;
         const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
         if (instance.charOrOutfit.startsWith("Denia") && part === "Hair")
@@ -470,7 +473,7 @@ export const ApplyMats = instance => {
             case "Aemeath":
                 switch (part) {
                     case "Bangs":
-                        uniforms.hairOffset.value = [0.17619, 0.869602, 1.623412];
+                        uniforms.hairOffset = { value: [0.17619, 0.869602, 1.623412] };
                         break;
                     case "Hair":
                         uniforms.hasRamp.value = false;
@@ -479,7 +482,7 @@ export const ApplyMats = instance => {
                         defines.IS_AEMEATH_FX = true;
                         defines.USE_TANGENT_BASIS = true;
 
-                        const steps = 16;
+                        const steps = scalars.ParallaxSteps;
                         defines.PARALLAX_STEPS = steps;
                         uniforms.parallaxScale = { value: 0.9238 / (steps * 10.0) };
                         uniforms.layerDepth = { value: 1.0 / steps };
@@ -513,7 +516,7 @@ export const ApplyMats = instance => {
                 switch (part) {
                     case "Bangs":
                         defines.USE_TANGENT_BASIS = true;
-                        uniforms.disableThirdBand.value = true;
+                        uniforms.disableThirdBand = { value: true };
                         break;
                     case "Up":
                         uniforms.disableFtmDiscard.value = false;
@@ -525,9 +528,13 @@ export const ApplyMats = instance => {
                 break;
         }
 
+        uniforms.hasOutlineMask = { value: !!uniforms.outlineMask?.value };
+
+        if (uniforms.hasRamp?.value)
+            await setHairShadowUniforms(uniforms, scalars, texPrefix);
+
         uniforms.hasSubsurfaceColor = { value: uniforms.subsurfaceColor?.value.some(v => v > 0) };
         uniforms.hasSkinSubsurfaceColor = { value: uniforms.skinSubsurfaceColor?.value.some(v => v > 0) };
-        uniforms.hasOutlineMask = { value: !!uniforms.outlineMask?.value };
     }
 
     async function applyUniformsBasedOnDefines(part, matData, defines, uniforms) {
@@ -701,7 +708,7 @@ export const ApplyMats = instance => {
             uniforms.hasEmission = { value: !!uniforms.emissionColor?.value };
 
             await applyPartDefinesUniforms(part, texPrefix, matData, defines, uniforms);
-            await applyCharDefinesUniforms(part, texPrefix, defines, uniforms);
+            await applyCharDefinesUniforms(part, texPrefix, matData, defines, uniforms);
             await applyUniformsBasedOnDefines(part, matData, defines, uniforms);
 
             if (instance.activeChar.isMmd) {
