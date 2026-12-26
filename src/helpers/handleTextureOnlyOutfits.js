@@ -30,8 +30,12 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
         cacheKeys[mesh] = [`${folder}${cacheKeys[mesh]}`, `${instance.charOrOutfit}${cacheKeys[mesh]}`];
 
     if (instance.cachedMats[cacheKeys.mesh[0]]) {
-        for (const mesh in cacheKeys)
+        for (const mesh in cacheKeys) {
             instance[mesh].material = instance.cachedMats[cacheKeys[mesh][0]];
+
+            for (const mat of instance[mesh].material)
+                if (mat.uniforms) mat.uniforms.enableColorGrading.value = instance.bloomPass.enabled;
+        }
 
         return;
     }
