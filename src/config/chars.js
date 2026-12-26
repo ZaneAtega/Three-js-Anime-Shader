@@ -286,7 +286,7 @@ export const chars = {
                 "play_favor_word_shouanren_sys_rankup05_02",
                 "play_favor_word_shouanren_sys_rankup05_01",
             ],
-            "toggleClothing": [
+            toggleClothing: [
                 "play_favor_word_shouanren_sys_jointeam_02",
                 "play_favor_word_shouanren_idle_idle01_01",
                 "play_favor_word_shouanren_idle_idle01_02",
@@ -370,10 +370,44 @@ export const chars = {
                 "ja_vo_anna_sys_introduction_word",
                 "ja_vo_anna_sys_jointeam_01_word",
                 "ja_vo_anna_sys_jointeam_02_word",
-                "ja_vo_anna_sys_jointeam_03_word_02"
+                "ja_vo_anna_sys_jointeam_03_word_02",
+                "735",
+                "ja_vo_anna_burst_burst02_02_word",
+                "ja_vo_anna_burst_burst02_01_word",
+                "ja_vo_anna_com_accelerate_word",
+                "ja_vo_anna_sys_rankup05_word",
+                "ja_vo_anna_sys_birthcele_word_02"
             ],
             main: [
-                // "ja_vo_anna_sys_jointeam_03_word"
+                "ja_vo_anna_idle_idle02_word",
+                "ja_vo_anna_sys_jointeam_03_word",
+                "ja_vo_anna_atk_atk04_01_tone",
+                "ja_vo_anna_sys_rankup03_word",
+                "ja_vo_anna_com_openbox_03_word",
+                "ja_vo_anna_sys_rankup02_word",
+                "ja_vo_anna_com_behitfly_02_word",
+                "ja_vo_anna_com_behitfly_01_word",
+                "ja_vo_anna_com_behitfly_03_tone",
+                "ja_vo_anna_com_behit_03_tone",
+                "ja_vo_anna_com_fly_02_tone",
+                "ja_vo_anna_com_fly_03_tone",
+                "ja_vo_anna_sys_gacha_word",
+                "ja_vo_anna_sys_gacha_word_02",
+                "ja_vo_anna_idle_idle02_word_02",
+                "ja_vo_anna_sys_rankup05_word_02",
+                "ja_vo_anna_idle_idle01_word",
+                "ja_vo_anna_idle_idle01_word_02",
+                "ja_vo_anna_idle_idle03_word",
+                "ja_vo_anna_idle_idle03_word_02",
+                "ja_vo_anna_idle_idle03_word_03",
+                "ja_vo_anna_idle_idle03_word_04",
+                "ja_vo_anna_idle_idle03_word_05",
+                "ja_vo_anna_sys_foodlike_word",
+                "ja_vo_anna_sys_birthcele_word"
+            ],
+            toggleClothing: [
+                "ja_vo_anna_com_behit_01_tone",
+                "ja_vo_anna_com_behit_02_tone"
             ]
         }
     }
