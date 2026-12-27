@@ -61,7 +61,7 @@ async function _switchTextures(instance, skin, cacheKeys, loadingEl, loadingCls)
         const outlineMat = !NO_OUTLINES.includes(part) ? mats.outlineMesh[i] : null;
         const eyeOverlayUniforms = mats.eyeOverlayMesh[i]?.uniforms;
 
-        if (await _applyTextureOnlyOutfitUniforms(folder, part, mat, texPrefix)) {
+        if (await _applyTextureOnlyOutfitUniforms(folder, part, mat)) {
             if (outlineMat) outlineMat.visible = mat.visible;
             if (eyeOverlayUniforms) mats.eyeOverlayMesh[i].visible = mat.visible;
             continue;
@@ -124,7 +124,7 @@ export async function handleTextureOnlyOutfits(instance, current, outfit, loadin
     return true;
 }
 
-async function _applyTextureOnlyOutfitUniforms(outfit, part, mat, texPrefix) {
+async function _applyTextureOnlyOutfitUniforms(outfit, part, mat) {
     const uniforms = mat.uniforms;
 
     switch (outfit) {

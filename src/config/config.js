@@ -116,9 +116,8 @@ for (const p of config.PALETTES) {
         if (typeof value === "number" && key !== "tintStrength")
             p[key] = { value: adjustSat(value, p.tintStrength) };
 
-    delete p.tintStrength;
-    p.middleTint = { value: new Color().copy(p.lightTint.value).add(p.shadowTint.value).multiplyScalar(0.5) };
+    p.middleTint = { value: p.isCool ? [1, 1, 1] : new Color().copy(p.lightTint.value).add(p.shadowTint.value).multiplyScalar(0.5) };
 
-    p.isWarmPalette = { value: !p.isCool };
+    delete p.tintStrength;
     delete p.isCool;
 }

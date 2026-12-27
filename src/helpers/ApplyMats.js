@@ -317,9 +317,6 @@ export const ApplyMats = instance => {
         const { Scalars: scalars = {} } = matData;
         const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
-        if (instance.charOrOutfit.startsWith("Denia") && part === "Hair")
-            uniforms.hasRamp.value = false;
-
         switch (instance.charOrOutfit) {
             case "Iuno":
                 uniforms.metallicBrightness.value = 1.4;
@@ -457,9 +454,6 @@ export const ApplyMats = instance => {
                         defines.USE_TANGENT_BASIS = true;
                         setupHatShadow(part, defines, uniforms);
                         break;
-                    case "Hair":
-                        uniforms.hasRamp.value = false;
-                        break;
                     case "Up":
                         defines.HAS_VISIBILITY_MASK = true;
                         uniforms.visibilityMask = {
@@ -474,9 +468,6 @@ export const ApplyMats = instance => {
                 switch (part) {
                     case "Bangs":
                         uniforms.hairOffset = { value: [0.17619, 0.869602, 1.623412] };
-                        break;
-                    case "Hair":
-                        uniforms.hasRamp.value = false;
                         break;
                     case "Fx":
                         defines.IS_AEMEATH_FX = true;
@@ -529,16 +520,19 @@ export const ApplyMats = instance => {
         }
 
         uniforms.hasOutlineMask = { value: !!uniforms.outlineMask?.value };
-
-        if (uniforms.hasRamp?.value)
-            await setHairShadowUniforms(uniforms, scalars, texPrefix);
-
         uniforms.hasSubsurfaceColor = { value: uniforms.subsurfaceColor?.value.some(v => v > 0) };
         uniforms.hasSkinSubsurfaceColor = { value: uniforms.skinSubsurfaceColor?.value.some(v => v > 0) };
     }
 
-    async function applyUniformsBasedOnDefines(part, matData, defines, uniforms) {
+    async function applyUniformsBasedOnDefines(part, texPrefix, matData, defines, uniforms) {
         const { Scalars: scalars = {} } = matData;
+
+        if (defines.IS_HAIR) {
+            uniforms.hasRamp.value = part === "Bangs" || (uniforms.hasRamp.value === false ? false : !!defines.USE_TANGENT_BASIS);
+
+            if (uniforms.hasRamp.value)
+                await setHairShadowUniforms(uniforms, scalars, texPrefix);
+        }
 
         if (defines.HAS_MILKWAY || defines.HAS_DENIA_FX) {
             if (!uniforms.time) uniforms.time = { value: 1.0 };
@@ -709,7 +703,7 @@ export const ApplyMats = instance => {
 
             await applyPartDefinesUniforms(part, texPrefix, matData, defines, uniforms);
             await applyCharDefinesUniforms(part, texPrefix, matData, defines, uniforms);
-            await applyUniformsBasedOnDefines(part, matData, defines, uniforms);
+            await applyUniformsBasedOnDefines(part, texPrefix, matData, defines, uniforms);
 
             if (instance.activeChar.isMmd) {
                 defines.OVERRIDE_VERTEX_COLORS = true;

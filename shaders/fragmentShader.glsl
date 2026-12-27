@@ -12,7 +12,6 @@ uniform vec3 lightTint;
 uniform vec3 rimTint;
 uniform vec3 ambientTint;
 uniform vec3 shadowTint;
-uniform bool isWarmPalette;
 
 uniform float specularExp;
 
