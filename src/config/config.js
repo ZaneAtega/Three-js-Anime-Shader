@@ -14,9 +14,10 @@ export const config = {
         // DirectionalLight.intensity can also be reduced for a darker result.
         saturation: { value: 1.0 }, // Use a higher value while adjusting the two above.
         hairSaturation: { value: 1.0 },
+        enableColorGrading: { value: true },
 
+        emissionScale: { value: 0.9 },
         specularExp: { value: 20.0 },
-        metallicBrightness: { value: 1.0 },
 
         // Fresnel-Based Rim — Adjust rimThreshold first with rimLightThreshold set to 0.2
         rimThreshold: { value: 0.7 }, // Increasingly selective toward 1.0
@@ -44,12 +45,11 @@ export const config = {
         outlineColorsBlend: { value: 0.5 }, 
 
         aCutoff: { value: 0.0 },
-        emissionScale: { value: 0.9 },
-        hasNrm: { value: false },
-        enableColorGrading: { value: true }
+        hasNrm: { value: false }
     },
 
     BODY_UNIFORMS: {
+        metallicBrightness: { value: 1.0 },
         disableFtmDiscard: { value: false },
         useAllMetalness: { value: true },
         useAllMetalnessForFx: { value: true },

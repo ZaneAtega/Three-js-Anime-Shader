@@ -13,6 +13,7 @@ uniform vec3 rimTint;
 uniform vec3 ambientTint;
 uniform vec3 shadowTint;
 
+uniform float emissionScale;
 uniform float specularExp;
 
 uniform float exposure;
@@ -66,9 +67,11 @@ uniform float ssShadowBrightness;
 uniform float ssShadowSaturation;
 
     #ifdef RAY_STEPS
+
 uniform float invRaySteps;
 uniform float rmEdge;
 uniform float rmWidth;
+
     #endif
 
 #endif
@@ -85,7 +88,6 @@ uniform bool hasNrm;
 uniform bool hasEmission;
 uniform vec3 emissionColor;
 uniform float emissionStrength;
-uniform float emissionScale;
 
 #ifdef HAS_VISIBILITY_MASK
 uniform sampler2D visibilityMask;

@@ -165,14 +165,6 @@ export const ApplyMats = instance => {
         setBandUniforms(uniforms, scalars);
     }
 
-    const getAvgColor = (a, b) => {
-        return a && b ? [
-            (a.R + b.R) / 2,
-            (a.G + b.G) / 2,
-            (a.B + b.B) / 2
-        ] : a ? [a.R, a.G, a.B] : b ? [b.R, b.G, b.B] : null;
-    };
-
     async function applyPartDefinesUniforms(part, texPrefix, matData, defines, uniforms) {
         const { Textures: textures = {}, Scalars: scalars = {}, Colors: colors = {} } = matData;
 
