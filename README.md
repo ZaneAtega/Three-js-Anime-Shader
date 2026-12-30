@@ -73,7 +73,8 @@ These links are just shortcuts. You can freely switch between characters and out
     - Hats and other headwear use screen-space ray marching to cast shadows
     - Multiple shadow contributions accumulate to produce deeper shadows where they overlap (e.g., face, bangs, and hat shadows)
 - **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between the R and A channels based on the light direction relative to the head's right and forward axes
-- **Special Effects:** Aemeath's Heart, Denia's Arms and Legs, Denia's Hair Sparkles, Fur, Shorekeeper's Blue "Flaming" Butterfly
+- **12/30/26:** Fur Shells and Fins
+- **Character-Specific Effects:** Aemeath's Heart, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage
 Refer to `src/` and `shaders/` for implementation details
@@ -87,6 +88,7 @@ Just show me what you're making with it! (credits appreciated)
 - [encore.moe](https://encore.moe/)
     - Hair Shading
     - Depth-Based Edge Detection
+    - Fur
     - Helped me figure out how some textures are meant to be used
 - [Phoebe Face Lab](https://phoebe-face-lab.vercel.app/) - See-Through Bangs
 - [Jonn](https://wheresjonn.gumroad.com/) - Went over his shader in Blender to get a general idea of how Denia's arms and legs worked

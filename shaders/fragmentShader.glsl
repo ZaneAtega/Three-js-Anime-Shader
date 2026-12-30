@@ -225,6 +225,30 @@ uniform float heartExposure;
 
 #endif
 
+#ifdef IS_FUR
+
+uniform sampler2D furAtlas;
+uniform float furBlendIntensity;
+uniform float furUseMainTexAlpha;
+uniform float furAlphaIntensity;
+
+uniform bool furTangentClip;
+uniform float furRimFadeMin;
+uniform float furRimFadeMax;
+
+#elif defined(HAS_FUR)
+
+uniform sampler2D furFlowMap;
+uniform float furFlowScale;
+uniform float furTiling;
+uniform float furFlowInt;
+
+uniform sampler2D furNoise;
+uniform float furStretch;
+uniform float furThreshold;
+
+#endif
+
 #if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
 
 uniform float time;
@@ -273,6 +297,8 @@ varying float vViewPosZ;
 
 #ifdef IS_BANGS
 varying vec2 vClipUv;
+#elif defined(HAS_FUR)
+varying float vFurDepth;
 #endif
 
 vec3 adjustSat(vec3 c, float sat) { return mix(vec3(dot(c, LUM)), c, sat); }
@@ -327,8 +353,6 @@ void main() {
 #elif defined(IS_AEMEATH_FX)
     #include <aemeath_fx>
     return;
-#elif defined(IS_FUR)
-    vec4 baseTex = texture2D(base, vUv2);
 #else
     vec4 baseTex = texture2D(base, vUv);
 #endif
@@ -720,8 +744,26 @@ void main() {
     }
 
 #ifdef IS_FUR
-    gl_FragColor = vec4(color, baseTex.r * pow(1.0 - abs(NdotV), 3.25));
+    float tuft = texture2D(furAtlas, vUv2).g;
+    float feather = furBlendIntensity > 0.0 ? smoothstep(0.08, 0.34, tuft) : 1.0;
+    float furAngle = 1.0;
+
+    if (furTangentClip)
+        furAngle -= smoothstep(furRimFadeMin, max(furRimFadeMin + EPSILON, furRimFadeMax), abs(NdotV));
+
+    float furAlpha = mix(1.0, baseTex.a, furUseMainTexAlpha) * mix(1.0, tuft, furAngle) * furAlphaIntensity;
+
+    gl_FragColor = vec4(color, feather * clamp(furAlpha, 0.0, 1.0));
     return;
+#elif defined(HAS_FUR)
+
+    vec2 flow = texture2D(furFlowMap, vUv * furFlowScale).rg * 2.0 - 1.0;
+    vec2 strandUv = vUv * furTiling - flow * furFlowInt * vFurDepth;
+    float tipFade = smoothstep(0.5, 1.0, vFurDepth);
+
+    float furHeight = texture2D(furNoise, strandUv, 1.5).g;
+    float strandHeight = pow(furHeight, max(0.4, 0.2 * furStretch));
+    if (strandHeight * (1.0 - 0.3 * tipFade) <= vFurDepth * furThreshold) discard;
 #endif
 
 #ifdef HAS_DENIA_FX

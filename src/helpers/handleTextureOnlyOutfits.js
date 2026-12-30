@@ -113,13 +113,7 @@ export async function handleTextureOnlyOutfits(instance, current, outfit, loadin
         document.body.setAttribute("data-skin", instance.charOrOutfit);
     }
 
-    updatePalette(
-        cfg.PALETTES[instance.paletteIdx],
-        instance.mesh.material,
-        instance.outlineMesh.material,
-        instance.eyeOverlayMesh.material
-    );
-
+    updatePalette(instance, cfg.PALETTES[instance.paletteIdx]);
     instance.MouseDownActions.requestVoiceline(true, "");
     return true;
 }

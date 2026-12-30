@@ -1611,7 +1611,7 @@ class GeometryParser {
 
 		if ( buffers.colors.length > 0 ) {
 
-			geo.setAttribute( 'color', new Float32BufferAttribute( buffers.colors, 3 ) );
+			geo.setAttribute( 'color', new Float32BufferAttribute( buffers.colors, 4 ) );
 
 		}
 
@@ -1830,7 +1830,7 @@ class GeometryParser {
 
 				const data = getData( polygonVertexIndex, polygonIndex, vertexIndex, geoInfo.color );
 
-				faceColors.push( data[ 0 ], data[ 1 ], data[ 2 ] );
+				faceColors.push( data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ] );
 
 			}
 
@@ -2044,17 +2044,8 @@ class GeometryParser {
 
 			if ( geoInfo.color ) {
 
-				buffers.colors.push( faceColors[ 0 ] );
-				buffers.colors.push( faceColors[ 1 ] );
-				buffers.colors.push( faceColors[ 2 ] );
-
-				buffers.colors.push( faceColors[ ( i - 1 ) * 3 ] );
-				buffers.colors.push( faceColors[ ( i - 1 ) * 3 + 1 ] );
-				buffers.colors.push( faceColors[ ( i - 1 ) * 3 + 2 ] );
-
-				buffers.colors.push( faceColors[ i * 3 ] );
-				buffers.colors.push( faceColors[ i * 3 + 1 ] );
-				buffers.colors.push( faceColors[ i * 3 + 2 ] );
+				for (const k of [0, i - 1, i])
+					buffers.colors.push(...faceColors.slice(k * 4, k * 4 + 4));
 
 			}
 

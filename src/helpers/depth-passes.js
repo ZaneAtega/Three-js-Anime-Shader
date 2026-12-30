@@ -65,6 +65,7 @@ export function updateDepthUniforms(
 
     const origMats = [...mesh.material];
     let outlineMats;
+    let fur, furMats;
 
     for (const [name, t] of Object.entries(targets)) {
         if (t.width !== w || t.height !== h) {
@@ -80,6 +81,12 @@ export function updateDepthUniforms(
         outlineMats ??= outlineMesh.material;
         outlineMesh.material = [];
 
+        if (!fur) {
+            fur = mesh.getObjectByName("furShells") || {};
+            furMats = fur.material;
+            fur.material = [];
+        }
+
         renderer.setRenderTarget(t);
         renderer.render(scene, cam);
         renderer.setRenderTarget(null);
@@ -88,6 +95,8 @@ export function updateDepthUniforms(
             mesh.material[i] = origMats[i];
             outlineMesh.material[i] = outlineMats[i];
         }
+
+        fur.material = furMats;
     }
 
     if (!rebindUniforms) return;

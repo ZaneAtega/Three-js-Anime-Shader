@@ -31,38 +31,39 @@ export function toggleLayers(layers, charOrOutfit, parts, mats, outlineMats) {
 }
 
 const _toggleLayersDenia = (() => {
-    let cloth;
-    let olCloth;
-    let up;
-    let upOrigTex;
-    let upAltTex;
-    let fur;
+    let cloth, olCloth;
+    let up, upOrigTex, upAltTex;
+    let furShells, furFins;
     let visible = false;
 
-    async function init(parts, mats, olMats, skin) {
+    async function init(parts, mats, olMats, skin, fur) {
         if (upOrigTex) return;
 
         const clothIdx = parts.indexOf("Cloth");
         cloth = mats[clothIdx];
         olCloth = olMats[clothIdx];
+        olCloth.uniforms.visibilityMask = cloth.uniforms.visibilityMask;
 
         up = mats[parts.indexOf("Up")];
-        fur = mats[parts.indexOf("Fur")];
-
         upOrigTex = up.uniforms.base.value;
         upAltTex = await loadTex(`${cfg.TEXTURES_PATH}${skin.folder}/${skin.texPrefix}Up_D_Edited.png`);
 
-        olCloth.uniforms.visibilityMask = cloth.uniforms.visibilityMask;
+        furShells = fur;
+        furFins = mats[parts.indexOf("Fur")];
     }
 
-    function toggle() {
+    function toggle(flip = true) {
+        if (!upOrigTex) return;
+
+        if (!flip) visible = !visible;
+
         if (visible) {
             up.uniforms.base.value = upOrigTex;
-            fur.visible = true;
+            furShells.visible = furFins.visible = true;
             cloth.uniforms.useVisibilityMask.value = olCloth.uniforms.useVisibilityMask.value = false;
         } else {
             up.uniforms.base.value = upAltTex;
-            fur.visible = false;
+            furShells.visible = furFins.visible = false;
             cloth.uniforms.useVisibilityMask.value = olCloth.uniforms.useVisibilityMask.value = true;
         }
 
@@ -105,6 +106,9 @@ const _toggleLayersShorekeeper = (() => {
         if (advance)
             stage = (stage + 1) % STAGES
 
+        if (stage > 1)
+            butterfly.mesh.visible = false;
+
         switch (stage) {
             case 1:
                 for (const mat of upMats) mat.uniforms.useVisibilityMask.value = true;
@@ -113,7 +117,6 @@ const _toggleLayersShorekeeper = (() => {
                 _requestVoiceline(true);
                 break;
             case 2:
-                butterfly.mesh.visible = false;
                 _requestVoiceline(true);
                 break;
             case 3:

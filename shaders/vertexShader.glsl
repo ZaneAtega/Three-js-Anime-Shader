@@ -1,5 +1,7 @@
 #include <common>
 #include <skinning_pars_vertex>
+
+#ifdef USE_MORPHTARGETS
 #include <morphtarget_pars_vertex>
 
 vec3 getMorph2(const in int baseIndex, const in int morphTargetIndex, const in int offset) {
@@ -12,6 +14,7 @@ vec3 getMorph2(const in int baseIndex, const in int morphTargetIndex, const in i
 	ivec3 morphUV = ivec3(x, y, morphTargetIndex);
 	return texelFetch(morphTargetsTexture, morphUV, 0).xyz;
 }
+#endif
 
 varying vec2 vUv;
 #if defined(IS_FUR) || defined(IS_AEMEATH_FX)
@@ -37,7 +40,13 @@ varying vec3 vBitangent;
 varying vec2 vClipUv;
 #endif
 
-#ifdef IS_OUTLINE
+#ifdef HAS_FUR
+
+uniform float furLayers;
+uniform float furLength;
+varying float vFurDepth;
+
+#elif defined(IS_OUTLINE)
 
 	#ifdef OVERRIDE_VERTEX_COLORS
 uniform float colorG;
@@ -64,21 +73,31 @@ void main() {
 
 	#include <beginnormal_vertex>
 
+#ifdef USE_MORPHTARGETS
 	int morphBaseIndex = gl_VertexID; // morphTextureStride // geometry.morphAttributes - position: 1, normal: 2, color: 3
 
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphnormal_vertex
 		if (morphTargetInfluences[i] != 0.0) objectNormal += getMorph2(morphBaseIndex, i, 1) * morphTargetInfluences[i];
 	}
+#endif
 
 	#include <begin_vertex>
 
+
+#ifdef USE_MORPHTARGETS
 	for (int i = 0; i < MORPHTARGETS_COUNT; i++) { // morphtarget_vertex
 		if (morphTargetInfluences[i] != 0.0) transformed += getMorph2(morphBaseIndex, i, 0) * morphTargetInfluences[i];
 	}
+#endif
 
 	#include <skinbase_vertex>
 	#include <skinnormal_vertex>
 	#include <skinning_vertex>
+
+#ifdef HAS_FUR
+	vFurDepth = float(gl_InstanceID + 1) / furLayers;
+	transformed += normalize(objectNormal) * vFurDepth * furLength;
+#endif
 
 	vNormal = normalize(normalMatrix * objectNormal);
 

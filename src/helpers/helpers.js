@@ -7,16 +7,19 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { CopyShader } from "three/addons/shaders/CopyShader.js";
 
 import { config as cfg } from "../config/config.js";
+import { setupFur } from "./fur.js";
 import { attachProps, setPropsColorGrading, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { createProxyGeometry } from "../utils/three-utils.js";
+import { customToggleLayers } from "./toggle-layers.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 
 async function onModelReady(instance) {
+    await setupFur(instance.mesh, instance.outlineMesh, instance.skin);
     await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
 
     if (instance.bloomPass) {
-        setColorGrading([instance.mesh.material, instance.outlineMesh.material, instance.eyeOverlayMesh.material], instance.bloomPass.enabled);
+        setColorGrading(instance, instance.bloomPass.enabled);
         setPropsColorGrading(instance.bloomPass.enabled);
     }
 
@@ -110,21 +113,28 @@ const playVoiceline = (() => {
     };
 })();
 
-const setColorGrading = (matGroups, enable) => matGroups.forEach(group => {
-    for (const mat of group)
-        if (mat.uniforms) mat.uniforms.enableColorGrading.value = enable;
-});
+function setColorGrading(instance, enable) {
+    const groups = [instance.mesh.material, instance.outlineMesh.material, instance.eyeOverlayMesh.material];
+
+    const furShells = instance.mesh.getObjectByName("furShells");
+    if (furShells) groups.push(furShells.material);
+
+    for (const group of groups)
+        for (const mat of group)
+            if (mat.uniforms) mat.uniforms.enableColorGrading.value = enable;
+}
 
 async function switchMat(instance) {
-    const { useThreeMat, dirLight, ambientLight, outlineMesh, eyeOverlayMesh, inf, dict } = instance;
     document.body.classList.toggle("use-three-mat");
 
-    // This could reveal props that customToggleLayers[charOrOutfit]() hides, but I'm keeping it for fun
+    const { useThreeMat, dirLight, ambientLight, mesh, outlineMesh, eyeOverlayMesh, inf, dict, charOrOutfit } = instance;
+    const fur = mesh.getObjectByName("furShells") || {};
+
     setPropsVisibility(!useThreeMat); 
 
     if (useThreeMat) {
         dirLight.intensity = ambientLight.intensity = 1.0;
-        outlineMesh.visible = eyeOverlayMesh.visible = false;
+        fur.visible = outlineMesh.visible = eyeOverlayMesh.visible = false;
 
         instance.headBone.quaternion.identity();
         inf[dict["E_Close"]] = 0;
@@ -135,10 +145,11 @@ async function switchMat(instance) {
     } else {
         dirLight.intensity = cfg.DIR_LIGHT_INTENSITY;
         ambientLight.intensity = 1.0;
-        outlineMesh.visible = eyeOverlayMesh.visible = true;
+        fur.visible = outlineMesh.visible = eyeOverlayMesh.visible = true;
     }
 
     instance.materialApplier.applyMats();
+    customToggleLayers[charOrOutfit]?.(false);
 
     if (cfg.SEE_THROUGH_BANGS) {
         syncEyeDirLight(dirLight);
@@ -146,13 +157,21 @@ async function switchMat(instance) {
     }
 }
 
-function updatePalette(palette, meshMats, outlineMats, eyeOverlayMats) {
-    if (!meshMats[0].uniforms) return;
+function updatePalette(instance, palette) { 
+    const mesh = instance.mesh.material; 
+    if (!mesh[0].uniforms) return;
 
-    for (const i in meshMats) {
-        Object.assign(meshMats[i].uniforms, palette);
-        if (outlineMats[i]?.uniforms) Object.assign(outlineMats[i].uniforms, palette);
-        if (eyeOverlayMats[i]?.uniforms) Object.assign(eyeOverlayMats[i].uniforms, palette);
+    const update = mat => Object.assign(mat.uniforms, palette);
+
+    const fur = instance.mesh.getObjectByName("furShells")?.material;
+    const outline = instance.outlineMesh.material;
+    const eye = instance.eyeOverlayMesh.material;
+
+    for (const i in mesh) {
+        Object.assign(mesh[i].uniforms, palette);
+        if (fur) update(fur[i]);
+        if (outline[i]?.uniforms) update(outline[i]);
+        if (eye[i]?.uniforms) update(eye[i]);
     }
 }
 

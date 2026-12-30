@@ -59,7 +59,10 @@ export const ApplyMats = instance => {
                     urls.push(`${texPrefix}Down_FX.png`);
                     urls.push(`${texPrefix}Hair_FX.png`);
 
-                    if (instance.charOrOutfit === "Denia") urls.push(`${texPrefix}Cloth_OutlineMask.png`);
+                    if (instance.charOrOutfit === "Denia") {
+                        urls.push(`${texPrefix}Cloth_OutlineMask.png`);
+                        urls.push(`${texPrefix}Cloth_RGID.png`);
+                    }
                 case "Denia_3":
                 case "Denia_4":
                     urls.push(`${texPrefix}Cloth_MilkwayMask.png`);
@@ -235,7 +238,6 @@ export const ApplyMats = instance => {
                 break;
             case "Fur":
                 defines.IS_FUR = true;
-                uniforms.base = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Fur_M.png`) };
                 break;
             case "Tacet":
                 defines.IS_TACET = true;
@@ -293,6 +295,41 @@ export const ApplyMats = instance => {
         }
     }
 
+    async function setFurShellUniforms(uniforms, scalars) {
+        uniforms.furLayers = { value: Math.min(24, scalars.FurLevel > 0 ? Math.max(1, Math.round(scalars.FurLevel)) : 12) };
+        uniforms.furLength = { value: (scalars.Height ?? 0.5333) * (0.7 / 0.5333) * (scalars.FurWPOScale ?? 1.0) * instance.activeChar.scale };
+
+        uniforms.furFlowMap = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Normal_Flowmap_40001_N.png`, false) };
+        uniforms.furFlowScale = { value: scalars.FlowmapScale ?? 1.0 };
+        uniforms.furTiling = { value: (scalars.HeightMapSize ?? 1.0) * (scalars.FurUVScale ?? 1.0) };
+        uniforms.furFlowInt = { value: scalars.FlowMapInt ?? 0.0 };
+
+        uniforms.furNoise = { value: await loadTex(`${cfg.TEXTURES_PATH}T_FurHeight_M.png`, false) };
+        uniforms.furStretch = { value: 1.0 };
+        uniforms.furThreshold = { value: scalars.FurThresholdScale ?? 1.0 };
+
+        for (const tex of [uniforms.furNoise.value, uniforms.furFlowMap.value])
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    }
+
+    async function setFurFinUniforms(uniforms, matData) {
+        const { Scalars: scalars = {}, Switches: switches = {} } = matData;
+
+        uniforms.furAtlas = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Fur_M.png`, false) };
+        uniforms.furBlendIntensity = { value: scalars.FurBlendIntensity ?? 0.0 };
+        uniforms.furUseMainTexAlpha = { value: scalars.UseMainTexAlpha ?? 0.0 };
+
+        if (!uniforms.furTangentClip)
+            uniforms.furTangentClip = { value: !!switches.UseTangentClip };
+
+        if (uniforms.furTangentClip.value) {
+            uniforms.furRimFadeMin = { value: scalars.ParallaxRimFadeMin ?? 0.0 };
+            uniforms.furRimFadeMax = { value: scalars.ParallaxRimFadeMax ?? 1.0 };
+        }
+
+        uniforms.furAlphaIntensity = { value: scalars.FurAlphaIntensity ?? 1.0 };
+    }
+
     function setupHatShadow(part, defines, uniforms) {
         defines.RAY_STEPS = cfg.RAY_STEPS;
         uniforms.invRaySteps = { value: 1.0 / cfg.RAY_STEPS };
@@ -334,9 +371,13 @@ export const ApplyMats = instance => {
                 break;
             case "Denia":
                 switch (part) {
+                    case "Fur":
+                        uniforms.base = { value: await loadTex(`${texPrefix.replace(part, "Cloth")}_D.png`) };
+                        break;
                     case "Cloth":
                         defines.HAS_VISIBILITY_MASK = true;
                         defines.HAS_MILKWAY = true;
+                        defines.HAS_FUR = true;
                         uniforms.visibilityMask = { value: await loadTex(`${texPrefix}_HairBow_VisibilityMask.png`, false) };
                         uniforms.useVisibilityMask = { value: false };
                         uniforms.outlineMask = { value: await loadTex(`${texPrefix}_OutlineMask.png`, false) };
@@ -524,6 +565,10 @@ export const ApplyMats = instance => {
 
             if (uniforms.hasRamp.value)
                 await setHairShadowUniforms(uniforms, scalars, texPrefix);
+        } else if (defines.HAS_FUR) {
+            await setFurShellUniforms(uniforms, scalars);
+        } else if (defines.IS_FUR) {
+            await setFurFinUniforms(uniforms, matData);
         }
 
         if (defines.HAS_MILKWAY || defines.HAS_DENIA_FX) {
