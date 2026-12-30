@@ -216,16 +216,7 @@ uniform bool hasSubsurfaceColor;
 uniform vec3 skinSubsurfaceColor;
 uniform bool hasSkinSubsurfaceColor;
 
-#elif defined(IS_AEMEATH_FX)
-
-uniform sampler2D idMap;
-uniform float parallaxScale;
-uniform float layerDepth;
-uniform float heartGamma;
-
-#endif
-
-#ifdef IS_FUR
+#elif defined(IS_FUR)
 
 uniform sampler2D furAtlas;
 uniform float furBlendIntensity;
@@ -239,13 +230,20 @@ uniform float furRimFadeMax;
 #elif defined(HAS_FUR)
 
 uniform sampler2D furFlowMap;
+uniform sampler2D furNoise;
+
 uniform float furFlowScale;
 uniform float furTiling;
 uniform float furFlowInt;
-
-uniform sampler2D furNoise;
 uniform float furStretch;
 uniform float furThreshold;
+
+#elif defined(IS_AEMEATH_FX)
+
+uniform sampler2D idMap;
+uniform float parallaxScale;
+uniform float layerDepth;
+uniform float heartGamma;
 
 #endif
 
@@ -745,10 +743,10 @@ void main() {
         em = pow(em, vec3(emissionGamma));
         color += em;
     }
+#endif
 
 #ifdef IS_AEMEATH_FX
     float heartMask = step(0.5, vUv2.x);
-#endif
 #endif
 
     if (enableColorGrading)
@@ -762,8 +760,9 @@ void main() {
         if (saturation != 1.0) color = adjustSat(color, saturation);
 #ifdef IS_HAIR
         if (hairSaturation != 1.0) color = adjustSat(color, hairSaturation);
+
 #elif defined(IS_AEMEATH_FX)
-       color = mix(color, pow(color, vec3(heartGamma)), heartMask);
+        color = mix(color, pow(color, vec3(heartGamma)), heartMask);
 #endif
     }
 
@@ -782,14 +781,18 @@ void main() {
 #elif defined(HAS_FUR)
     vec2 flow = texture2D(furFlowMap, vUv * furFlowScale).rg * 2.0 - 1.0;
     vec2 strandUv = vUv * furTiling - flow * (furFlowInt * vFurDepth);
-    float tipFade = smoothstep(0.5, 1.0, vFurDepth);
-
     float furHeight = texture2D(furNoise, strandUv, 1.5).g;
-    float strandHeight = pow(furHeight, max(0.4, 0.2 * furStretch));
-    if (strandHeight * (1.0 - 0.3 * tipFade) <= vFurDepth * furThreshold) discard;
-#endif
 
-#ifdef HAS_DENIA_FX
+    float strandHeight = pow(furHeight, max(0.4, 0.2 * furStretch));
+    float tipFade = smoothstep(0.5, 1.0, vFurDepth);
+    if (strandHeight * (1.0 - 0.3 * tipFade) <= vFurDepth * furThreshold) discard;
+#elif defined(IS_AEMEATH_FX)
+    float g = 1.0 - max(dot(vec3(0.0, 0.0, 1.0), viewDirTs), 0.0);
+    float g2 = g * g;
+    float F = 0.04 + 0.96 * (g2 * g2 * g);
+    gl_FragColor = vec4(mix(color, vec3(1.0), F * heartMask), baseTex.a);
+    return;
+#elif defined(HAS_DENIA_FX)
     vec2 starUv = vUv * starTiling;
     vec2 starUvAnimated = starUv + timeUvOffset;
 
@@ -803,17 +806,10 @@ void main() {
 
         color += pow(texture2D(sparkle, sparkleUv).r, 0.2) * step(0.15, stars);
     }
-#elif defined(IS_AEMEATH_FX)
-    float g = 1.0 - max(dot(vec3(0.0, 0.0, 1.0), viewDirTs), 0.0);
-    float g2 = g * g;
-    float F = 0.04 + 0.96 * (g2 * g2 * g);
-    color = mix(color, vec3(1.0), F * heartMask);
 #endif
 
 #ifdef IS_BODY
     gl_FragColor = vec4(color, useMainTexA ? 1.0 : (hasFtm ? ftm.r : baseTex.a));
-#elif defined(IS_AEMEATH_FX)
-    gl_FragColor = vec4(color, baseTex.a);
 #else
     gl_FragColor = vec4(color, 1.0);
 #endif
@@ -883,7 +879,7 @@ float screenSpaceShadow(bool rayMarch, vec2 dir, sampler2D tex, vec2 uv, float m
             float depthRaw = texture2D(tex, suv).r;
             if (depthRaw == 1.0) continue;
 
-            occlusion = max(occlusion, step(0.001, receiverZ - linearizeDepth(depthRaw)));
+            occlusion = max(occlusion, step(EPSILON, receiverZ - linearizeDepth(depthRaw)));
             if (occlusion >= 1.0 - rmEdge + rmWidth) break;
         }
 

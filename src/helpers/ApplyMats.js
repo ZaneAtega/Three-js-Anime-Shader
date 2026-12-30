@@ -296,14 +296,13 @@ export const ApplyMats = instance => {
     }
 
     async function setFurShellUniforms(uniforms, scalars) {
-        uniforms.furLayers = { value: Math.min(24, scalars.FurLevel > 0 ? Math.max(1, Math.round(scalars.FurLevel)) : 12) };
+        uniforms.invFurLayers = { value: 1.0 / Math.min(24, scalars.FurLevel > 0 ? Math.max(1, Math.round(scalars.FurLevel)) : 12) };
         uniforms.furLength = { value: (scalars.Height ?? 0.5333) * (0.7 / 0.5333) * (scalars.FurWPOScale ?? 1.0) * instance.activeChar.scale };
 
         uniforms.furFlowMap = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Normal_Flowmap_40001_N.png`, false) };
         uniforms.furFlowScale = { value: scalars.FlowmapScale ?? 1.0 };
         uniforms.furTiling = { value: (scalars.HeightMapSize ?? 1.0) * (scalars.FurUVScale ?? 1.0) };
         uniforms.furFlowInt = { value: scalars.FlowMapInt ?? 0.0 };
-
         uniforms.furNoise = { value: await loadTex(`${cfg.TEXTURES_PATH}T_FurHeight_M.png`, false) };
         uniforms.furStretch = { value: 1.0 };
         uniforms.furThreshold = { value: scalars.FurThresholdScale ?? 1.0 };

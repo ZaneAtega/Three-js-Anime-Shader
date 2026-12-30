@@ -42,7 +42,7 @@ varying vec2 vClipUv;
 
 #ifdef HAS_FUR
 
-uniform float furLayers;
+uniform float invFurLayers;
 uniform float furLength;
 varying float vFurDepth;
 
@@ -95,7 +95,7 @@ void main() {
 	#include <skinning_vertex>
 
 #ifdef HAS_FUR
-	vFurDepth = float(gl_InstanceID + 1) / furLayers;
+	vFurDepth = float(gl_InstanceID + 1) * invFurLayers;
 	transformed += normalize(objectNormal) * vFurDepth * furLength;
 #endif
 

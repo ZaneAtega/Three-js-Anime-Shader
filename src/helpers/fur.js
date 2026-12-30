@@ -21,8 +21,8 @@ export async function setupFur(mesh, outlineMesh, skin) {
         if (!("HAS_FUR" in base.defines)) return base;
 
         const mat = base.clone();
-        layers ??= mat.uniforms.furLayers.value;
         delete mat.defines.IS_BODY;
+        layers ??= Math.round(1 / mat.uniforms.invFurLayers.value);
 
         delete base.defines.HAS_FUR;
         delete outlineMesh.material[i].defines.HAS_FUR;

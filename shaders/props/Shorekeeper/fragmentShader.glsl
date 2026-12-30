@@ -191,7 +191,7 @@ void main() {
 // An all-zero selector (Second_UVSwitch in the glow layer) falls back to uv0.
 vec2 selectUV(vec4 sw) {
     float s = sw.x + sw.y + sw.z + sw.w;
-    if (s < 0.001) return vUv0;
+    if (s < EPSILON) return vUv0;
     return (vUv0 * sw.x + vUv1 * sw.y + vUv2 * sw.z + vUv3 * sw.w) / s;
 }
 
