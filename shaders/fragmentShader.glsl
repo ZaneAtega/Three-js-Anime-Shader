@@ -13,8 +13,8 @@ uniform vec3 rimTint;
 uniform vec3 ambientTint;
 uniform vec3 shadowTint;
 
-uniform float emissionGamma;
 uniform float specularExp;
+uniform float emissionGamma;
 
 uniform float exposure;
 uniform float invGamma;
@@ -742,7 +742,7 @@ void main() {
     if (hasEmission) {
         float mask = clamp((baseTex.a - 0.9) * 10.0, 0.0, 1.0);
         vec3 em = baseColor * emissionColor * (emissionStrength * mask);
-        if (enableColorGrading) em = pow(em, vec3(emissionGamma));
+        em = pow(em, vec3(emissionGamma));
         color += em;
     }
 
