@@ -16,7 +16,7 @@ export const config = {
         hairSaturation: { value: 1.0 },
         enableColorGrading: { value: true },
 
-        emissionScale: { value: 0.9 },
+        emissionGamma: { value: 2.5 },
         specularExp: { value: 20.0 },
 
         // Fresnel-Based Rim — Adjust rimThreshold first with rimLightThreshold set to 0.2

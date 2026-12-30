@@ -348,7 +348,8 @@ export const ApplyMats = instance => {
 
         switch (instance.charOrOutfit) {
             case "Iuno":
-                uniforms.metallicBrightness.value = 1.4;
+                if (defines.IS_BODY)
+                    uniforms.metallicBrightness.value = 1.4;
 
                 switch (part) {
                     case "Tacet":
@@ -518,9 +519,11 @@ export const ApplyMats = instance => {
                         // uniforms.fxAlpha = { value: await loadTex(`${texPrefix}Alpha_FX.png`, false) };
                         uniforms.idMap = { value: await loadTex(`${texPrefix}Heart_ID.png`, false) };
 
-                        uniforms.heartExposure = { value: 0.8 };
-                        uniforms.enableFxColorGrading = { value: true };
+                        uniforms.emissionColor = { value: [1, 1, 1] };
+                        uniforms.emissionStrength = { value: 1.0 };
+                        uniforms.hasEmission = { value: true };
 
+                        uniforms.heartGamma = { value: 1.05 };
                         break;
                     case "Item":
                         uniforms.emissionColor.value = [1, 1, 1];

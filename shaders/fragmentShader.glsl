@@ -13,7 +13,7 @@ uniform vec3 rimTint;
 uniform vec3 ambientTint;
 uniform vec3 shadowTint;
 
-uniform float emissionScale;
+uniform float emissionGamma;
 uniform float specularExp;
 
 uniform float exposure;
@@ -221,7 +221,7 @@ uniform bool hasSkinSubsurfaceColor;
 uniform sampler2D idMap;
 uniform float parallaxScale;
 uniform float layerDepth;
-uniform float heartExposure;
+uniform float heartGamma;
 
 #endif
 
@@ -351,8 +351,27 @@ void main() {
     ) * eyeHighlightColor;
 #endif
 #elif defined(IS_AEMEATH_FX)
-    #include <aemeath_fx>
-    return;
+    vec3 viewDirTs = vec3(
+       dot(vViewDir, vTangent),
+       dot(vViewDir, vBitangent),
+       dot(vViewDir, vNormal)
+    );
+
+    vec2 d = (viewDirTs.xy / viewDirTs.z) * parallaxScale;
+    vec2 heartUv = vUv;
+    float h = 0.0;
+
+    for (int i = 0; i < PARALLAX_STEPS; i++) {
+        float belowSurface = step(h, texture2D(idMap, heartUv).b);
+        heartUv -= d * belowSurface;
+        h += layerDepth * belowSurface;
+    }
+
+    float currentDepth = texture2D(idMap, heartUv).b - h;
+    float prevDepth = texture2D(idMap, heartUv + d).b - (h - layerDepth);
+    heartUv = mix(heartUv, heartUv + d, currentDepth / (currentDepth - prevDepth));
+
+    vec4 baseTex = texture2D(base, heartUv);
 #else
     vec4 baseTex = texture2D(base, vUv);
 #endif
@@ -364,16 +383,6 @@ void main() {
     vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
     if (hasFtm && !disableFtmDiscard && useMainTexA && ftm.r < 0.5) discard;
 #endif
-
-    if (hasEmission && baseTex.a >= 0.8) {
-        vec3 em = baseColor * emissionColor * emissionStrength;
-
-        if (enableColorGrading)
-            em *= emissionScale;
-
-        gl_FragColor = vec4(em, 1.0); 
-        return;
-    }
 
 #ifdef IS_OUTLINE
     if (hasOutlineMask && texture2D(outlineMask, vUv).r == 0.0) discard;
@@ -725,8 +734,21 @@ void main() {
     color = mix(color, adjustSat(color * ssShadowBrightness, ssShadowSaturation), hatShadowMask);
 #endif
 
-#if defined(IS_EYE) && defined(USE_EYE_HIGHLIGHTS)
+#ifdef IS_EYE
+#ifdef USE_EYE_HIGHLIGHTS
     color += eyeHighlights;
+#endif
+#else
+    if (hasEmission) {
+        float mask = clamp((baseTex.a - 0.9) * 10.0, 0.0, 1.0);
+        vec3 em = baseColor * emissionColor * (emissionStrength * mask);
+        if (enableColorGrading) em = pow(em, vec3(emissionGamma));
+        color += em;
+    }
+
+#ifdef IS_AEMEATH_FX
+    float heartMask = step(0.5, vUv2.x);
+#endif
 #endif
 
     if (enableColorGrading)
@@ -740,6 +762,8 @@ void main() {
         if (saturation != 1.0) color = adjustSat(color, saturation);
 #ifdef IS_HAIR
         if (hairSaturation != 1.0) color = adjustSat(color, hairSaturation);
+#elif defined(IS_AEMEATH_FX)
+       color = mix(color, pow(color, vec3(heartGamma)), heartMask);
 #endif
     }
 
@@ -756,9 +780,8 @@ void main() {
     gl_FragColor = vec4(color, feather * clamp(furAlpha, 0.0, 1.0));
     return;
 #elif defined(HAS_FUR)
-
     vec2 flow = texture2D(furFlowMap, vUv * furFlowScale).rg * 2.0 - 1.0;
-    vec2 strandUv = vUv * furTiling - flow * furFlowInt * vFurDepth;
+    vec2 strandUv = vUv * furTiling - flow * (furFlowInt * vFurDepth);
     float tipFade = smoothstep(0.5, 1.0, vFurDepth);
 
     float furHeight = texture2D(furNoise, strandUv, 1.5).g;
@@ -780,10 +803,17 @@ void main() {
 
         color += pow(texture2D(sparkle, sparkleUv).r, 0.2) * step(0.15, stars);
     }
+#elif defined(IS_AEMEATH_FX)
+    float g = 1.0 - max(dot(vec3(0.0, 0.0, 1.0), viewDirTs), 0.0);
+    float g2 = g * g;
+    float F = 0.04 + 0.96 * (g2 * g2 * g);
+    color = mix(color, vec3(1.0), F * heartMask);
 #endif
 
 #ifdef IS_BODY
     gl_FragColor = vec4(color, useMainTexA ? 1.0 : (hasFtm ? ftm.r : baseTex.a));
+#elif defined(IS_AEMEATH_FX)
+    gl_FragColor = vec4(color, baseTex.a);
 #else
     gl_FragColor = vec4(color, 1.0);
 #endif
