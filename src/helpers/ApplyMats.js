@@ -394,6 +394,9 @@ export const ApplyMats = instance => {
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
                         break;
+                    case "Up":
+                        uniforms.enableFtmDiscard.value = true;
+                        break;
                     case "Down":
                         defines.HAS_MILKWAY = true;
                         defines.HAS_DENIA_FX = true;
@@ -428,6 +431,9 @@ export const ApplyMats = instance => {
                         uniforms.starTiling = { value: 6.0 };
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
+                        break;
+                    case "Up":
+                        uniforms.enableFtmDiscard.value = true;
                         break;
                     case "Down":
                         defines.HAS_MILKWAY = true;
@@ -527,7 +533,7 @@ export const ApplyMats = instance => {
                         uniforms.emissionStrength = { value: 1.0 };
                         uniforms.hasEmission = { value: true };
 
-                        uniforms.heartGamma = { value: 1.05 };
+                        uniforms.heartGamma = { value: 1.45 };
                         break;
                     case "Item":
                         uniforms.emissionColor.value = [1, 1, 1];
@@ -539,7 +545,6 @@ export const ApplyMats = instance => {
                 break;
             case "Anna":
                 if (defines.IS_BODY) {
-                    uniforms.disableFtmDiscard.value = true;
                     uniforms.useAllMetalness.value = false;
                     uniforms.metallicMatCap = { value: await loadTex(`${mcPrefix}09_D.png`) };
                 }
@@ -550,7 +555,7 @@ export const ApplyMats = instance => {
                         uniforms.disableThirdBand = { value: true };
                         break;
                     case "Up":
-                        uniforms.disableFtmDiscard.value = false;
+                        uniforms.enableFtmDiscard.value = true;
                     case "Down":
                         uniforms.useAllMetalnessForFx.value = false;
                         break;

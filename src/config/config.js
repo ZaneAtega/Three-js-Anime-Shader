@@ -13,7 +13,7 @@ export const config = {
         invGamma: { value: 1.0 / 1.55 }, // Focus on the skin appearance; reduce exposure while increasing this.
         // DirectionalLight.intensity can also be reduced for a darker result.
         saturation: { value: 1.0 }, // Use a higher value while adjusting the two above.
-        hairSaturation: { value: 1.5 },
+        hairSaturation: { value: 1.25 },
         hairSatThreshold: { value: 0.37254 }, // 0.3451
         enableColorGrading: { value: true },
 
@@ -51,7 +51,7 @@ export const config = {
 
     BODY_UNIFORMS: {
         metallicBrightness: { value: 1.0 },
-        disableFtmDiscard: { value: false },
+        enableFtmDiscard: { value: false },
         useAllMetalness: { value: true },
         useAllMetalnessForFx: { value: true },
         useNormalsForMetallic: { value: false }

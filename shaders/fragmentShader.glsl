@@ -198,7 +198,7 @@ uniform float bandAdd;
 
 uniform sampler2D ftm;
 uniform bool hasFtm;
-uniform bool disableFtmDiscard;
+uniform bool enableFtmDiscard;
 
 uniform vec3 rampSolid;
 uniform float rampSolidStrength;
@@ -380,7 +380,7 @@ void main() {
 
 #ifdef IS_BODY
     vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
-    if (hasFtm && !disableFtmDiscard && useMainTexA && ftm.r < 0.5) discard;
+    if (hasFtm && enableFtmDiscard && useMainTexA && ftm.r < 0.5) discard;
 #endif
 
 #ifdef IS_OUTLINE
@@ -793,10 +793,7 @@ void main() {
     float tipFade = smoothstep(0.5, 1.0, vFurDepth);
     if (strandHeight * (1.0 - 0.3 * tipFade) <= vFurDepth * furThreshold) discard;
 #elif defined(IS_AEMEATH_FX)
-    float g = 1.0 - max(dot(vec3(0.0, 0.0, 1.0), viewDirTs), 0.0);
-    float g2 = g * g;
-    float F = 0.04 + 0.96 * (g2 * g2 * g);
-    gl_FragColor = vec4(mix(color, vec3(1.0), F * heartMask), baseTex.a);
+    gl_FragColor = vec4(mix(color, vec3(1.0), schlickFactor * heartMask), baseTex.a);
     return;
 #elif defined(HAS_DENIA_FX)
     vec2 starUv = vUv * starTiling;
