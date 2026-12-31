@@ -26,6 +26,7 @@ uniform vec3 middleTint;
 uniform float metallicBrightness;
 #elif defined(IS_HAIR)
 uniform float hairSaturation;
+uniform float hairSatThreshold;
 #endif
 
 #ifdef USE_SCREEN_SPACE_RIM
@@ -745,24 +746,29 @@ void main() {
     }
 #endif
 
+    color = clamp(color, 0.0, 4.0);
+    if (enableColorGrading) color *= exposure;
+    color = vec3(GTTonemap(color.r), GTTonemap(color.g), GTTonemap(color.b));
+
 #ifdef IS_AEMEATH_FX
     float heartMask = step(0.5, vUv2.x);
 #endif
 
-    if (enableColorGrading)
-        color *= exposure;
-
-    color = vec3(GTTonemap(color.r), GTTonemap(color.g), GTTonemap(color.b));
-
     if (enableColorGrading) {
         color = pow(color, vec3(invGamma));
+#ifdef IS_AEMEATH_FX
+        color = pow(color, mix(vec3(1.0), vec3(heartGamma), heartMask));
+#elif defined(IS_HAIR)
+        if (hairSaturation != 1.0) {
+            float maxC = max(max(color.r, color.g), color.b);
+            float minC = min(min(color.r, color.g), color.b);
+            float hairSat = maxC > 0.0 ? (maxC - minC) / maxC : 0.0;
 
+            float satMask = 1.0 - smoothstep(hairSatThreshold, 1.0, hairSat);
+            color = adjustSat(color, mix(1.0, hairSaturation, satMask));
+        }
+#else
         if (saturation != 1.0) color = adjustSat(color, saturation);
-#ifdef IS_HAIR
-        if (hairSaturation != 1.0) color = adjustSat(color, hairSaturation);
-
-#elif defined(IS_AEMEATH_FX)
-        color = mix(color, pow(color, vec3(heartGamma)), heartMask);
 #endif
     }
 

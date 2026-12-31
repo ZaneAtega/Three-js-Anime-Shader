@@ -6,17 +6,12 @@ const defaults = { // -Z Forward, Y Up
     scale: 0.01,
 
     repeatWrapping: [],
-    customToggleLayers: false,
-    hasFtm: false,
     useEyeHighlights: true,
-    useOldEyebrowsHet: false,
     skins: [],
-    bg: null,
 
     outlineHairBurnStrength: 0.0,
     bangsOutlineColorsBlend: 0.0,
 
-    isMmd: false,
     headRotAxis: "x",
     flipIsFacingCam: true,
     headRotAxisUpDown: "z",
@@ -102,8 +97,8 @@ export const chars = {
         customToggleLayers: true,
         texPrefix: "T_R2T1DaniyaMd10011",
         hasFtm: true,
-        eyeHighlight: "hi1",
 
+        eyeHighlight: "hi1",
         outlineHairBurnStrength: 0.7,
         bangsOutlineColorsBlend: 0.6,
 
@@ -235,8 +230,10 @@ export const chars = {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Alpha", "Eye", "Up02"],
         customToggleLayers: true,
         texPrefix: "T_R2T1ShouanrenMd10011",
+
         eyeHighlight: "highlight",
         useOldEyebrowsHet: true,
+
         hatShadow: {
             maxRayDistance: { value: 700.0 },
             ssShadowBrightness: { value: 0.8 },
@@ -306,6 +303,7 @@ export const chars = {
         parts: ["Bangs", "Hair", "Face", "Up", "Down", "Fx", "Item", "Eye"],
         texPrefix: "T_R2T1AimisiMd10011",
         hasFtm: true,
+
         eyeHighlight: "eye_highlight",
         bangsOutlineColorsBlend: 0.5,
 
@@ -349,8 +347,11 @@ export const chars = {
         toggleableLayers: [ { parts: ["Hat", "HatAlpha"], toggleClothing: false } ],
         texPrefix: "T_R2T1AnnaMd10011",
         hasFtm: true,
+
         eyeHighlight: "eyehi",
         bangsOutlineColorsBlend: null,
+        hairSaturation: 1.0,
+
         skins: {
             "Anna-2": {
                 texPrefix: "T_R2T1AnnaMd10011",

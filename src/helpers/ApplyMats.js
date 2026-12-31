@@ -231,10 +231,15 @@ export const ApplyMats = instance => {
                 }
             case "Hair":
                 defines.IS_HAIR = true;
+
                 uniforms.hairHm = { value: await loadTex(`${texPrefix}_HM.png`, false) };
                 uniforms.hasRamp = { value: true };
                 uniforms.disableHairHighlights = { value: false };
                 uniforms.outlineBurnStrength = { value: instance.activeChar.outlineHairBurnStrength };
+
+                if (instance.activeChar.hairSaturation)
+                    uniforms.hairSaturation.value = instance.activeChar.hairSaturation;
+
                 break;
             case "Fur":
                 defines.IS_FUR = true;
@@ -243,8 +248,6 @@ export const ApplyMats = instance => {
                 defines.IS_TACET = true;
                 uniforms.useUv4 = { value: true };
                 break;
-            case "Taiyangguan":
-                uniforms.metallicBrightness = { value: 3.0 };
             case "Alpha":
             case "HatAlpha":
                 uniforms.useMainTexA = { value: false };
@@ -253,8 +256,9 @@ export const ApplyMats = instance => {
             case "Down":
             case "Cloth":
             case "Item":
-            case "Body":
             case "Hat":
+            case "Taiyangguan":
+            case "Body":
                 defines.IS_BODY = true;
                 Object.assign(uniforms, THREE.UniformsUtils.clone(cfg.BODY_UNIFORMS));
 
@@ -473,6 +477,7 @@ export const ApplyMats = instance => {
                         defines.OVERRIDE_VERTEX_COLORS = true;
                         uniforms.colorG = { value: 0.29752 };
                         // uniforms.colorB = { value: 0.00158 };
+                        uniforms.metallicBrightness.value = 3.0;
                         break;
                 }
                 break;
