@@ -259,17 +259,24 @@ uniform float sparkleTimeSpeed;
 uniform float starTiling;
 
         #ifdef HAS_MILKWAY
+
 uniform sampler2D milkway;
 uniform sampler2D milkwayMask;
+uniform sampler2D blackHole;
+
 uniform float sparkleTiling;
+
 uniform bool shouldGlowRed;
 uniform bool isDeniaChest;
+
         #endif
 
         #ifdef HAS_DENIA_FX
+
 uniform sampler2D fx;
 uniform bool addStars;
 uniform float invSparkleTiling;
+
         #endif
 
     #endif

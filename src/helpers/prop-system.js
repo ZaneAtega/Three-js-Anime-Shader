@@ -6,7 +6,7 @@ import { getJson } from "../utils/web-utils.js";
 import { gltfLoader, getClip, playClip } from "./play-anim.js";
 import { customToggleLayers } from "./toggle-layers.js";
 import { updateTimeUniforms } from "../utils/three-utils.js";
-import { createButterflyMat } from "./shorekeeper-butterfly.js";
+import { createButterflyMat } from "../character-effects/shorekeeper-butterfly.js";
 
 const PROPS_PATH = `${cfg.MODELS_PATH}props/`;
 const _activeProps = [];

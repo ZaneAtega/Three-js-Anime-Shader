@@ -415,6 +415,7 @@ export const ApplyMats = instance => {
                         break;
                     case "Up":
                         defines.HAS_MILKWAY = true;
+                        uniforms.enableFtmDiscard.value = true;
                         uniforms.time = { value: 0.0 };
                         uniforms.sparkleTiling = { value: 8.0 };
                         uniforms.shouldGlowRed = { value: true };
@@ -431,9 +432,6 @@ export const ApplyMats = instance => {
                         uniforms.starTiling = { value: 6.0 };
                         uniforms.addStars = { value: false };
                         uniforms.invSparkleTiling = { value: 1.0 / 6.0 };
-                        break;
-                    case "Up":
-                        uniforms.enableFtmDiscard.value = true;
                         break;
                     case "Down":
                         defines.HAS_MILKWAY = true;

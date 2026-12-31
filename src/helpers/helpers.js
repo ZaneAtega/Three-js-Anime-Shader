@@ -8,6 +8,7 @@ import { CopyShader } from "three/addons/shaders/CopyShader.js";
 import { config as cfg } from "../config/config.js";
 import { setupFur } from "./fur.js";
 import { attachProps, setPropsColorGrading, setPropsVisibility } from "./prop-system.js";
+// import { deniaBlackHole } from "../character-effects/denia-black-hole.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { createProxyGeometry } from "../utils/three-utils.js";
 import { UnrealBloomPass } from "../three/UnrealBloomPass.js";
@@ -15,21 +16,24 @@ import { customToggleLayers } from "./toggle-layers.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 
 async function onModelReady(instance) {
-    await setupFur(instance.mesh, instance.outlineMesh, instance.skin);
-    await attachProps(instance.charOrOutfit, instance.fbxLoader, instance.mesh, instance.activeChar.scale, instance.useThreeMat, instance.scene);
+    const { mesh, charOrOutfit, useThreeMat, bloomPass } = instance;
 
-    if (instance.bloomPass) {
-        setColorGrading(instance, instance.bloomPass.enabled);
-        setPropsColorGrading(instance.bloomPass.enabled);
+    await setupFur(mesh, instance.outlineMesh, instance.skin);
+    await attachProps(charOrOutfit, instance.fbxLoader, mesh, instance.activeChar.scale, useThreeMat, instance.scene);
+    // if (charOrOutfit === "Denia_2" || charOrOutfit === "Denia_3") deniaBlackHole(instance);
+
+    if (bloomPass) {
+        setColorGrading(instance, bloomPass.enabled);
+        setPropsColorGrading(bloomPass.enabled);
     }
 
-    instance.mesh.visible = true;
-    instance.outlineMesh.visible = instance.eyeOverlayMesh.visible = !instance.useThreeMat;
-    if (instance.hitbox) instance.hitbox.visible = !instance.useThreemat;
+    mesh.visible = true;
+    instance.outlineMesh.visible = instance.eyeOverlayMesh.visible = !useThreeMat;
+    if (instance.hitbox) instance.hitbox.visible = !useThreeMat;
 
     instance.isSmthLoading = false;
 
-    if (instance.isFullyVisible && !instance.useThreeMat)
+    if (instance.isFullyVisible && !useThreeMat)
         instance.MouseDownActions.requestVoiceline(true, "intro");
 
     instance.canvas.style.backgroundColor = instance.activeChar.bg;
