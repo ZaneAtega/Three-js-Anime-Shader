@@ -2,7 +2,6 @@ import * as THREE from "three";
 
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { CopyShader } from "three/addons/shaders/CopyShader.js";
 
@@ -11,6 +10,7 @@ import { setupFur } from "./fur.js";
 import { attachProps, setPropsColorGrading, setPropsVisibility } from "./prop-system.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { createProxyGeometry } from "../utils/three-utils.js";
+import { UnrealBloomPass } from "../three/UnrealBloomPass.js";
 import { customToggleLayers } from "./toggle-layers.js";
 import { syncEyeDirLight, syncEyeAmbientLight } from "./see-through-bangs.js";
 
