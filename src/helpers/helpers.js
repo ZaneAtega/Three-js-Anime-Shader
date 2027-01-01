@@ -132,8 +132,9 @@ function setColorGrading(instance, enable) {
 
 async function switchMat(instance) {
     const { useThreeMat, dirLight, ambientLight, mesh, outlineMesh, eyeOverlayMesh, inf, dict, charOrOutfit } = instance;
-    document.body.classList.toggle("use-three-mat");
 
+    document.body.classList.toggle("use-three-mat");
+    instance.controls.enableDamping = !useThreeMat;
     instance.materialApplier.applyMats();
 
     let fur = mesh.getObjectByName("furShells");

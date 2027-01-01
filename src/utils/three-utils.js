@@ -28,6 +28,7 @@ function setupThree(instance, pixelRatio, insertTarget, camSettings, dirLightInt
 
     const controls = new OrbitControls(cam, instance.canvas);
     controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+    controls.enableDamping = true;
     const adjustCamNearFar = () => {
         const dist = controls.getDistance();
         cam.near = Math.min(Math.max(dist - camSettings[1], 1), camSettings[1]);
