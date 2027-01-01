@@ -53,12 +53,9 @@ export function updateDepthUniforms(
 ) {
     const w = readBuffer.width, h = readBuffer.height;
 
-    for (const mat of mesh.material) {
-        if (!mat.uniforms?.depthScreen) continue;
-
-        mat.uniforms.depthScreen.value.set(w, h);
-        mat.uniforms.depthCam.value.set(cam.near, cam.far, cam.projectionMatrix.elements[0]);
-    }
+    for (const mat of mesh.material)
+        if (mat.uniforms?.depthCam)
+            mat.uniforms.depthCam.value.set(cam.near, cam.far, cam.projectionMatrix.elements[0]);
 
     const id = `${mesh.uuid}${skinName}`;
     let rebindUniforms = id !== _prev;

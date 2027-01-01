@@ -86,7 +86,7 @@ const setPropsColorGrading = enable => _activeProps.forEach(prop =>
 async function _setupMatsShorekeeper(name, charOrOutfit, propsPath) {
     const uniforms = {
         time: { value: 1.0 },
-        exposure: { value: 0.8 },
+        gain: { value: 0.8 },
         gamma: { value: 1.2 },
         enableColorGrading: { value: true }
     };

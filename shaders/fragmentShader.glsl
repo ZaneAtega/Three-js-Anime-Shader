@@ -100,11 +100,11 @@ uniform sampler2D outlineMask;
 uniform bool hasOutlineMask;
 #endif
 
-#if defined(USE_SCREEN_SPACE_RIM) || defined(RAY_STEPS) || defined(IS_FACE)
+#if defined(USE_SCREEN_SPACE_RIM) || defined(RAY_STEPS) || defined(IS_FACE) || defined (IS_DENIA_CHEST)
 
 uniform highp sampler2D depthTex;
-uniform vec2 depthScreen;
 uniform vec3 depthCam;
+uniform vec2 screenSize;
 
     #ifdef RAY_STEPS
 uniform sampler2D upDepth;
@@ -246,6 +246,8 @@ uniform float parallaxScale;
 uniform float layerDepth;
 uniform float heartGamma;
 
+#elif defined(IS_DENIA_CHEST)
+uniform sampler2D blackHole;
 #endif
 
 #if defined(HAS_MILKWAY) || defined(HAS_DENIA_FX)
@@ -259,24 +261,16 @@ uniform float sparkleTimeSpeed;
 uniform float starTiling;
 
         #ifdef HAS_MILKWAY
-
 uniform sampler2D milkway;
 uniform sampler2D milkwayMask;
-uniform sampler2D blackHole;
-
 uniform float sparkleTiling;
-
 uniform bool shouldGlowRed;
-uniform bool isDeniaChest;
-
         #endif
 
         #ifdef HAS_DENIA_FX
-
 uniform sampler2D fx;
 uniform bool addStars;
 uniform float invSparkleTiling;
-
         #endif
 
     #endif
@@ -388,6 +382,9 @@ void main() {
 #ifdef IS_BODY
     vec2 ftm = hasFtm ? texture2D(ftm, vUv).rg : vec2(1.0, 0.0);
     if (hasFtm && enableFtmDiscard && useMainTexA && ftm.r < 0.5) discard;
+#elif defined(IS_DENIA_CHEST)
+    gl_FragColor = vec4(texture2D(blackHole, gl_FragCoord.xy / screenSize).rgb, 1.0);
+    return;
 #endif
 
 #ifdef IS_OUTLINE
@@ -470,7 +467,7 @@ void main() {
     if (shouldGlowRed)
         milkwayTex += vec3(1.0, 0.0, 0.18) * (facing * facing * 0.81636);
 
-    if (isDeniaChest || texture2D(milkwayMask, vUv).g > 0.5) {
+    if (texture2D(milkwayMask, vUv).g > 0.5) {
         gl_FragColor = vec4(baseColor + milkwayTex, 1.0);
         return;
     }
@@ -491,7 +488,7 @@ void main() {
 #endif
 
 #if defined(IS_FACE) || defined(RAY_STEPS) || defined(USE_SCREEN_SPACE_RIM)
-    vec2 screenUv = gl_FragCoord.xy / depthScreen;
+    vec2 screenUv = gl_FragCoord.xy / screenSize;
 #endif
 
 #ifdef IS_FACE
@@ -763,6 +760,7 @@ void main() {
 
     if (enableColorGrading) {
         color = pow(color, vec3(invGamma));
+
 #ifdef IS_AEMEATH_FX
         color = pow(color, mix(vec3(1.0), vec3(heartGamma), heartMask));
 #elif defined(IS_HAIR)
@@ -878,7 +876,7 @@ float screenSpaceShadow(bool rayMarch, vec2 dir, sampler2D tex, vec2 uv, float m
 
 #ifdef RAY_STEPS
     if (rayMarch) {
-        vec2 rayOffset = dir * (maxRayDistance * 2.0 / (depthScreen * receiverZ));
+        vec2 rayOffset = dir * (maxRayDistance * 2.0 / (screenSize * receiverZ));
         float occlusion = 0.0;
 
         for (int i = 0; i < RAY_STEPS; i++) {
@@ -896,7 +894,7 @@ float screenSpaceShadow(bool rayMarch, vec2 dir, sampler2D tex, vec2 uv, float m
         ssShadow = smoothstep(rmEdge - rmWidth, rmEdge + rmWidth, 1.0 - occlusion);
     } else {
 #endif
-    vec2 uvOffset = dir * (ssShadowOffset / depthScreen) * (2.0 / receiverZ);
+    vec2 uvOffset = dir * (ssShadowOffset / screenSize) * (2.0 / receiverZ);
     float depthRaw = texture2D(tex, uv + uvOffset).r;
     if (depthRaw != 1.0) ssShadow = linearizeDepth(depthRaw) - receiverZ + 1.0;
 #ifdef RAY_STEPS

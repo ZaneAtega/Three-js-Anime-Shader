@@ -249,6 +249,11 @@ const updateHeadUniforms = (() => {
     };
 })();
 
+const updateScreenUniform = (mats, readBuffer) => mats.forEach(mat => {
+    if (mat.uniforms?.screenSize)
+        mat.uniforms.screenSize.value.set(readBuffer.width, readBuffer.height);
+});
+
 function onWindowResize(cam, renderer, pixelRatio, renderTargets = [], composer = null) {
     const w = window.innerWidth, h = window.innerHeight;
 
@@ -269,6 +274,6 @@ export {
     loadOrComputeTangents, getGeometrySize, pruneMorphTargets,
     loadTex, adjustSat, cloneWithRenderTargets, getColor,
     createProxyGeometry,
-    isFacingCam, updateTimeUniforms, updateHeadUniforms,
+    isFacingCam, updateTimeUniforms, updateHeadUniforms, updateScreenUniform,
     onWindowResize
 };

@@ -125,13 +125,13 @@ export const chars = {
         parts: ["Face", "Cloth", "Fx", "Eye", "Bangs", "Hair", "Up", "Down"],
         useEyeHighlights: false,
 
+        headOffsetX: -10,
         headOffsetY: -5,
+
         startAnim: "Complain",
-
-        camDistMult: 1.0375,
-        camOffset: { x: -2, y: 0, z: 0 },
+        camDistMult: 1.025,
+        camOffset: { x: -12, y: 0, z: 0 },
         controlsOffset: { x: -0.5, y: 0.5, z: 0 },
-
         hitboxOffset: { x: 3, y: -1.75, z: 2.5 },
 
         msg: "Tap me.",
@@ -415,7 +415,7 @@ export const chars = {
 };
 
 for (let [char, cfg] of Object.entries(chars)) {
-    const headOffsetY = cfg.headOffsetY;
+    const headOffset = { x: cfg.headOffsetX, y: cfg.headOffsetY };
 
     cfg = {
         ...defaults,
@@ -435,7 +435,8 @@ for (let [char, cfg] of Object.entries(chars)) {
         cfg.headForward = ["x", "y", "z"].find(axis => axis !== cfg.headRotAxis && axis !== cfg.headRotAxisUpDown);
     }
 
-    cfg.headOffsetY = headOffsetY ? MathUtils.degToRad(headOffsetY) : 0;
+    cfg.headOffsetX = headOffset.x ? MathUtils.degToRad(headOffset.x) : 0;
+    cfg.headOffsetY = headOffset.y ? MathUtils.degToRad(headOffset.y) : 0;
 
     if (cfg.startPose !== undefined)
         cfg.startAnim = "";

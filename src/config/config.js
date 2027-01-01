@@ -1,4 +1,4 @@
-import { Vector2, Vector3, MathUtils, Color } from "three";
+import { Vector3, Vector2, MathUtils, Color } from "three";
 import { adjustSat } from "../utils/three-utils.js";
 
 export const config = {
@@ -32,8 +32,8 @@ export const config = {
         rimBrightness: { value: 1.0 },
 
         depthTex: { value: null },
-        depthScreen: { value: new Vector2(1, 1) },
         depthCam: { value: new Vector3() },
+        screenSize: { value: new Vector2(1, 1) },
 
         // Screen-Space Ray Marching
         rmEdge: { value: 0.5 },

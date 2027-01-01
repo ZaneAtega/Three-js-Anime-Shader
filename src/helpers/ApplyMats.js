@@ -315,9 +315,7 @@ export const ApplyMats = instance => {
             tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     }
 
-    async function setFurFinUniforms(uniforms, matData) {
-        const { Scalars: scalars = {}, Switches: switches = {} } = matData;
-
+    async function setFurFinUniforms(uniforms, { Scalars: scalars = {}, Switches: switches = {} }) {
         uniforms.furAtlas = { value: await loadTex(`${cfg.TEXTURES_PATH}T_Fur_M.png`, false) };
         uniforms.furBlendIntensity = { value: scalars.FurBlendIntensity ?? 0.0 };
         uniforms.furUseMainTexAlpha = { value: scalars.UseMainTexAlpha ?? 0.0 };
@@ -345,8 +343,7 @@ export const ApplyMats = instance => {
         uniforms.upDepth = { value: instance.upDepthTarget.depthTexture };
     }
 
-    async function applyCharDefinesUniforms(part, texPrefix, matData, defines, uniforms) {
-        const { Scalars: scalars = {} } = matData;
+    async function applyCharDefinesUniforms(part, texPrefix, { Scalars: scalars = {} }, defines, uniforms) {
         const mcPrefix = `${cfg.TEXTURES_PATH}CharacterCubeMaps/T_MC_premake`;
 
         switch (instance.charOrOutfit) {
@@ -408,10 +405,9 @@ export const ApplyMats = instance => {
             case "Denia_2":
                 switch (part) {
                     case "Fx":
-                        defines.HAS_MILKWAY = true;
+                        defines.IS_DENIA_CHEST = true;
                         uniforms.aCutoff.value = 0.8;
-                        uniforms.sparkleTiling = { value: 8.0 };
-                        uniforms.isDeniaChest = { value: true };
+                        uniforms.blackHole = { value: instance.renderTargetLookup.blackHole };
                         break;
                     case "Up":
                         defines.HAS_MILKWAY = true;
@@ -450,10 +446,9 @@ export const ApplyMats = instance => {
                         uniforms.useVisibilityMask = { value: !!uniforms.visibilityMask.value };
                         break;
                     case "Fx":
-                        defines.HAS_MILKWAY = true;
+                        defines.IS_DENIA_CHEST = true;
                         uniforms.aCutoff.value = 0.8;
-                        uniforms.sparkleTiling = { value: 8.0 };
-                        uniforms.isDeniaChest = { value: true };
+                        uniforms.blackHole = { value: instance.renderTargetLookup.blackHole };
                         break;
                     case "Cloth":
                         defines.HAS_MILKWAY = true;

@@ -8,7 +8,7 @@ import { CopyShader } from "three/addons/shaders/CopyShader.js";
 import { config as cfg } from "../config/config.js";
 import { setupFur } from "./fur.js";
 import { attachProps, setPropsColorGrading, setPropsVisibility } from "./prop-system.js";
-// import { deniaBlackHole } from "../character-effects/denia-black-hole.js";
+import { setupDeniaBlackHole } from "../character-effects/denia-black-hole.js";
 import { mergeVertices } from "../three/BufferGeometryUtils.js";
 import { createProxyGeometry } from "../utils/three-utils.js";
 import { UnrealBloomPass } from "../three/UnrealBloomPass.js";
@@ -20,7 +20,9 @@ async function onModelReady(instance) {
 
     await setupFur(mesh, instance.outlineMesh, instance.skin);
     await attachProps(charOrOutfit, instance.fbxLoader, mesh, instance.activeChar.scale, useThreeMat, instance.scene);
-    // if (charOrOutfit === "Denia_2" || charOrOutfit === "Denia_3") deniaBlackHole(instance);
+
+    if (["Denia_2", "Denia_3"].includes(charOrOutfit))
+        await setupDeniaBlackHole(mesh, charOrOutfit, instance.fbxLoader);
 
     if (bloomPass) {
         setColorGrading(instance, bloomPass.enabled);
@@ -129,12 +131,17 @@ function setColorGrading(instance, enable) {
 }
 
 async function switchMat(instance) {
+    const { useThreeMat, dirLight, ambientLight, mesh, outlineMesh, eyeOverlayMesh, inf, dict, charOrOutfit } = instance;
     document.body.classList.toggle("use-three-mat");
 
-    const { useThreeMat, dirLight, ambientLight, mesh, outlineMesh, eyeOverlayMesh, inf, dict, charOrOutfit } = instance;
-    const fur = mesh.getObjectByName("furShells") || {};
+    instance.materialApplier.applyMats();
+
+    let fur = mesh.getObjectByName("furShells");
+    if (!fur) setupFur(mesh, outlineMesh, instance.skin);
+    fur = mesh.getObjectByName("furShells") || {};
 
     setPropsVisibility(!useThreeMat); 
+    customToggleLayers[charOrOutfit]?.(false);
 
     if (useThreeMat) {
         dirLight.intensity = ambientLight.intensity = 1.0;
@@ -151,9 +158,6 @@ async function switchMat(instance) {
         ambientLight.intensity = 1.0;
         fur.visible = outlineMesh.visible = eyeOverlayMesh.visible = true;
     }
-
-    instance.materialApplier.applyMats();
-    customToggleLayers[charOrOutfit]?.(false);
 
     if (cfg.SEE_THROUGH_BANGS) {
         syncEyeDirLight(dirLight);

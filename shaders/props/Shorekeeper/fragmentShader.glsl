@@ -69,7 +69,7 @@ uniform float uNoiseWarp; // scales how far noise bends the UVs
 uniform float uRimScale;
 
 uniform float time;
-uniform float exposure;
+uniform float gain;
 uniform float gamma;
 uniform bool enableColorGrading;
 
@@ -176,7 +176,7 @@ void main() {
     outRGB = shoulder(outRGB);
 
     if (enableColorGrading) {
-        outRGB *= exposure;
+        outRGB *= gain;
         outRGB = pow(outRGB, vec3(gamma));
     }
 

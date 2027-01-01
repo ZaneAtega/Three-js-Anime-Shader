@@ -74,7 +74,7 @@ These links are just shortcuts. You can freely switch between characters and out
     - Multiple shadow contributions accumulate to produce deeper shadows where they overlap (e.g., face, bangs, and hat shadows)
 - **12/20/26:** Face shadows use an SDF texture, mirroring UVs and blending between the R and A channels based on the light direction relative to the head's right and forward axes
 - **12/30/26:** Fur Shells and Fins
-- **Character-Specific Effects:** Aemeath's Heart, Denia's Arms and Legs, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
+- **Character-Specific Effects:** Aemeath's Heart, Denia's Arms and Legs, Denia's Black Hole, Denia's Hair Sparkles, Shorekeeper's Blue "Flaming" Butterfly
 
 ## Usage
 Refer to `src/` and `shaders/` for implementation details
@@ -93,5 +93,7 @@ Just show me what you're making with it! (credits appreciated)
 - [Phoebe Face Lab](https://phoebe-face-lab.vercel.app/) - See-Through Bangs
 - [Jonn](https://wheresjonn.gumroad.com/) - Went over his shader in Blender to get a general idea of how Denia's arms and legs worked
 - [丁不是三分仪](https://www.aplaybox.com/details/model/rkhv9hm79ei0) - I used their Aemeath Blender project as a reference for the heart's Parallax Occlusion Mapping
-- Claude - Shorekeeper's Butterfly: I gave it the game's textures and JSON material configurations, and it used those to figure out how the effect worked and put together a standalone demo. Impressive. Very nice. I was left with the comparatively boring job of creating the system for adding and managing character props.
+- Claude
+    - Shorekeeper's Butterfly
+    - [Denia's Black Hole](https://github.com/ZaneAtega/Denia-Black-Hole)
 - Game Assets: HoyoToon, sentination1999, encore.moe, & startorch.academy - Saved me quite a bit of time compared to digging through game files in FModel
