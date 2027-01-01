@@ -105,12 +105,17 @@ export const config = {
     DIR_LIGHT_RADIUS: 100,
     DIR_LIGHT_SPEED: 0.333,
 
+    ENABLE_CONTROLS_DAMPING: true,
     ENABLE_OUTLINES: true,
     USE_SCREEN_SPACE_RIM: true,
     SEE_THROUGH_BANGS: true
 };
 
 config.FOV_FACTOR = Math.tan(MathUtils.degToRad(50) / 2) / Math.tan(MathUtils.degToRad(config.FOV) / 2);
+
+const ua = navigator.userAgent.toLowerCase();
+const isMobile = ["phone", "mobile", "ipod", "blackberry", "palm", "windows ce", "opera mini", "avantgo", "docomo", "kaios"].some(s => ua.includes(s));
+config.ENABLE_CONTROLS_DAMPING = !isMobile;
 
 for (const p of config.PALETTES) {
     for (const [key, value] of Object.entries(p))

@@ -134,7 +134,7 @@ async function switchMat(instance) {
     const { useThreeMat, dirLight, ambientLight, mesh, outlineMesh, eyeOverlayMesh, inf, dict, charOrOutfit } = instance;
 
     document.body.classList.toggle("use-three-mat");
-    instance.controls.enableDamping = !useThreeMat;
+    instance.controls.enableDamping = cfg.ENABLE_CONTROLS_DAMPING && !useThreeMat;
     instance.materialApplier.applyMats();
 
     let fur = mesh.getObjectByName("furShells");
