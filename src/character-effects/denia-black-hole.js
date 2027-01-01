@@ -16,6 +16,7 @@ const BLOOM_COMPENSATION = {
     gain: 0.75, // lower if the ring is still blown out
     gamma: 1.4 // above 1 darkens mid-tones more than highlights: raise if the center is washed out
 };
+const BG_GAIN = 0.6;
 
 const ORBIT_SCALE = 0.27, DOT_SCALE = 0.5, SLOTS = 32; // sparkles
 const DEMO_PPU = 540 / (12 * Math.tan(THREE.MathUtils.degToRad(20))); // demo pixels per unit at 1080p
@@ -143,7 +144,7 @@ async function loadScene(fbxLoader) {
         const uniforms = {
             uTime: { value: 0 }, uRes: { value: res }, uParticle: { value: 0 },
             uFull: { value: l.name === "protal" ? 1 : 0 },
-            uColor: { value: new THREE.Vector4(...l.color) },
+            uColor: { value: new THREE.Vector4(...l.color.map((c, i) => l.name === "protal" && i < 3 ? c * BG_GAIN : c)) },
             uDyn0: { value: new THREE.Vector4(...l.dyn0) },
             uDyn1: { value: new THREE.Vector4(...l.dyn1) },
             uQuat: { value: new THREE.Vector4(...l.quat) },
